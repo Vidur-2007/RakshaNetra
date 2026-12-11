@@ -26,7 +26,10 @@ export interface Toolbox {
   }): Promise<AnalysisResult>;
   ocrImage(file: Blob, lang: Lang): Promise<OcrResult>;
   decodeQr(file: Blob): Promise<string | null>;
+  /** the web layer sets `useModel` from the person's Media Lab choice; agents never ask for it */
   analyzeImage(file: Blob, opts?: MediaOptions): Promise<MediaReport>;
+  /** without it, videos are reported as not checked */
+  analyzeVideo?(file: Blob, opts?: MediaOptions): Promise<MediaReport>;
   analyzeVoice(file: Blob, opts?: MediaOptions & { lang?: Lang }): Promise<VoiceReport>;
   quickImageSignals(file: Blob): Promise<MediaSignal[]>;
   elaHotspots(file: Blob): Promise<Box[]>;
