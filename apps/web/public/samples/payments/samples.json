@@ -1,0 +1,65 @@
+{
+  "note": "Made-up receipts for a made-up app. No real person, account or payment.",
+  "samples": [
+    {
+      "id": "genuine",
+      "file": "genuine.png",
+      "description": "A complete receipt in which everything agrees.",
+      "fields": {
+        "headline": "Payment successful",
+        "amount": "₹500",
+        "payee": "Asha General Store",
+        "payeeUpi": "asha.store@samplepay",
+        "payer": "Ravi Sample",
+        "datetime": "10 Dec 2026, 09:41 pm",
+        "utr": "000012345678",
+        "status": "Completed"
+      }
+    },
+    {
+      "id": "edited-amount",
+      "file": "edited-amount.png",
+      "description": "The amount was ₹500. ₹5,000 was pasted over it in a slightly different weight and place, and that area was compressed again.",
+      "fields": {
+        "headline": "Payment successful",
+        "amount": "₹5,000",
+        "payee": "Asha General Store",
+        "payeeUpi": "asha.store@samplepay",
+        "payer": "Ravi Sample",
+        "datetime": "10 Dec 2026, 09:41 pm",
+        "utr": "000012345678",
+        "status": "Completed"
+      }
+    },
+    {
+      "id": "pending-shown-as-paid",
+      "file": "pending-shown-as-paid.png",
+      "description": "The large heading says paid, but the status further down is still pending.",
+      "fields": {
+        "headline": "Paid",
+        "amount": "₹2,400",
+        "payee": "Asha General Store",
+        "payeeUpi": "asha.store@samplepay",
+        "payer": "Ravi Sample",
+        "datetime": "10 Dec 2026, 09:41 pm",
+        "utr": "000012345678",
+        "status": "Pending with the bank"
+      }
+    },
+    {
+      "id": "bad-utr",
+      "file": "bad-utr.png",
+      "description": "The reference number has 11 digits. UPI references have 12.",
+      "fields": {
+        "headline": "Payment successful",
+        "amount": "₹1,250",
+        "payee": "Asha General Store",
+        "payeeUpi": "asha.store@samplepay",
+        "payer": "Ravi Sample",
+        "datetime": "10 Dec 2026, 09:41 pm",
+        "utr": "00001234567",
+        "status": "Completed"
+      }
+    }
+  ]
+}
