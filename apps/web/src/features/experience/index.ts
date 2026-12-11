@@ -1,0 +1,23 @@
+import { createElement, lazy } from 'react';
+import type { RouteObject } from 'react-router';
+import { Drama, HeartHandshake, Orbit, ScanSearch } from 'lucide-react';
+import type { FeatureNavItem } from '../types';
+
+// Owned by Laptop B. One lazy chunk per page; this file loads with the first page, so keep it light.
+const Placeholder = lazy(() => import('./pages/Placeholder'));
+const soon = (navKey: string) => createElement(Placeholder, { navKey });
+
+export const routes: RouteObject[] = [
+  { path: 'check', element: soon('check') },
+  { path: 'rehearsal', element: soon('rehearsal') },
+  { path: 'rehearsal/:id', element: soon('rehearsal') },
+  { path: 'graph', element: soon('graph') },
+  { path: 'guardian', element: soon('guardian') },
+];
+
+export const nav: FeatureNavItem[] = [
+  { to: '/check', key: 'check', icon: ScanSearch, group: 'primary' },
+  { to: '/rehearsal', key: 'rehearsal', icon: Drama, group: 'primary' },
+  { to: '/graph', key: 'graph', icon: Orbit, group: 'primary' },
+  { to: '/guardian', key: 'guardian', icon: HeartHandshake, group: 'learn' },
+];

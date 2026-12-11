@@ -3,7 +3,11 @@
  * string. Hindi, Telugu and Bengali are separate chunks: the user's language loads
  * before first render, the rest prefetch when the browser is idle so switching
  * language keeps working offline for the session (the PWA precaches them in P4).
+ *
+ * Each feature folder's locales/ is a namespace named after the folder (docs/SPEC.md §6.4):
+ * useTranslation('agents'). `{{app}}` in any string is the product name.
  */
+import { BRAND } from '@akshi/contracts/brand';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from '@/locales/en.json';
@@ -18,6 +22,33 @@ const LOADERS: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Bundle }>> =
   bn: () => import('@/locales/bn.json'),
 };
 
+const FEATURE_EN = import.meta.glob<Bundle>('../features/*/locales/en.json', {
+  eager: true,
+  import: 'default',
+});
+const FEATURE_LOADERS = import.meta.glob<Bundle>('../features/*/locales/{hi,te,bn}.json', {
+  import: 'default',
+});
+
+/** '../features/agents/locales/hi.json' → ['agents', 'hi'] */
+function featureFile(path: string): [ns: string, lang: string] {
+  const parts = path.split('/');
+  return [parts.at(-3) ?? '', (parts.at(-1) ?? '').replace('.json', '')];
+}
+
+const enFeatures: Record<string, Bundle> = Object.fromEntries(
+  Object.entries(FEATURE_EN).map(([path, bundle]) => [featureFile(path)[0], bundle]),
+);
+
+function loadFeatures(lang: Lang): Promise<[ns: string, bundle: Bundle][]> {
+  return Promise.all(
+    Object.entries(FEATURE_LOADERS)
+      .map(([path, load]) => ({ file: featureFile(path), load }))
+      .filter(({ file }) => file[1] === lang)
+      .map(async ({ file, load }): Promise<[string, Bundle]> => [file[0], await load()]),
+  );
+}
+
 /** Short labels for the language switcher (§4). */
 export const LANG_SHORT: Record<Lang, string> = { en: 'EN', hi: 'हि', te: 'తె', bn: 'বা' };
 
@@ -30,8 +61,10 @@ export function applyDocumentLang(lang: Lang): void {
 export async function ensureLang(lang: Lang): Promise<void> {
   if (lang === 'en' || i18n.hasResourceBundle(lang, 'translation')) return;
   try {
-    const mod = await LOADERS[lang]();
-    i18n.addResourceBundle(lang, 'translation', mod.default, true, true);
+    // all or nothing: 'translation' marks the language as loaded, so a partial load would stick
+    const [base, features] = await Promise.all([LOADERS[lang](), loadFeatures(lang)]);
+    for (const [ns, bundle] of features) i18n.addResourceBundle(lang, ns, bundle, true, true);
+    i18n.addResourceBundle(lang, 'translation', base.default, true, true);
   } catch {
     /* offline before this chunk was ever fetched: English fallback */
   }
@@ -54,11 +87,16 @@ export function initI18n(): Promise<typeof i18n> {
   if (ready) return ready;
   const lang = useAppStore.getState().lang;
   void i18n.use(initReactI18next).init({
-    resources: { en: { translation: en } },
+    resources: { en: { translation: en, ...enFeatures } },
+    ns: ['translation', ...Object.keys(enFeatures)],
+    defaultNS: 'translation',
     lng: lang,
     fallbackLng: 'en',
     supportedLngs: ['en', 'hi', 'te', 'bn'],
-    interpolation: { escapeValue: false }, // React escapes already
+    interpolation: {
+      escapeValue: false, // React escapes already
+      defaultVariables: { app: BRAND.name },
+    },
     returnNull: false,
     initAsync: false,
   });

@@ -1,0 +1,712 @@
+{
+  "id": "fx-case-digital-arrest",
+  "createdAt": "2026-12-10T15:30:00.000Z",
+  "updatedAt": "2026-12-10T15:30:03.200Z",
+  "title": "Digital arrest: \"CBI\" message, ID photo, voice note and QR code",
+  "inputs": [
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "kind": "text",
+      "label": "CBI notice: a money laundering case is registered on your Aa",
+      "sha256": "847853c415ead10de7b7e099f02981882d64985e8a47f769d024e02d37550624",
+      "capturedAt": "2026-12-10T15:30:00.000Z",
+      "sizeBytes": 195,
+      "preview": "CBI notice: a money laundering case is registered on your Aadhaar. You are under digital arrest. Verify at https://cbi-clearance-portal.example/verify now or call 98765 00021. Do not tell anyone."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "kind": "image",
+      "label": "officer-id-card.jpg",
+      "sha256": "17b78d05dba7a428bb35b99027502ae2e552fbd74336f69a5b7f714ec3996fce",
+      "capturedAt": "2026-12-10T15:30:00.000Z",
+      "sizeBytes": 284512,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "kind": "audio",
+      "label": "voice-note-officer.ogg",
+      "sha256": "903f34b8b96db411c0c10f3e74a432cfee53b467c3ab089ae01efee5e5186f79",
+      "capturedAt": "2026-12-10T15:30:00.000Z",
+      "sizeBytes": 61870,
+      "mime": "audio/ogg"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "kind": "qr",
+      "label": "qr-clear-your-name.png",
+      "sha256": "47291a31c84d0705e446719a12978c819ebf7b597bf97ab77f6d4a748101af83",
+      "capturedAt": "2026-12-10T15:30:00.000Z",
+      "sizeBytes": 93,
+      "preview": "upi://pay?pa=court.fine.payment@paytm&pn=Clearance%20Desk&am=49000&cu=INR&tn=Case%20clearance"
+    }
+  ],
+  "steps": [
+    {
+      "id": "fx-arrest-planner",
+      "agent": "planner",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.000Z",
+      "endedAt": "2026-12-10T15:30:00.180Z",
+      "summary": "4 agents: Message, Link, Media, Voice.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-arrest-message",
+      "agent": "message",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.190Z",
+      "endedAt": "2026-12-10T15:30:00.620Z",
+      "summary": "6 warning signs in the message and QR code.",
+      "findings": [
+        {
+          "id": "msg.BRAND_MISMATCH",
+          "level": "critical",
+          "title": "Doesn't match the brand",
+          "detail": "Claims to be a known brand, but the link or sender is not theirs.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "msg.THREAT_LEGAL",
+          "level": "warning",
+          "title": "Legal threat",
+          "detail": "Mentions arrest, an FIR, a warrant or a police case to scare you.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "msg.SECRECY",
+          "level": "warning",
+          "title": "Asks you to keep it secret",
+          "detail": "Tells you not to tell your family or your bank.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "msg.SUSPICIOUS_LINK",
+          "level": "warning",
+          "title": "Suspicious link",
+          "detail": "The link is not an official site of the sender it names.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "msg.AUTHORITY_CLAIM",
+          "level": "notice",
+          "title": "Claims to be an authority",
+          "detail": "Uses the name of the police, a regulator or a government department.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "msg.QR_PAYS_OUT",
+          "level": "critical",
+          "title": "The QR code sends your money out",
+          "detail": "Scanning it pays ₹49,000 to court.fine.payment@paytm. It does not clear any case.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000005"
+          ]
+        }
+      ],
+      "riskScore": 73
+    },
+    {
+      "id": "fx-arrest-link",
+      "agent": "link",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.630Z",
+      "endedAt": "2026-12-10T15:30:02.480Z",
+      "summary": "A 3-day-old website that asks for a password.",
+      "findings": [
+        {
+          "id": "link.young_domain",
+          "level": "critical",
+          "title": "This website was registered 3 days ago",
+          "detail": "cbi-clearance-portal.example is very new. Scam sites are often only days old.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "link.password_form",
+          "level": "warning",
+          "title": "The page asks for a password",
+          "detail": "A login form on a website this new is a common phishing trick.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "link.new_certificate",
+          "level": "notice",
+          "title": "The site's first certificate is 3 days old",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        }
+      ],
+      "riskScore": 50
+    },
+    {
+      "id": "fx-arrest-payment",
+      "agent": "payment",
+      "status": "skipped",
+      "startedAt": null,
+      "endedAt": null,
+      "summary": "Nothing for this agent to check.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-arrest-media",
+      "agent": "media",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.200Z",
+      "endedAt": "2026-12-10T15:30:02.580Z",
+      "summary": "Strong concerns about the ID photo. These are signals, not proof.",
+      "findings": [
+        {
+          "id": "media.AI_MODEL_HIGH",
+          "level": "warning",
+          "title": "The on-device model rates this image as very likely made with AI.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        },
+        {
+          "id": "media.FREQUENCY_ARTIFACTS",
+          "level": "notice",
+          "title": "The image has regular patterns that image generators often leave.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        },
+        {
+          "id": "media.METADATA_STRIPPED",
+          "level": "info",
+          "title": "The file carries no metadata at all.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        },
+        {
+          "id": "media.NO_CAMERA_METADATA",
+          "level": "info",
+          "title": "No camera make or model. Common for images shared in messaging apps.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ],
+      "riskScore": 60
+    },
+    {
+      "id": "fx-arrest-voice",
+      "agent": "voice",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.210Z",
+      "endedAt": "2026-12-10T15:30:03.160Z",
+      "summary": "The caller claims to be an officer, demands money and asks for secrecy.",
+      "findings": [
+        {
+          "id": "voice.ASKS_MONEY",
+          "level": "critical",
+          "title": "Asks you to send money",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000003"
+          ]
+        },
+        {
+          "id": "voice.CLAIMS_AUTHORITY",
+          "level": "warning",
+          "title": "Claims to be from the police or a government office",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000003"
+          ]
+        },
+        {
+          "id": "voice.URGENT",
+          "level": "warning",
+          "title": "Pushes you to act immediately",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000003"
+          ]
+        },
+        {
+          "id": "voice.SECRECY",
+          "level": "warning",
+          "title": "Tells you not to talk to anyone",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000003"
+          ]
+        }
+      ],
+      "riskScore": 91
+    },
+    {
+      "id": "fx-arrest-intel",
+      "agent": "intel",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:02.600Z",
+      "endedAt": "2026-12-10T15:30:02.680Z",
+      "summary": "Similar to 2 sample digital-arrest scams.",
+      "findings": [],
+      "riskScore": 0
+    },
+    {
+      "id": "fx-arrest-reconciler",
+      "agent": "reconciler",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:03.170Z",
+      "endedAt": "2026-12-10T15:30:03.180Z",
+      "summary": "Message, Link, Media and Voice agree.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-arrest-summary",
+      "agent": "summary",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:03.190Z",
+      "endedAt": "2026-12-10T15:30:03.200Z",
+      "summary": "Summary ready.",
+      "findings": [],
+      "riskScore": null
+    }
+  ],
+  "scanIds": [],
+  "media": [
+    {
+      "id": "fx-media-ai-portrait",
+      "createdAt": "2026-12-10T15:30:01.200Z",
+      "evidence": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "kind": "image",
+        "label": "officer-id-card.jpg",
+        "sha256": "17b78d05dba7a428bb35b99027502ae2e552fbd74336f69a5b7f714ec3996fce",
+        "capturedAt": "2026-12-10T15:30:00.000Z",
+        "sizeBytes": 284512,
+        "mime": "image/jpeg"
+      },
+      "kind": "image",
+      "available": true,
+      "width": 1024,
+      "height": 1280,
+      "durationSec": null,
+      "exif": {},
+      "c2pa": {
+        "present": false,
+        "valid": null,
+        "generator": null,
+        "aiDeclared": false
+      },
+      "aiScore": 0.93,
+      "aiModel": "onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX",
+      "frames": [],
+      "signals": [
+        {
+          "id": "AI_MODEL_HIGH",
+          "level": "warning",
+          "score": 0.93,
+          "note": "The on-device model rates this image as very likely made with AI."
+        },
+        {
+          "id": "FREQUENCY_ARTIFACTS",
+          "level": "notice",
+          "score": 0.61,
+          "note": "The image has regular patterns that image generators often leave."
+        },
+        {
+          "id": "METADATA_STRIPPED",
+          "level": "info",
+          "note": "The file carries no metadata at all."
+        },
+        {
+          "id": "NO_CAMERA_METADATA",
+          "level": "info",
+          "note": "No camera make or model. Common for images shared in messaging apps."
+        }
+      ],
+      "level": "strong_concerns",
+      "latencyMs": 2380
+    }
+  ],
+  "voice": [
+    {
+      "id": "fx-voice-authority-demand",
+      "createdAt": "2026-12-10T15:30:01.500Z",
+      "evidence": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "kind": "audio",
+        "label": "voice-note-officer.ogg",
+        "sha256": "903f34b8b96db411c0c10f3e74a432cfee53b467c3ab089ae01efee5e5186f79",
+        "capturedAt": "2026-12-10T15:30:00.000Z",
+        "sizeBytes": 61870,
+        "mime": "audio/ogg"
+      },
+      "available": true,
+      "durationSec": 21.4,
+      "transcript": "This is Inspector Verma calling from CBI. A money laundering case is registered against your Aadhaar number and you are under digital arrest. Do not tell anyone in your family and do not cut this call. Transfer 49,000 rupees immediately to the verification account, otherwise police will come to your house today.",
+      "transcriptSource": "groq_whisper",
+      "transcriptLang": "en",
+      "analysis": {
+        "id": "fx-voice-analysis",
+        "createdAt": "2026-12-10T15:30:00.000Z",
+        "kind": "message",
+        "lang": "en",
+        "detectedLang": "en",
+        "text": "This is Inspector Verma calling from CBI. A money laundering case is registered against your Aadhaar number and you are under digital arrest. Do not tell anyone in your family and do not cut this call. Transfer 49,000 rupees immediately to the verification account, otherwise police will come to your house today.",
+        "verdict": "scam",
+        "riskScore": 81,
+        "severity": "high",
+        "confidence": 0.65,
+        "category": "digital_arrest",
+        "categoryConfidence": 0.3,
+        "signals": [
+          {
+            "id": "THREAT_LEGAL",
+            "weight": 0.3,
+            "label": "Legal threat",
+            "detail": "Mentions arrest, an FIR, a warrant or a police case to scare you.",
+            "spans": [
+              {
+                "start": 44,
+                "end": 65,
+                "text": "money laundering case"
+              },
+              {
+                "start": 126,
+                "end": 140,
+                "text": "digital arrest"
+              }
+            ],
+            "source": "rule"
+          },
+          {
+            "id": "SECRECY",
+            "weight": 0.25,
+            "label": "Asks you to keep it secret",
+            "detail": "Tells you not to tell your family or your bank.",
+            "spans": [
+              {
+                "start": 142,
+                "end": 160,
+                "text": "Do not tell anyone"
+              }
+            ],
+            "source": "rule"
+          },
+          {
+            "id": "URGENCY",
+            "weight": 0.15,
+            "label": "Rushing you",
+            "detail": "Pushes you to act immediately so you do not stop to check.",
+            "spans": [
+              {
+                "start": 225,
+                "end": 236,
+                "text": "immediately"
+              }
+            ],
+            "source": "rule"
+          },
+          {
+            "id": "AUTHORITY_CLAIM",
+            "weight": 0.15,
+            "label": "Claims to be an authority",
+            "detail": "Uses the name of the police, a regulator or a government department.",
+            "spans": [
+              {
+                "start": 8,
+                "end": 17,
+                "text": "Inspector"
+              },
+              {
+                "start": 37,
+                "end": 40,
+                "text": "CBI"
+              },
+              {
+                "start": 276,
+                "end": 282,
+                "text": "police"
+              }
+            ],
+            "source": "rule"
+          },
+          {
+            "id": "MODEL_PATTERN",
+            "weight": 0,
+            "label": "Wording seen in scams",
+            "detail": "Wording seen in many scam messages.",
+            "spans": [
+              {
+                "start": 50,
+                "end": 60,
+                "text": "laundering"
+              },
+              {
+                "start": 80,
+                "end": 87,
+                "text": "against"
+              },
+              {
+                "start": 108,
+                "end": 111,
+                "text": "and"
+              },
+              {
+                "start": 120,
+                "end": 125,
+                "text": "under"
+              },
+              {
+                "start": 176,
+                "end": 179,
+                "text": "and"
+              },
+              {
+                "start": 211,
+                "end": 217,
+                "text": "49,000"
+              }
+            ],
+            "source": "model"
+          }
+        ],
+        "claimVsReality": [
+          {
+            "claim": "Says it is from the police, a court or a government agency",
+            "reality": "Keeps you on the call and tells you to keep it secret. There is no \"digital arrest\" in Indian law.",
+            "mismatch": true,
+            "signal": "AUTHORITY_CLAIM"
+          }
+        ],
+        "entities": {
+          "urls": [],
+          "upiIds": [],
+          "phones": [],
+          "amounts": [
+            {
+              "raw": "49,000 rupees",
+              "span": {
+                "start": 211,
+                "end": 224,
+                "text": "49,000 rupees"
+              },
+              "value": 49000,
+              "currency": "INR"
+            }
+          ],
+          "emails": [],
+          "apkMentions": [],
+          "brands": [
+            {
+              "brand": "UIDAI (Aadhaar)",
+              "kind": "govt",
+              "span": {
+                "start": 93,
+                "end": 100,
+                "text": "Aadhaar"
+              },
+              "officialDomains": [
+                "uidai.gov.in"
+              ],
+              "mismatch": false
+            }
+          ]
+        },
+        "layers": [
+          {
+            "layer": "rules",
+            "score": 62,
+            "share": 0.3536680911680912,
+            "available": true
+          },
+          {
+            "layer": "model",
+            "score": 97,
+            "share": 0.6448243114909782,
+            "available": true
+          },
+          {
+            "layer": "links",
+            "score": 0,
+            "share": 0,
+            "available": false
+          },
+          {
+            "layer": "upi",
+            "score": 0,
+            "share": 0,
+            "available": false
+          },
+          {
+            "layer": "indicators",
+            "score": 0,
+            "share": 0,
+            "available": false
+          },
+          {
+            "layer": "ai",
+            "score": 0,
+            "share": 0,
+            "available": false
+          }
+        ],
+        "explanation": "Fake police or officials who threaten arrest over a call. Warning signs: Legal threat, Asks you to keep it secret.",
+        "actions": [
+          "end_call",
+          "verify_official",
+          "report_1930",
+          "warn_family",
+          "block_sender"
+        ],
+        "stages": [
+          {
+            "stage": "read",
+            "ms": 5,
+            "status": "done"
+          },
+          {
+            "stage": "ocr",
+            "ms": 5,
+            "status": "skipped"
+          },
+          {
+            "stage": "links",
+            "ms": 5,
+            "status": "done"
+          },
+          {
+            "stage": "patterns",
+            "ms": 5,
+            "status": "done"
+          },
+          {
+            "stage": "model",
+            "ms": 5,
+            "status": "done"
+          },
+          {
+            "stage": "ai",
+            "ms": 5,
+            "status": "skipped"
+          }
+        ],
+        "aiUsed": false,
+        "offline": true,
+        "latencyMs": 40,
+        "engineVersion": "0.3.0",
+        "modelVersion": "2026.11.18-a"
+      },
+      "flags": [
+        "ASKS_MONEY",
+        "CLAIMS_AUTHORITY",
+        "URGENT",
+        "SECRECY"
+      ],
+      "tactics": [
+        "fear",
+        "urgency",
+        "authority",
+        "secrecy"
+      ],
+      "safeWordPrompt": true,
+      "latencyMs": 2950
+    }
+  ],
+  "payments": [],
+  "links": [
+    {
+      "url": "https://cbi-clearance-portal.example/verify",
+      "finalUrl": "https://cbi-clearance-portal.example/verify",
+      "hops": 0,
+      "domain": "cbi-clearance-portal.example",
+      "ageDays": 3,
+      "safeBrowsing": {
+        "checked": true,
+        "threats": []
+      },
+      "certFirstSeen": "2026-12-07",
+      "dns": {
+        "resolves": true,
+        "mx": false,
+        "dmarc": null
+      },
+      "page": {
+        "fetched": true,
+        "title": "Case clearance portal",
+        "hasPasswordForm": true,
+        "externalFormAction": true,
+        "brandMentions": []
+      },
+      "findings": [
+        {
+          "id": "link.young_domain",
+          "level": "critical",
+          "title": "This website was registered 3 days ago",
+          "detail": "cbi-clearance-portal.example is very new. Scam sites are often only days old.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "link.password_form",
+          "level": "warning",
+          "title": "The page asks for a password",
+          "detail": "A login form on a website this new is a common phishing trick.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "id": "link.new_certificate",
+          "level": "notice",
+          "title": "The site's first certificate is 3 days old",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        }
+      ],
+      "riskScore": 50
+    }
+  ],
+  "entities": {
+    "phones": [
+      "+919876500021"
+    ],
+    "upiIds": [
+      "court.fine.payment@paytm"
+    ],
+    "domains": [
+      "cbi-clearance-portal.example"
+    ],
+    "emails": []
+  },
+  "verdict": "scam",
+  "riskScore": 100,
+  "confidence": 0.9,
+  "summary": "This follows the digital-arrest pattern: someone claiming to be the CBI sets a deadline, asks for secrecy and wants money. The website is 3 days old and the QR code would pay ₹49,000 to a personal UPI ID. No Indian agency arrests people over a call. Do not pay; call 1930.",
+  "aiSummaryUsed": false,
+  "similar": [
+    {
+      "id": "fx-similar-1",
+      "title": "Parcel with your Aadhaar held by customs",
+      "score": 0.82
+    },
+    {
+      "id": "fx-similar-2",
+      "title": "Officer on a video call asks for a transfer",
+      "score": 0.74
+    }
+  ],
+  "sample": true
+}

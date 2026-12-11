@@ -13,6 +13,12 @@ export async function GET(_request: Request): Promise<Response> {
       groq: Boolean(env.GROQ_API_KEY && env.GROQ_MODEL),
       gemini: Boolean(env.GEMINI_API_KEY && env.GEMINI_MODEL),
     },
+    features: {
+      safeBrowsing: Boolean(env.SAFE_BROWSING_API_KEY),
+      // GROQ_STT_MODEL has a default (whisper-large-v3-turbo), so the key alone is enough
+      stt: Boolean(env.GROQ_API_KEY),
+      embed: Boolean(env.GEMINI_API_KEY && env.GEMINI_EMBED_MODEL),
+    },
   };
   return json(body);
 }

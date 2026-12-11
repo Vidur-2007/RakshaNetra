@@ -1,0 +1,18 @@
+{
+  "name": "@akshi/media",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@akshi/contracts": "*",
+    "@akshi/engine": "*",
+    "@contentauth/c2pa-web": "^0.17.3",
+    "@huggingface/transformers": "^4.3.2",
+    "exifr": "^7.1.3",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "fx-payment-edited",
+  "createdAt": "2026-12-10T15:30:00.000Z",
+  "evidence": {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "kind": "payment_screenshot",
+    "label": "edited-amount.png",
+    "sha256": "533f6cceb48cfb8ec65a9f9b65d93d54a8701eea5ccf636e9154239a45c49c2b",
+    "capturedAt": "2026-12-10T15:30:00.000Z",
+    "sizeBytes": 143020,
+    "mime": "image/png"
+  },
+  "ocrText": "SamplePay\nPayment successful\n₹5,000\nFive hundred rupees only\nPaid to\nAsha General Store\nasha.sample.store@ybl\nFrom\nRavi Sample\n10 Dec 2026, 08:41 pm\nUTR 000012345678\nSAMPLE",
+  "fields": {
+    "amount": 5000,
+    "utr": "000012345678",
+    "datetime": "2026-12-10T20:41:00+05:30",
+    "payee": "Asha General Store",
+    "payer": "Ravi Sample",
+    "status": "success",
+    "appGuess": "SamplePay"
+  },
+  "checks": [
+    {
+      "id": "UTR_FORMAT",
+      "result": "pass",
+      "note": "The reference has 12 digits."
+    },
+    {
+      "id": "AMOUNT_CONSISTENT",
+      "result": "fail",
+      "note": "The figure says ₹5,000 but the words say five hundred rupees."
+    },
+    {
+      "id": "TIME_PLAUSIBLE",
+      "result": "pass",
+      "note": "The payment time is in the past."
+    },
+    {
+      "id": "STATUS_TEXT",
+      "result": "pass",
+      "note": "The screenshot says the payment succeeded."
+    },
+    {
+      "id": "APP_LAYOUT_TEXT",
+      "result": "pass",
+      "note": "All text matches one payment app."
+    },
+    {
+      "id": "PAYEE_PRESENT",
+      "result": "pass",
+      "note": "A payee name and UPI ID are shown."
+    },
+    {
+      "id": "EDITED_REGION",
+      "result": "fail",
+      "note": "The area around the amount looks different from the rest of the image."
+    },
+    {
+      "id": "METADATA",
+      "result": "unknown",
+      "note": "The file carries no editing information."
+    }
+  ],
+  "outcome": "issues_found",
+  "latencyMs": 1840
+}

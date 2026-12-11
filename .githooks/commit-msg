@@ -1,0 +1,14 @@
+#!/bin/sh
+# Removes AI attribution lines from commit messages (docs/SPEC.md §9.2), then trailing blank lines.
+# Installed on every laptop by the root "prepare" script (git config core.hooksPath .githooks).
+msg="$1"
+tmp="$msg.strip.$$"
+trap 'rm -f "$tmp"' EXIT
+
+sed -e '/[Cc][Oo]-[Aa][Uu][Tt][Hh][Oo][Rr][Ee][Dd]-[Bb][Yy]:.*[Cc][Ll][Aa][Uu][Dd][Ee]/d' \
+  -e '/[Cc][Oo]-[Aa][Uu][Tt][Hh][Oo][Rr][Ee][Dd]-[Bb][Yy]:.*[Aa][Nn][Tt][Hh][Rr][Oo][Pp][Ii][Cc]/d' \
+  -e '/Generated with \[Claude Code\]/d' \
+  -e '/Generated with Claude Code/d' \
+  "$msg" |
+  awk '/[^[:space:]]/ { for (; blanks > 0; blanks--) print ""; print; next } { blanks++ }' >"$tmp" &&
+  cat "$tmp" >"$msg"

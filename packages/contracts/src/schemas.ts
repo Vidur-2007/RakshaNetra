@@ -708,6 +708,10 @@ export const HealthResponseSchema = z.object({
   ok: z.literal(true),
   version: z.string(),
   ai: z.object({ groq: z.boolean(), gemini: z.boolean() }),
+  /** which optional services are configured (env presence only) */
+  features: z
+    .object({ safeBrowsing: z.boolean(), stt: z.boolean(), embed: z.boolean() })
+    .optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 

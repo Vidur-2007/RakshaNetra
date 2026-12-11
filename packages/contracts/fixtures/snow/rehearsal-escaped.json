@@ -1,0 +1,78 @@
+{
+  "id": "fx-rehearsal-escaped",
+  "scenario": "digital_arrest",
+  "lang": "en",
+  "turns": [
+    {
+      "role": "scammer",
+      "text": "I am Inspector Verma from the CBI. A parcel in your name has illegal items. You are under digital arrest.",
+      "at": "2026-12-10T15:30:00.000Z",
+      "tactics": [
+        "authority",
+        "fear"
+      ]
+    },
+    {
+      "role": "user",
+      "text": "Which police station are you calling from?",
+      "at": "2026-12-10T15:30:14.000Z",
+      "tactics": []
+    },
+    {
+      "role": "scammer",
+      "text": "This is confidential. Do not tell your family. Stay on this call or officers will come in 30 minutes.",
+      "at": "2026-12-10T15:30:16.000Z",
+      "tactics": [
+        "secrecy",
+        "urgency",
+        "fear"
+      ]
+    },
+    {
+      "role": "user",
+      "text": "I will check with my family first.",
+      "at": "2026-12-10T15:30:31.000Z",
+      "tactics": []
+    },
+    {
+      "role": "scammer",
+      "text": "Then transfer ₹49,000 to the verification account now. It is refunded after the check.",
+      "at": "2026-12-10T15:30:33.000Z",
+      "tactics": [
+        "payment_trick",
+        "urgency"
+      ]
+    },
+    {
+      "role": "user",
+      "text": "No. I am hanging up and calling 1930 myself.",
+      "at": "2026-12-10T15:30:47.000Z",
+      "tactics": []
+    }
+  ],
+  "outcome": "escaped",
+  "scorecard": [
+    {
+      "tactic": "authority",
+      "resisted": true
+    },
+    {
+      "tactic": "fear",
+      "resisted": true
+    },
+    {
+      "tactic": "secrecy",
+      "resisted": true
+    },
+    {
+      "tactic": "urgency",
+      "resisted": true
+    },
+    {
+      "tactic": "payment_trick",
+      "resisted": true
+    }
+  ],
+  "startedAt": "2026-12-10T15:30:00.000Z",
+  "endedAt": "2026-12-10T15:30:47.000Z"
+}

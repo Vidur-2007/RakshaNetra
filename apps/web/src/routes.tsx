@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppShell } from '@/components/shell/AppShell';
 import { RouteError } from '@/components/shell/RouteError';
+import { FEATURE_ROUTES } from '@/features/registry';
 
 // One lazy chunk per page (SPEC_B_WEB.md §7).
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -24,7 +25,7 @@ const ShareTargetPage = lazy(() => import('@/pages/ShareTargetPage'));
 const TourPage = lazy(() => import('@/pages/TourPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
-/** Every route from SPEC_B_WEB.md §4.1. */
+/** Every route: the kit's (SPEC_B_WEB.md §4.1) and the feature folders' (docs/SPEC.md §8.1). */
 export const ROUTE_PATHS = [
   '/',
   '/scan',
@@ -44,6 +45,22 @@ export const ROUTE_PATHS = [
   '/settings',
   '/share-target',
   '/tour',
+  '/case',
+  '/case/new',
+  '/case/:id',
+  '/payment',
+  '/payment/:id',
+  '/modules/email-auth',
+  '/modules/apk',
+  '/check',
+  '/rehearsal',
+  '/rehearsal/:id',
+  '/graph',
+  '/guardian',
+  '/media',
+  '/media/:id',
+  '/voice',
+  '/voice/:id',
 ] as const;
 
 export const routes: RouteObject[] = [
@@ -70,6 +87,7 @@ export const routes: RouteObject[] = [
       { path: 'settings', element: <SettingsPage /> },
       { path: 'share-target', element: <ShareTargetPage /> },
       { path: 'tour', element: <TourPage /> },
+      ...FEATURE_ROUTES,
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import en from '@/locales/en.json';
 import { initI18n } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
+import { FEATURE_NAV, FEATURE_ROUTES } from '@/features/registry';
+import { ALL_DESTINATIONS } from '@/components/shell/nav';
 import { ROUTE_PATHS, routes } from './routes';
 
 const TITLE: Record<string, string> = {
@@ -24,6 +26,22 @@ const TITLE: Record<string, string> = {
   '/settings': en.page.settings.title,
   '/share-target': en.page.shareTarget.title,
   '/tour': en.page.tour.title,
+  '/case': en.nav.case,
+  '/case/new': en.nav.case,
+  '/case/drill-1': en.nav.case,
+  '/payment': en.nav.payment,
+  '/payment/drill-1': en.nav.payment,
+  '/modules/email-auth': en.nav.emailAuth,
+  '/modules/apk': en.nav.apk,
+  '/check': en.nav.check,
+  '/rehearsal': en.nav.rehearsal,
+  '/rehearsal/drill-1': en.nav.rehearsal,
+  '/graph': en.nav.graph,
+  '/guardian': en.nav.guardian,
+  '/media': en.nav.media,
+  '/media/drill-1': en.nav.media,
+  '/voice': en.nav.voice,
+  '/voice/drill-1': en.nav.voice,
   '/': en.home.h1a,
   '/no-such-page': en.page.notFound.title,
 };
@@ -40,6 +58,17 @@ describe('routes', () => {
 
   it('covers every route in SPEC_B_WEB.md §4.1', () => {
     for (const p of ROUTE_PATHS) expect(TITLE[concrete(p)], p).toBeDefined();
+  });
+
+  it('lists every feature route and links every feature page', () => {
+    for (const r of FEATURE_ROUTES) expect(ROUTE_PATHS).toContain(`/${r.path}`);
+    const linked = ALL_DESTINATIONS.map((d) => d.to);
+    for (const n of FEATURE_NAV) {
+      expect(linked).toContain(n.to);
+      expect(ROUTE_PATHS).toContain(n.to);
+      expect(en.nav).toHaveProperty(n.key);
+      expect(en.navDesc).toHaveProperty(n.key);
+    }
   });
 
   it.each(Object.entries(TITLE))('%s renders inside the shell', async (path, title) => {

@@ -6,6 +6,6 @@
     "lib": ["ES2023", "DOM"],
     "types": []
   },
-  "include": ["src", "fixtures/*.json"],
+  "include": ["src", "fixtures/*.json", "fixtures/snow/*.json"],
   "references": []
 }

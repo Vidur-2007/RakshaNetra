@@ -25,7 +25,17 @@
     "proof": "Proof",
     "sos": "Emergency help",
     "sosShort": "SOS",
-    "tour": "60-second tour"
+    "tour": "60-second tour",
+    "check": "Check anything",
+    "case": "Cases",
+    "payment": "Payment screenshot",
+    "media": "Media Lab",
+    "voice": "Voice check",
+    "rehearsal": "Scam rehearsal",
+    "graph": "3D scam network",
+    "guardian": "Family guardian",
+    "emailAuth": "Email check",
+    "apk": "APK check"
   },
   "navDesc": {
     "collect": "Someone asked you for money on UPI",
@@ -34,7 +44,17 @@
     "qrLink": "See where a QR code or link really goes",
     "dojo": "Practise spotting scams in scripted chats",
     "ask": "Questions about scams and what to do",
-    "proof": "How well the detector works, measured"
+    "proof": "How well the detector works, measured",
+    "check": "A message, link, photo, voice note or QR code in one place",
+    "case": "Checks with their evidence, step by step",
+    "payment": "Someone sent a payment screenshot? Look for problems in it",
+    "media": "Look for signs of editing or AI in a photo or video",
+    "voice": "Check what a voice note or call is asking for",
+    "rehearsal": "Practise getting away from a scammer played by AI",
+    "graph": "How phone numbers, UPI IDs and websites connect",
+    "guardian": "Set a family word and a person to ask before you pay",
+    "emailAuth": "Find out if an email really came from its sender",
+    "apk": "See what an app file asks permission to do"
   },
   "shell": {
     "sosPill": "I think I'm being scammed",

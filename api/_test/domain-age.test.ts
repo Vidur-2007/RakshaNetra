@@ -94,6 +94,17 @@ describe('GET /api/health', () => {
     expect(body.ai).toEqual({ groq: true, gemini: false });
     expect(body.version).toMatch(/^\d+\.\d+\.\d+/);
   });
+
+  it('reports feature flags from env presence, never the values', async () => {
+    vi.stubEnv('SAFE_BROWSING_API_KEY', 'secret-sb');
+    vi.stubEnv('GROQ_API_KEY', 'secret-groq');
+    vi.stubEnv('GEMINI_API_KEY', 'secret-gemini');
+    vi.stubEnv('GEMINI_EMBED_MODEL', '');
+    const text = await (await health(new Request('http://localhost/api/health'))).text();
+    expect(text).not.toContain('secret-');
+    const body = HealthResponseSchema.parse(JSON.parse(text));
+    expect(body.features).toEqual({ safeBrowsing: true, stt: true, embed: false });
+  });
 });
 
 describe('rate limiter', () => {
@@ -107,6 +118,11 @@ describe('rate limiter', () => {
       reports: 60,
       analyze: 30,
       telegram: 20,
+      intel: 30,
+      case: 20,
+      embed: 30,
+      rehearsal: 30,
+      transcribe: 10,
     });
     const t = 1_000_000;
     for (let i = 0; i < 60; i++) expect(checkRate('expand', '1.2.3.4', t + i).ok).toBe(true);

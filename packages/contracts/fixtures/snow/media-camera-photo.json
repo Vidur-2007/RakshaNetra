@@ -1,0 +1,39 @@
+{
+  "id": "fx-media-camera-photo",
+  "createdAt": "2026-12-10T15:30:00.000Z",
+  "evidence": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "kind": "image",
+    "label": "tea-cup.jpg",
+    "sha256": "cb7bfa83ce01246ed4eb62bd6795f8eb8988bd4b59fa9c6da482d681c7f63602",
+    "capturedAt": "2026-12-10T15:30:00.000Z",
+    "sizeBytes": 2418300,
+    "mime": "image/jpeg"
+  },
+  "kind": "image",
+  "available": true,
+  "width": 4000,
+  "height": 3000,
+  "durationSec": null,
+  "exif": {
+    "Make": "SamplePhone",
+    "Model": "SamplePhone One",
+    "DateTimeOriginal": "2026-12-06T11:24:08.000Z",
+    "ModifyDate": "2026-12-06T11:24:08.000Z",
+    "ImageWidth": 4000,
+    "ImageHeight": 3000,
+    "Orientation": 1
+  },
+  "c2pa": {
+    "present": false,
+    "valid": null,
+    "generator": null,
+    "aiDeclared": false
+  },
+  "aiScore": 0.04,
+  "aiModel": "onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX",
+  "frames": [],
+  "signals": [],
+  "level": "no_concerns_found",
+  "latencyMs": 2710
+}

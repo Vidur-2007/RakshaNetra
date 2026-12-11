@@ -1,0 +1,19 @@
+{
+  "name": "@akshi/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@akshi/contracts": "*",
+    "@akshi/engine": "*"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8"
+  }
+}

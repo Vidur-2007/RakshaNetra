@@ -7,6 +7,9 @@
     { "path": "packages/content" },
     { "path": "packages/insights" },
     { "path": "packages/engine" },
+    { "path": "packages/media" },
+    { "path": "packages/agents" },
+    { "path": "apps/extension" },
     { "path": "api/tsconfig.build.json" },
     { "path": "scripts" }
   ]

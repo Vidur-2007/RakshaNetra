@@ -13,6 +13,12 @@ export const LIMITS = {
   analyze: 30,
   /** per Telegram chat, not per IP (every update comes from Telegram's servers) */
   telegram: 20,
+  // RakshaNetra routes (docs/SPEC.md §8.2)
+  intel: 30,
+  case: 20,
+  embed: 30,
+  rehearsal: 30,
+  transcribe: 10,
 } as const;
 export type LimitName = keyof typeof LIMITS;
 const WINDOW_MS = 60_000;

@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { BRAND } from '../../packages/contracts/src/brand';
 
 /**
  * Absolute path with an uppercase Windows drive letter. The entry in index.html is
@@ -51,9 +52,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'Akshi Rakshak',
-        short_name: 'Akshi',
-        description: 'Scan Anything. Stop Fraud Before It Happens.',
+        name: BRAND.name,
+        short_name: BRAND.shortName,
+        description: BRAND.tagline,
         start_url: '/',
         scope: '/',
         display: 'standalone',

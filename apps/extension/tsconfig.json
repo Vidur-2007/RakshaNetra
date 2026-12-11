@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/extension",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["chrome", "vite/client", "node"]
+  },
+  "include": ["src", "vite.config.ts", "manifest.ts", "test"],
+  "references": [{ "path": "../../packages/contracts" }, { "path": "../../packages/engine" }]
+}

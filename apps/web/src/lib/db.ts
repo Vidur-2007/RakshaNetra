@@ -1,6 +1,13 @@
 /**
  * Local history in IndexedDB via Dexie (SPEC_B_WEB.md §2.3). Nothing here leaves the device.
  */
+import type {
+  CaseFile,
+  MediaReport,
+  PaymentScreenshotReport,
+  RehearsalSession,
+  VoiceReport,
+} from '@akshi/contracts';
 import Dexie, { type EntityTable } from 'dexie';
 import { broadcast } from './broadcast';
 import type { AnalysisResult, InputKind, ScamCategory, StatementAnalysis, Verdict } from './engine';
@@ -59,6 +66,21 @@ export interface FeedbackRecord {
   kind: InputKind;
 }
 
+/** An original file behind a case or report, so its hash can be checked again later. */
+export interface EvidenceBlobRecord {
+  /** Evidence id */
+  id: string;
+  /** null when the file belongs to a single report, not a case */
+  caseId: string | null;
+  blob: Blob;
+}
+
+/** Key `safeWord` is written only by /guardian; other pages may check it exists, never show it. */
+export interface GuardianRecord {
+  key: string;
+  value: string;
+}
+
 export class AkshiDB extends Dexie {
   scans!: EntityTable<ScanRecord, 'id'>;
   blocklist!: EntityTable<BlockEntry, 'value'>;
@@ -66,6 +88,13 @@ export class AkshiDB extends Dexie {
   dojo!: EntityTable<DojoRecord, 'drillId'>;
   images!: EntityTable<ImageRecord, 'id'>;
   feedback!: EntityTable<FeedbackRecord, 'scanId'>;
+  cases!: EntityTable<CaseFile, 'id'>;
+  evidenceBlobs!: EntityTable<EvidenceBlobRecord, 'id'>;
+  mediaReports!: EntityTable<MediaReport, 'id'>;
+  voiceReports!: EntityTable<VoiceReport, 'id'>;
+  paymentReports!: EntityTable<PaymentScreenshotReport, 'id'>;
+  rehearsals!: EntityTable<RehearsalSession, 'id'>;
+  guardian!: EntityTable<GuardianRecord, 'key'>;
 
   constructor(name = 'akshi') {
     super(name);
@@ -79,6 +108,16 @@ export class AkshiDB extends Dexie {
     this.version(2).stores({ images: 'id, createdAt' });
     // v3 (2026-11-22): "Was Akshi right?" labels, one per check
     this.version(3).stores({ feedback: 'scanId, at, label' });
+    // v4 (docs/SPEC.md §7.5): cases, media, voice, payments, rehearsals, guardian
+    this.version(4).stores({
+      cases: 'id, createdAt, updatedAt, verdict, riskScore',
+      evidenceBlobs: 'id, caseId',
+      mediaReports: 'id, createdAt',
+      voiceReports: 'id, createdAt',
+      paymentReports: 'id, createdAt',
+      rehearsals: 'id, startedAt, scenario, outcome',
+      guardian: 'key',
+    });
   }
 }
 
@@ -136,8 +175,16 @@ export async function addToBlocklist(value: string, type: BlockType): Promise<vo
   broadcast({ type: 'blocklist' });
 }
 
-/** "Delete everything": clears IndexedDB and local storage, then reloads. */
+/**
+ * "Delete everything": clears IndexedDB and local storage, then reloads. Every table is emptied
+ * first, because deleting the database waits while another tab still has it open.
+ */
 export async function deleteEverything(): Promise<void> {
+  try {
+    await Promise.all(db.tables.map((t) => t.clear()));
+  } catch {
+    /* continue with deleting the database */
+  }
   try {
     db.close();
     await Dexie.delete(db.name);
@@ -150,23 +197,12 @@ export async function deleteEverything(): Promise<void> {
 }
 
 /**
- * Clears stored history (scans, screenshots, statements, blocklist, Dojo results) but
- * keeps settings, language and the trusted contact. Used by `?demo=1`.
+ * Clears stored history (checks, files, statements, blocklist, cases, reports, practice results)
+ * but keeps settings, language, the trusted contact and the family word. Used by `?demo=1`.
  */
 export async function clearHistory(): Promise<void> {
-  await db.transaction(
-    'rw',
-    [db.scans, db.images, db.statements, db.blocklist, db.dojo, db.feedback],
-    () =>
-      Promise.all([
-        db.scans.clear(),
-        db.images.clear(),
-        db.statements.clear(),
-        db.blocklist.clear(),
-        db.dojo.clear(),
-        db.feedback.clear(),
-      ]),
-  );
+  const history = db.tables.filter((t) => t.name !== 'guardian');
+  await db.transaction('rw', history, () => Promise.all(history.map((t) => t.clear())));
   broadcast({ type: 'cleared' });
 }
 
@@ -245,6 +281,12 @@ export interface StorageCounts {
   images: number;
   dojo: number;
   feedback: number;
+  cases: number;
+  evidenceBlobs: number;
+  mediaReports: number;
+  voiceReports: number;
+  paymentReports: number;
+  rehearsals: number;
 }
 
 /** What is stored on this device, for the privacy panel. */
@@ -256,15 +298,25 @@ export async function storageCounts(): Promise<StorageCounts> {
       return 0;
     }
   };
-  const [scans, blocklist, statements, images, dojo, feedback] = await Promise.all([
-    count(db.scans),
-    count(db.blocklist),
-    count(db.statements),
-    count(db.images),
-    count(db.dojo),
-    count(db.feedback),
-  ]);
-  return { scans, blocklist, statements, images, dojo, feedback };
+  const names = [
+    'scans',
+    'blocklist',
+    'statements',
+    'images',
+    'dojo',
+    'feedback',
+    'cases',
+    'evidenceBlobs',
+    'mediaReports',
+    'voiceReports',
+    'paymentReports',
+    'rehearsals',
+  ] as const satisfies readonly (keyof StorageCounts)[];
+  const counts = await Promise.all(names.map((n) => count(db[n])));
+  return Object.fromEntries(names.map((n, i) => [n, counts[i] ?? 0])) as Record<
+    (typeof names)[number],
+    number
+  >;
 }
 
 export async function allScans(): Promise<ScanRecord[]> {

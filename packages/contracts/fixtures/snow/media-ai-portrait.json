@@ -1,0 +1,54 @@
+{
+  "id": "fx-media-ai-portrait",
+  "createdAt": "2026-12-10T15:30:01.200Z",
+  "evidence": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "kind": "image",
+    "label": "officer-id-card.jpg",
+    "sha256": "17b78d05dba7a428bb35b99027502ae2e552fbd74336f69a5b7f714ec3996fce",
+    "capturedAt": "2026-12-10T15:30:00.000Z",
+    "sizeBytes": 284512,
+    "mime": "image/jpeg"
+  },
+  "kind": "image",
+  "available": true,
+  "width": 1024,
+  "height": 1280,
+  "durationSec": null,
+  "exif": {},
+  "c2pa": {
+    "present": false,
+    "valid": null,
+    "generator": null,
+    "aiDeclared": false
+  },
+  "aiScore": 0.93,
+  "aiModel": "onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX",
+  "frames": [],
+  "signals": [
+    {
+      "id": "AI_MODEL_HIGH",
+      "level": "warning",
+      "score": 0.93,
+      "note": "The on-device model rates this image as very likely made with AI."
+    },
+    {
+      "id": "FREQUENCY_ARTIFACTS",
+      "level": "notice",
+      "score": 0.61,
+      "note": "The image has regular patterns that image generators often leave."
+    },
+    {
+      "id": "METADATA_STRIPPED",
+      "level": "info",
+      "note": "The file carries no metadata at all."
+    },
+    {
+      "id": "NO_CAMERA_METADATA",
+      "level": "info",
+      "note": "No camera make or model. Common for images shared in messaging apps."
+    }
+  ],
+  "level": "strong_concerns",
+  "latencyMs": 2380
+}

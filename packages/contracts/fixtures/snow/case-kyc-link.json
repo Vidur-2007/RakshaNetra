@@ -1,0 +1,273 @@
+{
+  "id": "fx-case-kyc-link",
+  "createdAt": "2026-12-10T15:30:00.000Z",
+  "updatedAt": "2026-12-10T15:30:02.140Z",
+  "title": "KYC message with a link",
+  "inputs": [
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "kind": "text",
+      "label": "Dear customer, your bank account will be blocked today due t",
+      "sha256": "34537529303107a785f74fa4e5e9b49c5766633522c80616aa7016313988fe28",
+      "capturedAt": "2026-12-10T15:30:00.000Z",
+      "sizeBytes": 157,
+      "preview": "Dear customer, your bank account will be blocked today due to pending KYC. Update KYC immediately at http://kyc-update-portal.cyou/login or call 98765 00044."
+    }
+  ],
+  "steps": [
+    {
+      "id": "fx-kyc-planner",
+      "agent": "planner",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.000Z",
+      "endedAt": "2026-12-10T15:30:00.090Z",
+      "summary": "2 agents: Message, Link.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-kyc-message",
+      "agent": "message",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.100Z",
+      "endedAt": "2026-12-10T15:30:00.410Z",
+      "summary": "6 warning signs in the message.",
+      "findings": [
+        {
+          "id": "msg.KNOWN_INDICATOR",
+          "level": "critical",
+          "title": "Reported before",
+          "detail": "This number, UPI ID or website appears in scam reports (sample data).",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "msg.THREAT_BLOCK",
+          "level": "warning",
+          "title": "Threat to block or cut a service",
+          "detail": "Threatens to block your account, SIM or power so you panic.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "msg.BANK_IMPERSONATION",
+          "level": "warning",
+          "title": "Pretends to be a bank",
+          "detail": "Uses a bank name or KYC with an urgent account action.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "msg.SUSPICIOUS_LINK",
+          "level": "warning",
+          "title": "Suspicious link",
+          "detail": "The link is not an official site of the sender it names.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "msg.URGENCY",
+          "level": "notice",
+          "title": "Rushing you",
+          "detail": "Pushes you to act immediately so you do not stop to check.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "msg.RISKY_TLD",
+          "level": "notice",
+          "title": "Unusual web address ending",
+          "detail": "This ending is cheap and often used for scam sites.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        }
+      ],
+      "riskScore": 95
+    },
+    {
+      "id": "fx-kyc-link",
+      "agent": "link",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.420Z",
+      "endedAt": "2026-12-10T15:30:02.100Z",
+      "summary": "An 11-day-old website that asks for a password.",
+      "findings": [
+        {
+          "id": "link.young_domain",
+          "level": "critical",
+          "title": "This website was registered 11 days ago",
+          "detail": "kyc-update-portal.cyou is very new. Scam sites are often only days old.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "link.password_form",
+          "level": "warning",
+          "title": "The page asks for a password",
+          "detail": "A login form on a website this new is a common phishing trick.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "link.new_certificate",
+          "level": "notice",
+          "title": "The site's first certificate is 11 days old",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        }
+      ],
+      "riskScore": 82
+    },
+    {
+      "id": "fx-kyc-payment",
+      "agent": "payment",
+      "status": "skipped",
+      "startedAt": null,
+      "endedAt": null,
+      "summary": "Nothing for this agent to check.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-kyc-media",
+      "agent": "media",
+      "status": "skipped",
+      "startedAt": null,
+      "endedAt": null,
+      "summary": "Nothing for this agent to check.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-kyc-voice",
+      "agent": "voice",
+      "status": "skipped",
+      "startedAt": null,
+      "endedAt": null,
+      "summary": "Nothing for this agent to check.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-kyc-intel",
+      "agent": "intel",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:00.420Z",
+      "endedAt": "2026-12-10T15:30:00.500Z",
+      "summary": "Similar to 1 sample KYC scam.",
+      "findings": [],
+      "riskScore": 0
+    },
+    {
+      "id": "fx-kyc-reconciler",
+      "agent": "reconciler",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:02.110Z",
+      "endedAt": "2026-12-10T15:30:02.120Z",
+      "summary": "Message and Link agree.",
+      "findings": [],
+      "riskScore": null
+    },
+    {
+      "id": "fx-kyc-summary",
+      "agent": "summary",
+      "status": "done",
+      "startedAt": "2026-12-10T15:30:02.130Z",
+      "endedAt": "2026-12-10T15:30:02.140Z",
+      "summary": "Summary ready.",
+      "findings": [],
+      "riskScore": null
+    }
+  ],
+  "scanIds": [],
+  "media": [],
+  "voice": [],
+  "payments": [],
+  "links": [
+    {
+      "url": "http://kyc-update-portal.cyou/login",
+      "finalUrl": "http://kyc-update-portal.cyou/login",
+      "hops": 0,
+      "domain": "kyc-update-portal.cyou",
+      "ageDays": 11,
+      "safeBrowsing": {
+        "checked": true,
+        "threats": []
+      },
+      "certFirstSeen": "2026-11-29",
+      "dns": {
+        "resolves": true,
+        "mx": false,
+        "dmarc": null
+      },
+      "page": {
+        "fetched": true,
+        "title": "Update your KYC",
+        "hasPasswordForm": true,
+        "externalFormAction": true,
+        "brandMentions": []
+      },
+      "findings": [
+        {
+          "id": "link.young_domain",
+          "level": "critical",
+          "title": "This website was registered 11 days ago",
+          "detail": "kyc-update-portal.cyou is very new. Scam sites are often only days old.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "link.password_form",
+          "level": "warning",
+          "title": "The page asks for a password",
+          "detail": "A login form on a website this new is a common phishing trick.",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        },
+        {
+          "id": "link.new_certificate",
+          "level": "notice",
+          "title": "The site's first certificate is 11 days old",
+          "evidenceIds": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        }
+      ],
+      "riskScore": 82
+    }
+  ],
+  "entities": {
+    "phones": [
+      "+919876500044"
+    ],
+    "upiIds": [],
+    "domains": [
+      "kyc-update-portal.cyou"
+    ],
+    "emails": []
+  },
+  "verdict": "scam",
+  "riskScore": 100,
+  "confidence": 0.8,
+  "summary": "The message threatens to block your account today and sends you to a website that is 11 days old and asks for a password. Do not open the link or call the number. Check your KYC in your bank's own app.",
+  "aiSummaryUsed": false,
+  "similar": [
+    {
+      "id": "fx-similar-3",
+      "title": "Account blocked, update KYC by link",
+      "score": 0.88
+    }
+  ],
+  "sample": true
+}

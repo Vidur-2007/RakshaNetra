@@ -1,0 +1,283 @@
+{
+  "id": "fx-voice-authority-demand",
+  "createdAt": "2026-12-10T15:30:01.500Z",
+  "evidence": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "kind": "audio",
+    "label": "voice-note-officer.ogg",
+    "sha256": "903f34b8b96db411c0c10f3e74a432cfee53b467c3ab089ae01efee5e5186f79",
+    "capturedAt": "2026-12-10T15:30:00.000Z",
+    "sizeBytes": 61870,
+    "mime": "audio/ogg"
+  },
+  "available": true,
+  "durationSec": 21.4,
+  "transcript": "This is Inspector Verma calling from CBI. A money laundering case is registered against your Aadhaar number and you are under digital arrest. Do not tell anyone in your family and do not cut this call. Transfer 49,000 rupees immediately to the verification account, otherwise police will come to your house today.",
+  "transcriptSource": "groq_whisper",
+  "transcriptLang": "en",
+  "analysis": {
+    "id": "fx-voice-analysis",
+    "createdAt": "2026-12-10T15:30:00.000Z",
+    "kind": "message",
+    "lang": "en",
+    "detectedLang": "en",
+    "text": "This is Inspector Verma calling from CBI. A money laundering case is registered against your Aadhaar number and you are under digital arrest. Do not tell anyone in your family and do not cut this call. Transfer 49,000 rupees immediately to the verification account, otherwise police will come to your house today.",
+    "verdict": "scam",
+    "riskScore": 81,
+    "severity": "high",
+    "confidence": 0.65,
+    "category": "digital_arrest",
+    "categoryConfidence": 0.3,
+    "signals": [
+      {
+        "id": "THREAT_LEGAL",
+        "weight": 0.3,
+        "label": "Legal threat",
+        "detail": "Mentions arrest, an FIR, a warrant or a police case to scare you.",
+        "spans": [
+          {
+            "start": 44,
+            "end": 65,
+            "text": "money laundering case"
+          },
+          {
+            "start": 126,
+            "end": 140,
+            "text": "digital arrest"
+          }
+        ],
+        "source": "rule"
+      },
+      {
+        "id": "SECRECY",
+        "weight": 0.25,
+        "label": "Asks you to keep it secret",
+        "detail": "Tells you not to tell your family or your bank.",
+        "spans": [
+          {
+            "start": 142,
+            "end": 160,
+            "text": "Do not tell anyone"
+          }
+        ],
+        "source": "rule"
+      },
+      {
+        "id": "URGENCY",
+        "weight": 0.15,
+        "label": "Rushing you",
+        "detail": "Pushes you to act immediately so you do not stop to check.",
+        "spans": [
+          {
+            "start": 225,
+            "end": 236,
+            "text": "immediately"
+          }
+        ],
+        "source": "rule"
+      },
+      {
+        "id": "AUTHORITY_CLAIM",
+        "weight": 0.15,
+        "label": "Claims to be an authority",
+        "detail": "Uses the name of the police, a regulator or a government department.",
+        "spans": [
+          {
+            "start": 8,
+            "end": 17,
+            "text": "Inspector"
+          },
+          {
+            "start": 37,
+            "end": 40,
+            "text": "CBI"
+          },
+          {
+            "start": 276,
+            "end": 282,
+            "text": "police"
+          }
+        ],
+        "source": "rule"
+      },
+      {
+        "id": "MODEL_PATTERN",
+        "weight": 0,
+        "label": "Wording seen in scams",
+        "detail": "Wording seen in many scam messages.",
+        "spans": [
+          {
+            "start": 50,
+            "end": 60,
+            "text": "laundering"
+          },
+          {
+            "start": 80,
+            "end": 87,
+            "text": "against"
+          },
+          {
+            "start": 108,
+            "end": 111,
+            "text": "and"
+          },
+          {
+            "start": 120,
+            "end": 125,
+            "text": "under"
+          },
+          {
+            "start": 176,
+            "end": 179,
+            "text": "and"
+          },
+          {
+            "start": 211,
+            "end": 217,
+            "text": "49,000"
+          }
+        ],
+        "source": "model"
+      }
+    ],
+    "claimVsReality": [
+      {
+        "claim": "Says it is from the police, a court or a government agency",
+        "reality": "Keeps you on the call and tells you to keep it secret. There is no \"digital arrest\" in Indian law.",
+        "mismatch": true,
+        "signal": "AUTHORITY_CLAIM"
+      }
+    ],
+    "entities": {
+      "urls": [],
+      "upiIds": [],
+      "phones": [],
+      "amounts": [
+        {
+          "raw": "49,000 rupees",
+          "span": {
+            "start": 211,
+            "end": 224,
+            "text": "49,000 rupees"
+          },
+          "value": 49000,
+          "currency": "INR"
+        }
+      ],
+      "emails": [],
+      "apkMentions": [],
+      "brands": [
+        {
+          "brand": "UIDAI (Aadhaar)",
+          "kind": "govt",
+          "span": {
+            "start": 93,
+            "end": 100,
+            "text": "Aadhaar"
+          },
+          "officialDomains": [
+            "uidai.gov.in"
+          ],
+          "mismatch": false
+        }
+      ]
+    },
+    "layers": [
+      {
+        "layer": "rules",
+        "score": 62,
+        "share": 0.3536680911680912,
+        "available": true
+      },
+      {
+        "layer": "model",
+        "score": 97,
+        "share": 0.6448243114909782,
+        "available": true
+      },
+      {
+        "layer": "links",
+        "score": 0,
+        "share": 0,
+        "available": false
+      },
+      {
+        "layer": "upi",
+        "score": 0,
+        "share": 0,
+        "available": false
+      },
+      {
+        "layer": "indicators",
+        "score": 0,
+        "share": 0,
+        "available": false
+      },
+      {
+        "layer": "ai",
+        "score": 0,
+        "share": 0,
+        "available": false
+      }
+    ],
+    "explanation": "Fake police or officials who threaten arrest over a call. Warning signs: Legal threat, Asks you to keep it secret.",
+    "actions": [
+      "end_call",
+      "verify_official",
+      "report_1930",
+      "warn_family",
+      "block_sender"
+    ],
+    "stages": [
+      {
+        "stage": "read",
+        "ms": 5,
+        "status": "done"
+      },
+      {
+        "stage": "ocr",
+        "ms": 5,
+        "status": "skipped"
+      },
+      {
+        "stage": "links",
+        "ms": 5,
+        "status": "done"
+      },
+      {
+        "stage": "patterns",
+        "ms": 5,
+        "status": "done"
+      },
+      {
+        "stage": "model",
+        "ms": 5,
+        "status": "done"
+      },
+      {
+        "stage": "ai",
+        "ms": 5,
+        "status": "skipped"
+      }
+    ],
+    "aiUsed": false,
+    "offline": true,
+    "latencyMs": 40,
+    "engineVersion": "0.3.0",
+    "modelVersion": "2026.11.18-a"
+  },
+  "flags": [
+    "ASKS_MONEY",
+    "CLAIMS_AUTHORITY",
+    "URGENT",
+    "SECRECY"
+  ],
+  "tactics": [
+    "fear",
+    "urgency",
+    "authority",
+    "secrecy"
+  ],
+  "safeWordPrompt": true,
+  "latencyMs": 2950
+}
