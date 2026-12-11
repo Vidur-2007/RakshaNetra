@@ -103,6 +103,8 @@
     "today": "Today",
     "days_one": "{{count}} day ago",
     "days_other": "{{count}} days ago",
+    "years_one": "{{count}} year ago",
+    "years_other": "{{count}} years ago",
     "certificate": "First security certificate",
     "mail": "Can receive email",
     "password": "Asks for a password",

@@ -128,27 +128,33 @@ function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
             {c.sample && <SampleBadge />}
           </p>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-          <div className="flex min-w-0 flex-col gap-4">
-            <section className="surface p-4 sm:p-6" data-testid="case-verdict">
+        {/* one column on phones, with the actions right after the verdict */}
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+          <div className="contents min-w-0 flex-col gap-4 lg:flex">
+            <section className="surface order-1 p-4 sm:p-6" data-testid="case-verdict">
               <Verdict c={c} stage={stage} category={scans?.[0]?.category ?? null} />
             </section>
-            <Section title={t('timeline.title')} hint={t('timeline.hint')}>
+            <Section title={t('timeline.title')} hint={t('timeline.hint')} className="order-3">
               <Timeline c={c} />
             </Section>
-            <Section title={t('details.title')}>
+            <Section title={t('details.title')} className="order-4">
               <AgentTabs c={c} scans={scans} />
             </Section>
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <Section title={t('actions.title')}>
+          <div className="contents min-w-0 flex-col gap-4 lg:flex">
+            <Section title={t('actions.title')} className="order-2">
               <CaseActions c={c} stage={stage} />
             </Section>
-            <Section title={t('evidence.title')} hint={t('evidence.hint')}>
+            <Section title={t('evidence.title')} hint={t('evidence.hint')} className="order-5">
               <EvidenceList evidence={c.inputs} />
             </Section>
             {c.similar.length > 0 && (
-              <Section title={t('similar.title')} hint={t('similar.hint')} extra={<SampleBadge />}>
+              <Section
+                title={t('similar.title')}
+                hint={t('similar.hint')}
+                extra={<SampleBadge />}
+                className="order-6"
+              >
                 <ul className="flex flex-col divide-y divide-glass-border">
                   {c.similar.map((s) => (
                     <li key={s.id} className="py-2.5 first:pt-0 last:pb-0">

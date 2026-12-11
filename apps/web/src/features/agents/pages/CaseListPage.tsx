@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useAppStore } from '@/lib/store';
+import { cn } from '@/lib/utils';
 import { isRunning, openSampleCase, useCases } from '../case/runs';
 import { KindIcon, PageTitle, SampleBadge, StageChip } from '../case/ui';
 import { caseStage, formatTime } from '../case/view';
@@ -84,7 +85,7 @@ export default function CaseListPage() {
           <h2 className="text-lg font-semibold">{t('list.emptyTitle')}</h2>
           <p className="max-w-md text-text-2">{t('list.emptyBody')}</p>
           <div className="mt-2 flex w-full flex-col justify-center gap-3 sm:flex-row">
-            <Link to="/check" className={buttonVariants({ size: 'lg' })}>
+            <Link to="/check" className={cn(buttonVariants({ size: 'lg' }))}>
               <ScanSearch aria-hidden />
               {t('list.check')}
             </Link>
@@ -95,7 +96,7 @@ export default function CaseListPage() {
       ) : (
         <>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link to="/case/new" className={buttonVariants({ size: 'lg' })}>
+            <Link to="/case/new" className={cn(buttonVariants({ size: 'lg' }))}>
               <Plus aria-hidden />
               {t('list.new')}
             </Link>

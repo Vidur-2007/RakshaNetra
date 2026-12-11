@@ -1,5 +1,4 @@
 /** What the case pages show, worked out from a CaseFile. No React here. */
-import { anythingChecked } from '@akshi/agents';
 import {
   AGENT_IDS,
   BRAND,
@@ -52,9 +51,14 @@ export const stepOf = (c: CaseFile, agent: AgentId) => c.steps.find((s) => s.age
  */
 export type CaseStage = 'checking' | 'stopped' | 'unchecked' | 'decided';
 
+const CHECKERS: readonly AgentId[] = ['message', 'link', 'payment', 'media', 'voice'];
+
+/** The same rule as `anythingChecked` in @akshi/agents, which these pages load only for a run. */
+const anyCheckDone = (c: CaseFile) =>
+  c.steps.some((s) => s.status === 'done' && CHECKERS.includes(s.agent));
+
 export function caseStage(c: CaseFile, running: boolean): CaseStage {
-  if (stepOf(c, 'reconciler')?.status === 'done')
-    return anythingChecked(c) ? 'decided' : 'unchecked';
+  if (stepOf(c, 'reconciler')?.status === 'done') return anyCheckDone(c) ? 'decided' : 'unchecked';
   return running ? 'checking' : 'stopped';
 }
 

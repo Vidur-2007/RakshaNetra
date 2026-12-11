@@ -104,6 +104,8 @@
     "today": "आज",
     "days_one": "{{count}} दिन पहले",
     "days_other": "{{count}} दिन पहले",
+    "years_one": "{{count}} साल पहले",
+    "years_other": "{{count}} साल पहले",
     "certificate": "पहला सुरक्षा सर्टिफ़िकेट",
     "mail": "ईमेल पा सकता है",
     "password": "पासवर्ड माँगता है",

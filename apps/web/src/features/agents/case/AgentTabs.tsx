@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Tabs } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ClaimVsRealityCard } from '@/components/analysis/ClaimVsRealityCard';
@@ -146,7 +146,9 @@ function LinkCard({ link }: { link: LinkIntel }) {
       ? t('unknown')
       : link.ageDays === 0
         ? t('link.today')
-        : t('link.days', { count: link.ageDays });
+        : link.ageDays < 730
+          ? t('link.days', { count: link.ageDays })
+          : t('link.years', { count: Math.floor(link.ageDays / 365.25) });
   const certificate =
     link.certFirstSeen === null
       ? t('unknown')
@@ -368,6 +370,8 @@ const trigger =
 
 export function AgentTabs({ c, scans }: { c: CaseFile; scans: AnalysisResult[] | null }) {
   const { t } = useTranslation('agents');
+  // agents report in any order: until the person picks a tab, the first one stays open
+  const [picked, setPicked] = useState<TabId | null>(null);
   const tabs = tabsFor(c);
   const first = tabs[0];
   if (!first) return <p className="text-text-2">{t('details.none')}</p>;
@@ -379,10 +383,13 @@ export function AgentTabs({ c, scans }: { c: CaseFile; scans: AnalysisResult[] |
     voice: c.voice.map((v) => <VoiceCard key={v.id} c={c} report={v} />),
   };
   return (
-    <Tabs.Root defaultValue={first}>
+    <Tabs.Root
+      value={picked ?? first}
+      onValueChange={(id) => setPicked(tabs.find((x) => x === id) ?? null)}
+    >
       <Tabs.List
         aria-label={t('details.title')}
-        className="mb-4 flex gap-1 overflow-x-auto rounded-card border border-glass-border bg-surface p-1"
+        className="mb-4 flex flex-wrap gap-1 rounded-card border border-glass-border bg-surface p-1"
       >
         {tabs.map((id) => (
           <Tabs.Trigger key={id} value={id} className={trigger}>
@@ -391,7 +398,11 @@ export function AgentTabs({ c, scans }: { c: CaseFile; scans: AnalysisResult[] |
         ))}
       </Tabs.List>
       {tabs.map((id) => (
-        <Tabs.Content key={id} value={id} className="flex flex-col gap-4 outline-none">
+        <Tabs.Content
+          key={id}
+          value={id} // long links and UPI IDs break anywhere, so the narrow claims table is never cut off
+          className="flex flex-col gap-4 [overflow-wrap:anywhere] outline-none"
+        >
           {body[id]}
         </Tabs.Content>
       ))}

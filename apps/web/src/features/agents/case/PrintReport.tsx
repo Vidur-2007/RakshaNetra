@@ -134,7 +134,11 @@ export function PrintReport({ c, stage }: { c: CaseFile; stage: CaseStage }) {
                         <td className={td}>{t(`agent.${s.agent}`)}</td>
                         <td className={td}>
                           {t(`status.${s.status}`)}
-                          {ms !== null && ` (${t('seconds', { s: (ms / 1000).toFixed(2) })})`}
+                          {ms !== null && (
+                            <span className="block font-mono whitespace-nowrap">
+                              {t('seconds', { s: (ms / 1000).toFixed(2) })}
+                            </span>
+                          )}
                         </td>
                         <td className={`${td} font-mono`}>
                           {s.riskScore === null ? '–' : Math.round(s.riskScore)}

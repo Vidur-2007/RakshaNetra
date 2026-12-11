@@ -1,7 +1,8 @@
+import { anythingChecked } from '@akshi/agents';
 import type * as Agents from '@akshi/agents';
 import { AGENT_IDS, CaseFileSchema, sha256Hex, type CaseFile } from '@akshi/contracts';
 import fixture from '@akshi/contracts/fixtures/snow/case-digital-arrest.json';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { domAnimation, LazyMotion } from 'motion/react';
 import { StrictMode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -119,6 +120,19 @@ describe('case timeline', () => {
   });
 });
 
+describe('case stage', () => {
+  it.each(AGENT_IDS)('agrees with the agents package on what counts as a check: %s', (agent) => {
+    const c: CaseFile = {
+      ...sample,
+      steps: sample.steps.map((s) => ({
+        ...s,
+        status: s.agent === agent || s.agent === 'reconciler' ? 'done' : 'skipped',
+      })),
+    };
+    expect(caseStage(c, false)).toBe(anythingChecked(c) ? 'decided' : 'unchecked');
+  });
+});
+
 describe('case evidence', () => {
   const evidence = sample.inputs[0]!;
 
@@ -192,6 +206,24 @@ describe('case details', () => {
     expect(screen.getByText(/Its protection is not perfect/)).toBeTruthy();
     expect(screen.getByText(/phishing or another trick/)).toBeTruthy();
     expect(screen.getByText('This link was not checked with Google Safe Browsing.')).toBeTruthy();
+  });
+
+  it('opens the first agent in order, whichever reports first', async () => {
+    const early: CaseFile = {
+      ...sample,
+      links: [],
+      steps: sample.steps.map((s) =>
+        ['message', 'link'].includes(s.agent)
+          ? { ...s, status: 'queued', startedAt: null, findings: [] }
+          : s,
+      ),
+    };
+    seedCase(early, { running: true });
+    show(sampleUrl);
+    const selected = () => screen.getByRole('tab', { selected: true }).textContent;
+    await waitFor(() => expect(selected()).toBe('Photo and video'));
+    act(() => seedCase(sample));
+    await waitFor(() => expect(selected()).toBe('Message'));
   });
 
   it('asks the trusted contact without quoting the sender', async () => {

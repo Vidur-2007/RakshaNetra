@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
+import { cn } from '@/lib/utils';
 import { downloadJson, exportCase, whatsappHref, type CaseStage } from './view';
 
 const full = 'w-full justify-start text-left';
-const outline = buttonVariants({ variant: 'outline', size: 'lg', className: full });
+const outline = cn(buttonVariants({ variant: 'outline', size: 'lg', className: full }));
 
 export function CaseActions({ c, stage }: { c: CaseFile; stage: CaseStage }) {
   const { t } = useTranslation('agents');
@@ -31,7 +32,7 @@ export function CaseActions({ c, stage }: { c: CaseFile; stage: CaseStage }) {
     <div className="flex flex-col gap-2.5">
       <Link
         to="/sos"
-        className={buttonVariants({ variant: 'danger', size: 'lg', className: full })}
+        className={cn(buttonVariants({ variant: 'danger', size: 'lg', className: full }))}
       >
         <Siren aria-hidden />
         {t('actions.sos')}
