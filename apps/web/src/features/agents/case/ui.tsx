@@ -30,7 +30,7 @@ export function PageTitle({
   nav = 'case',
   children,
 }: {
-  nav?: 'case' | 'payment';
+  nav?: 'case' | 'payment' | 'emailAuth' | 'apk';
   children?: ReactNode;
 }) {
   const { t } = useTranslation();

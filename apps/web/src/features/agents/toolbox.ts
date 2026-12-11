@@ -19,6 +19,7 @@ import { decodeImageFile } from '@/lib/qr';
 import { buildRequest, storeResult } from '@/lib/scan';
 import { useSession } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
+import { request } from './net';
 import type { ReadText } from './payment/check';
 
 const LINK_TIMEOUT_MS = 8_000;
@@ -34,29 +35,6 @@ export interface ToolboxOptions {
 
 // loaded with the first file, so a text-only case never waits for it
 const media = () => import('@akshi/media');
-
-/** The parsed answer, or null when offline, refused, too slow or not JSON. */
-async function request(
-  path: string,
-  init: RequestInit,
-  timeoutMs: number,
-  outer?: AbortSignal,
-): Promise<unknown> {
-  if (!useAppStore.getState().online || outer?.aborted) return null;
-  const ctrl = new AbortController();
-  const stop = () => ctrl.abort();
-  const timer = setTimeout(stop, timeoutMs);
-  outer?.addEventListener('abort', stop, { once: true });
-  try {
-    const res = await fetch(path, { ...init, signal: ctrl.signal });
-    return res.ok ? ((await res.json()) as unknown) : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-    outer?.removeEventListener('abort', stop);
-  }
-}
 
 type MaskPII = EngineModule['maskPII'];
 

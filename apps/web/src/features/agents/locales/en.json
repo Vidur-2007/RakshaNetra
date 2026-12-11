@@ -206,6 +206,93 @@
     "pending-shown-as-paid": "Still pending",
     "bad-utr": "11-digit reference"
   },
+  "emailAuth": {
+    "intro": "Paste the headers of an email to see whether it really came from the address it shows. The headers are read on this device.",
+    "howTo": "How to copy the headers",
+    "howGmail": "Gmail on a computer: open the email, the ⋮ menu, Show original, Copy to clipboard.",
+    "howOutlook": "Outlook on the web: open the email, the ⋯ menu, View, View message source.",
+    "howPhone": "Phone apps do not show headers. Forward the email to yourself and open it on a computer, or save it as an .eml file.",
+    "inputLabel": "Email headers, with or without the message",
+    "placeholder": "Delivered-To: …\nReceived: …\nAuthentication-Results: …\nFrom: …",
+    "check": "Check the sender",
+    "openFile": "Open a saved email",
+    "fileFailed": "This file could not be read. Choose an .eml or .txt file of up to {{size}}.",
+    "samples": "Try a sample email",
+    "sampleNote": "Made-up emails from domains that do not exist.",
+    "privacy": "Nothing you paste leaves this device. When you are online, only the domain of the sender is looked up, to read its DMARC policy.",
+    "message": "The message itself, run through the message check:",
+    "sender": "Sender",
+    "replyTo": "Replies go to",
+    "returnPath": "Sent through",
+    "subject": "Subject",
+    "checkedBy": "Checked by",
+    "checksTitle": "Sender checks",
+    "checksHint": "The mail server that received the email writes these results into its headers.",
+    "findingsTitle": "What was found",
+    "noFindings": "Nothing in the headers speaks against the sender.",
+    "lookingUp": "Looking up the domain of the sender…",
+    "policy": "Domain policy (DMARC)"
+  },
+  "emailAuthPolicy": {
+    "reject": "Refuse forged emails",
+    "quarantine": "Put forged emails in spam",
+    "none": "Only watch",
+    "missing": "No policy",
+    "unknown": "Not looked up"
+  },
+  "emailAuthMethod": {
+    "spf": "SPF: the sending server",
+    "dkim": "DKIM: the digital signature",
+    "dmarc": "DMARC: the sender address"
+  },
+  "emailAuthResult": {
+    "pass": "Passed",
+    "fail": "Failed",
+    "weak": "Weak result",
+    "none": "Not set up",
+    "unknown": "Not in the headers"
+  },
+  "emailAuthExplain": {
+    "spf": {
+      "pass": "The server that sent it is allowed to send for its domain.",
+      "fail": "The server that sent it is not on the list of its domain.",
+      "weak": "The domain is not sure about the server that sent it.",
+      "none": "The domain does not list its sending servers.",
+      "unknown": "This result is not in the pasted text."
+    },
+    "dkim": {
+      "pass": "It carries a valid signature, so it was not changed on the way.",
+      "fail": "Its signature does not match: it was changed on the way, or the signature is not real.",
+      "weak": "The signature could not be checked properly.",
+      "none": "It is not signed.",
+      "unknown": "This result is not in the pasted text."
+    },
+    "dmarc": {
+      "pass": "It really came from the domain in the sender address. That does not say whether that domain is honest.",
+      "fail": "It did not prove that it came from the domain in the sender address.",
+      "weak": "The check of the sender address ended without a clear result.",
+      "none": "The sender domain has not set up this check.",
+      "unknown": "This result is not in the pasted text."
+    }
+  },
+  "emailAuthOutcome": {
+    "problems": "Signs that this email is not from who it says",
+    "notes": "Some things to look at",
+    "confirmed": "The sender address checks out",
+    "unchecked": "The sender could not be confirmed",
+    "no_sender": "No sender found"
+  },
+  "emailAuthHint": {
+    "problems": "Do not click its links, open its attachments or reply with any details.",
+    "notes": "None of this proves a scam. Look at the points below before you act.",
+    "confirmed": "It came from {{domain}}. That does not tell you whether {{domain}} is who you think: scammers have their own domains too.",
+    "unchecked": "The pasted text has no results from a mail server, so nothing confirms the sender. Paste the full headers (see how below).",
+    "no_sender": "Paste the full headers of the email, with lines such as From: and Received:."
+  },
+  "emailAuthSample": {
+    "spoof": "Bank name, other address",
+    "signed": "Signed newsletter"
+  },
   "paymentCheck": {
     "UTR_FORMAT": "Reference number format",
     "AMOUNT_CONSISTENT": "Amounts agree",

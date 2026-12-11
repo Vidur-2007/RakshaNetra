@@ -9,6 +9,7 @@ const CaseNewPage = lazy(() => import('./pages/CaseNewPage'));
 const CasePage = lazy(() => import('./pages/CasePage'));
 const PaymentPage = lazy(() => import('./pages/PaymentPage'));
 const PaymentReportPage = lazy(() => import('./pages/PaymentReportPage'));
+const EmailAuthPage = lazy(() => import('./pages/EmailAuthPage'));
 const Placeholder = lazy(() => import('./pages/Placeholder'));
 const soon = (navKey: string) => createElement(Placeholder, { navKey });
 
@@ -18,7 +19,7 @@ export const routes: RouteObject[] = [
   { path: 'case/:id', element: createElement(CasePage) },
   { path: 'payment', element: createElement(PaymentPage) },
   { path: 'payment/:id', element: createElement(PaymentReportPage) },
-  { path: 'modules/email-auth', element: soon('emailAuth') },
+  { path: 'modules/email-auth', element: createElement(EmailAuthPage) },
   { path: 'modules/apk', element: soon('apk') },
 ];
 
