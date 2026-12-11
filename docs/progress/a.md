@@ -50,13 +50,30 @@ Local run on 11 Dec 2026 with `npm run dev:api`. This is the result without API 
 - API keys: Groq and Gemini are in `.env` on Laptop A and answer. `/api/case/summary` works live in en and hi. Models: `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_MODEL=gemini-3.1-flash-lite`.
 - Run in Chromium on 11 Dec 2026 (`npm run dev`): a message with an `example.com` link, a photo and an audio file finished in 4.2 s with real Message, Link and AI summary steps; Media and Voice showed "Not available on this branch". Verify found all three originals unchanged, and changed after their stored copies were replaced. Checked at 360 px and 1280 px, day and night, English and Telugu, and as a PDF.
 
+### Phase 4: payment screenshot checker (SPEC_A §7)
+
+- `packages/agents/src/payment/`: `parseReceipt` (amount, reference, date, payee, payer, status, app) and `checkReceipt` (the eight checks and the outcome), pure functions on an OCR result.
+- `checkPayment(file, lang)` in `features/agents/payment/check.ts`, used by `/payment` and, through the toolbox, by the payment agent in cases.
+- `/payment` (drop or choose, `?h=` handoff, four samples, OCR progress, the last five checks) and `/payment/:id` (fields, checks with notes, the text that was read, "Add to a case"). Reports are saved in `db.paymentReports`. The payment tab of a case uses the same parts and links to the report. Strings in en, hi, te and bn.
+- `npx tsx scripts/build-payment-samples.ts` renders `data/payments/receipt.html` to the four PNGs and `samples.json` in `apps/web/public/samples/payments/`.
+- Tests: 22 on fields, checks, outcomes and the ₹ sign; 17 on the pages and `checkPayment`.
+
+Run in Chromium on the dev server on 11 Dec 2026, real OCR, English and Hindi, 0.4 to 1.2 s each. Every field was read correctly on all four.
+
+| Sample                  | Outcome         | Failed check | Note                                                                              |
+| ----------------------- | --------------- | ------------ | --------------------------------------------------------------------------------- |
+| `genuine`               | no issues found | none         | `EDITED_REGION` and `METADATA` are unknown on this branch                         |
+| `edited-amount`         | no issues found | none         | `EDITED_REGION` is unknown until C's `elaHotspots` arrives; check it at the merge |
+| `pending-shown-as-paid` | issues found    | STATUS_TEXT  |                                                                                   |
+| `bad-utr`               | issues found    | UTR_FORMAT   | in a case: risk 75, as SPEC_A §3.4 sets it                                        |
+
 ## In progress
 
 - **`SAFE_BROWSING_API_KEY` is still empty**, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call.
 
 ## Deferred
 
-- `checkPayment` returns "unreadable" until Phase 4 and `similar` returns `[]` until Phase 5.
+- `similar` returns `[]` until Phase 5.
 - Playwright on Edge was not run in the bootstrap (the project exists: `--project=desktop-edge`).
 
 ## Known issues
@@ -78,7 +95,26 @@ Local run on 11 Dec 2026 with `npm run dev:api`. This is the result without API 
 - The sample case's photo and voice note have no original file, so Verify says they cannot be compared. Its text and QR code can be verified.
 - Without IndexedDB (some private windows) cases last until the tab closes.
 
+- The payment checker was tried on our four made-up receipts only, not on screenshots of real payment apps. Other fonts, colours and layouts may lose a field; a lost field gives "could not tell", not a failure.
+- The app's OCR does not know the ₹ sign. Where the shape of the sign is not recognised, an amount next to it can be read with an extra first digit (`₹1,250` as `21,250`).
+- Sample receipts are dated 10 Dec 2026, 09:41 pm. On a device whose clock is earlier, `TIME_PLAUSIBLE` fails on them.
+- On a receipt in Hindi, Telugu or Bengali, amounts in words are not read, only figures.
+
 ## Decisions
+
+Phase 4:
+
+- English OCR runs first, for every language: receipts print references in Latin digits, and the Hindi model dropped one of the 12. The person's language follows when fewer than four of five fields were read, and is used only if it reads more.
+- The ₹ sign is found by its shape (two bars, no foot) and the digits after it are read again, at 40 px height; larger digits came back wrong ("500" as "900"). A second read below 80% confidence is left out.
+- A picture that is hard to read (OCR confidence under 55) never fails `UTR_FORMAT` or `AMOUNT_CONSISTENT`: one misread digit must not become an accusation.
+- A reference with letters, or a "Transaction ID" that is not 12 digits, is an app's or a bank's own id and is not judged. A label that says UTR or UPI Ref is.
+- Other apps' names on the payee and payer lines are ignored in `APP_LAYOUT_TEXT`: "PhonePe • name@ybl" is normal on another app's receipt.
+- `unreadable` also when no amount, reference or status was found. "No problems found" for a holiday photo would say too much.
+- "No problems found" has no tick and says that a made-up receipt can pass every check.
+- The picture is kept in memory only, for "Add to a case". After a reload the person chooses it again. In a case, the original is stored as evidence, as before.
+- The samples show no amount in words, so `edited-amount` depends on `EDITED_REGION` alone and shows what that check adds.
+- The samples are named "Complete receipt", "Changed amount", "Still pending" and "11-digit reference" on screen; the file id `genuine` is never shown.
+- The check notes are English in the contract. In hi, te and bn the pages show a general sentence (`findings.note.*`) without the figures.
 
 Phase 3:
 
@@ -143,3 +179,6 @@ Notes for the other laptops:
 - B: `/graph?case=<id>` is linked from every case.
 - C: `/media/:id` and `/voice/:id` are linked from every case. The reports are in `db.mediaReports` and `db.voiceReports`.
 - Final merge: add `optimizeDeps.include: ['@langchain/langgraph/web']` to `apps/web/vite.config.ts` (not tried yet), which should stop the dev reload above.
+- C: `checkPayment` calls `elaHotspots(file)` and `quickImageSignals(file)`. Hotspot boxes must be in the pixels of the original picture (the sample PNGs are 780 × 1520); we scale them. `[]` means "could not tell", so a box far from the amount is what makes `EDITED_REGION` pass.
+- C: please try `elaHotspots` on `apps/web/public/samples/payments/edited-amount.png`: it should give a box on the amount (the changed area is x 82 to 482, y 278 to 402), and none there on `genuine.png`. The file is a PNG; only the amount was compressed as JPEG before.
+- B: a payment screenshot can go straight to `/payment?h=<id>` with `createHandoff({ files: [file], source: 'intake' })`.
