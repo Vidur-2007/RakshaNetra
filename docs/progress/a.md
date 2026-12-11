@@ -18,10 +18,37 @@
 - 111 tests: every reconciliation rule, each input type, the digital-arrest inputs with the fixtures as tool outputs (same verdict, risk and confidence as the fixture), offline, every tool failing, aborted.
 - Checked once by hand in Chromium with a Vite bundle: a case runs and aborts; LangGraph is a separate chunk (252 KB gzipped) loaded by the first case or `loadAgents()`.
 
+### Phase 2: link check, case summary and web toolbox
+
+- `GET /api/intel/url`, `GET /api/intel/dns` and `POST /api/case/summary` (SPEC_A §4); helpers in `api/_lib/a/`.
+- `apps/web/src/features/agents/toolbox.ts`: `createToolbox({ signal, useModel })` (SPEC_A §5). No page uses it yet (Phase 3).
+- Engine: `brandsNamed` and `foreignBrands` are exported for the page scanner. The product name in the engine strings and the link-check user agent comes from `BRAND`.
+- Tests: link check 57, case summary 29, toolbox 14, engine 5. All 1,128 tests, typecheck, lint, web build and API bundles pass.
+
+Local run on 11 Dec 2026 with `npm run dev:api`. **There is no `.env` on Laptop A, so this is the no-key result.** All three answers are valid `LinkIntel`.
+
+| Lookup | `https://sbi.bank.in/` | `https://bit.ly/` | `https://example.com/` |
+| --- | --- | --- | --- |
+| Redirects | none | 1, to `https://bitly.com/` | none |
+| Domain age | 487 days | 8,430 days | 11,442 days |
+| Safe Browsing | not checked (no key) | not checked (no key) | not checked (no key) |
+| First certificate | null (crt.sh failed) | null (crt.sh failed) | null (crt.sh failed) |
+| DNS | resolves, MX, DMARC `p=reject` | resolves, MX, DMARC `p=none` | resolves, no MX, DMARC `p=reject` |
+| Page | read; names SBI, BHIM, UIDAI, RBI | read; no brands | read; no brands |
+| Findings, risk | none, 0 | none, 15 (short link) | none, 0 |
+
+- `https://tinyurl.com/example` was followed to `https://www.example.com/`, and the facts are those of `example.com`.
+- `https://sbi.co.in/` redirects our checker to `https://sbi.bank.in/missing.html`, which is not a page we can read (`fetched: false`). The other lookups work.
+- `/api/intel/dns?domain=sbi.co.in` found SPF, DMARC and MX. `/api/case/summary` answers 503 without a key, as planned.
+- Time per link: 0.5 to 0.9 s when crt.sh fails at once, 4 to 5 s when it hangs.
+
 ## In progress
+
+- **To do when the keys are in `.env`:** run the three URLs again and one case summary. Safe Browsing and the AI summary were tested with fakes only. The Safe Browsing request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call.
 
 ## Deferred
 
+- `checkPayment` returns "unreadable" until Phase 4 and `similar` returns `[]` until Phase 5.
 - Playwright on Edge was not run in the bootstrap (the project exists: `--project=desktop-edge`).
 
 ## Known issues
@@ -33,7 +60,26 @@
 - Any photo with more than 25 characters of readable text counts as a message screenshot (SPEC_A §3.3), so it gets only the quick metadata check, not the AI-image model. A sample "police ID" with a lot of text would miss the demo's AI-image signal: keep the text on that image to 25 characters or less, or change the rule before the demo.
 - The hi, te and bn case summaries were written by AI and need a native reader.
 
+- crt.sh was overloaded on 11 Dec 2026: 404, 502 or no answer. One request worked after 6.8 s (493 certificates, read correctly), but our limit is 4 s. Expect `certFirstSeen: null` in most cases, so do not build the demo on it.
+- The page scanner reads the HTML as delivered. A login form that a script draws later is not seen.
+- Some sites refuse automated visitors or send them to an error page; then `page.fetched` is false.
+- The domain of a site builder (`something.vercel.app`) is the builder's, so its age says nothing about the page.
+- The words the summary guard rejects in hi, te and bn need a native reader.
+
 ## Decisions
+
+Phase 2:
+
+- The link check finishes within 5 s, not 8: the link agent waits 6 s (§3.3) and would lose a later answer. Domain age and certificate start before the redirects are known.
+- Safe Browsing uses v4 (JSON documented, no shutdown announced). Every address on the way is checked. Google allows a warning only while its answer is valid, so the cache time drops to that (about 5 minutes) when there is a match. A saved case shows the result as it was when checked.
+- The base risk is the higher of the link and its destination. When the destination is worse, there is a finding: `link.risky_destination` (new id).
+- `link.password_form` and `link.brand_mismatch` together add 20 once. A brand in the title alone is a `notice`, because news sites name banks too; with a password form it is a `warning`. Bank and government sites never count as a mismatch.
+- Findings never quote the page, so page text cannot reach the AI through them.
+- `finalUrl` is null when the link leads to anything but a public http(s) address.
+- The summary guard also rejects "1930" unless a finding contains it (§4.3 allows no new numbers). The app's own summary names 1930.
+- The AI summary needs the AI second opinion switched on, because the app promises that nothing leaves the device otherwise. For the demo, turn it on in Settings. The link check runs whenever the person is online, like the kit's link expansion.
+- Before a link is sent, the toolbox removes the user name, the fragment and query values that look like personal details. The path stays, or short links would break.
+- `analyzeText` runs without link expansion and domain age: the link agent does both, and one fact must not count as two agents agreeing.
 
 Phase 1:
 
@@ -65,3 +111,6 @@ Notes for the other laptops:
 - B: the service worker precaches every built JS chunk under 6 MB. When three, transformers.js, c2pa-web and LangGraph arrive, add them to `globIgnores` in `vite.config.ts`, or every visitor downloads them.
 - B: `/rehearsal/:id`, `/case/:id` and the others all read `?h=` once. React StrictMode runs effects twice in development, so call `takeHandoff` behind a ref.
 - C: a content script cannot use `import`. Build `content.ts` separately as an IIFE once it shares code with another entry (comment in `apps/extension/vite.config.ts`).
+- B: where a page shows a Safe Browsing result, show "Advisory provided by Google" with a link to https://developers.google.com/safe-browsing/v4/advisory and a note that protection is not perfect (Google's terms).
+- B: `packages/content` still says "Akshi" in text people can see.
+- C: please tell A the `localStorage` key for the on-device model switch. `createToolbox({ useModel })` is off until the case page can read it.
