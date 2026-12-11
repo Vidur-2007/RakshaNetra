@@ -67,13 +67,42 @@ Run in Chromium on the dev server on 11 Dec 2026, real OCR, English and Hindi, 0
 | `pending-shown-as-paid` | issues found    | STATUS_TEXT  |                                                                                   |
 | `bad-utr`               | issues found    | UTR_FORMAT   | in a case: risk 75, as SPEC_A §3.4 sets it                                        |
 
+### Phase 5: email, similar scams and APK reader (SPEC_A §8)
+
+All three items are done. Each one is in the Modules menu (or, for similar scams, on every case) and was tried on the dev server on 12 Dec 2026.
+
+- **Email authenticity, `/modules/email-auth`** (§8.1). `packages/agents/src/email/` has pure functions:
+  - `parseHeaders` reads headers (RFC 2047 words, folded lines) and the trusted Authentication-Results.
+  - `readBody` reads MIME parts (base64 and quoted-printable) and turns HTML into text.
+  - `checkEmail` gives the findings: brand in the sender name with another domain, name that is an address, SPF, DKIM and DMARC fails, nothing confirmed, Reply-To and Return-Path on other domains, and a missing or `p=none` DMARC policy (via `/api/intel/dns`, online and for public domains only).
+  - The page accepts pasted text, an .eml or .txt file (5 MB) and `?h=`. It has two samples on `.example` domains. When the body is there, the kit's analysis runs on it as an email.
+  - Strings in four languages. Tests: 17 in agents, 5 on the page.
+  - Live check: `sbi.co.in` gives DMARC policy `reject`. The spoof sample shows problems; the signed sample shows confirmed.
+- **Similar sample scams** (§8.2), on every case.
+  - `packages/agents/src/similar/` builds the corpus (the kit's campaign samples, 4 per group, and the pattern cards in each language) and runs MiniSearch BM25 over it.
+  - Scores are normalised by the query's score against itself. With stored vectors, the score is 0.5 × words + 0.5 × cosine.
+  - `npx tsx scripts/build-embeddings.ts` writes `packages/agents/data/embeddings.json`: 304 vectors from `gemini-embedding-001`, 768 dimensions, int8 in base64, 320 KB.
+  - `POST /api/embed` uses the AI SDK `embed`, rate bucket `embed`, a 16 KB body limit, and masks personal details again.
+  - `npx tsx scripts/tune-similar.ts` prints the scores for 10 queries.
+  - The toolbox's `similar()` uses it. Tests: corpus and search in agents, 4 in web, 5 on the API.
+  - Live check: a KYC message case lists 3 KYC and APK sample scams.
+- **APK permission reader, `/modules/apk`** (§8.3).
+  - `packages/agents/src/apk/` has `readManifest`, a bounds-checked parser for binary AndroidManifest.xml. It reads UTF-8 and UTF-16 string pools, and uses the resource map when a packer blanks the attribute names.
+  - `readApk` unzips with fflate, decompressing only the manifest. It has a 100 MB cap and opens `base.apk` inside .apks or .xapk bundles. It also reads a bare binary manifest.
+  - The page lists the 9 watched permissions, each with a one-line explanation; accessibility and notification-listener services; and the other permissions in a fold.
+  - `writeManifest` and `sampleApk` build the synthetic test buffer and the page's made-up "KYC update" sample.
+  - Nothing is run or uploaded: the browser run made no `/api` requests. fflate is its own 21 KB chunk.
+  - Tests: 14 in agents (including every truncation and byte flip), 5 on the page.
+  - Live check: F-Droid 2.0.3 (12.8 MB) is read in about 70 ms and shows REQUEST_INSTALL_PACKAGES and QUERY_ALL_PACKAGES. An honest app store needs both, which is why the page says honest apps can need them too.
+- `runCase.test.ts` loads LangGraph once in `beforeAll` (30 s). Under the full suite, the cold import pushed the first test over 5 s.
+
 ## In progress
 
 - **`SAFE_BROWSING_API_KEY` is still empty**, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call.
 
 ## Deferred
 
-- `similar` returns `[]` until Phase 5.
+- Nothing from Phase 5. Not done in §8 extras: a link from the email page into a case (the email page stands alone), and .aab files (not installable, so not checked).
 - Playwright on Edge was not run in the bootstrap (the project exists: `--project=desktop-edge`).
 
 ## Known issues
@@ -100,7 +129,31 @@ Run in Chromium on the dev server on 11 Dec 2026, real OCR, English and Hindi, 0
 - Sample receipts are dated 10 Dec 2026, 09:41 pm. On a device whose clock is earlier, `TIME_PLAUSIBLE` fails on them.
 - On a receipt in Hindi, Telugu or Bengali, amounts in words are not read, only figures.
 
+- Similar scams by words alone (offline, or without the AI second opinion) miss Hindi and Telugu messages. Their best scores were 0.084 or below, under the 0.15 limit. Meaning (embeddings) finds them.
+- `GEMINI_EMBED_MODEL=gemini-embedding-001` is set in the local `.env` only. Vercel needs it too, with `GOOGLE_GENERATIVE_AI_API_KEY`. Without them, `/api/embed` answers 503 and cases use words only.
+- After changing the samples or the patterns, run `scripts/build-embeddings.ts` again. Documents without a vector fall back to words only. The web test "every document has a vector" catches this.
+- On the email page with the `.example` samples, the kit's own `/api/domain-age` call answers 400 in the console. This is harmless; it is the kit's analysis, not ours.
+- The email check trusts only the topmost Authentication-Results, as the receiving server wrote it. Headers copied from a forwarded email show the forwarder's checks.
+- The APK reader lists what the manifest declares. Code loaded later, and permissions granted to another app by the same developer (shared user id), are not seen. The 100 MB cap leaves out some large games.
+- The APK strings and the email strings in hi, te and bn were written by AI and need a native reader (`_review: pending`).
+
 ## Decisions
+
+Phase 5:
+
+- Email: only the Authentication-Results at the top (and later ones from the same server) count. Any sender can add one lower down. Fallbacks, in order: Gmail's "Show original" table, `Received-SPF`, then the DKIM `d=` domain shown as unchecked.
+- Email: softfail, neutral and policy count as "weak", and are not a fail. An SPF or DKIM fail is only a notice when DMARC passed, since forwarding breaks SPF.
+- Email: no outcome has a tick. "Confirmed" says a domain can belong to a scammer too.
+- Similar scams: the query is embedded only when the AI second opinion is on, because the app promises that nothing leaves the device otherwise. The text is masked before it is sent and again on the server. A vector is used only when the model and size match `embeddings.json`.
+- Similar thresholds were chosen from 10 sample queries, 5 scams and 5 ordinary messages:
+  - With vectors: scam cosines were 0.866 to 0.936, ordinary messages at most 0.794. Hybrid scores were 0.46 to 0.67 for scams and at most 0.439 for ordinary messages, so the limit is `MIN_HYBRID = 0.45`.
+  - Words only: the best scam scores were 0.265 to 0.483 for English and Hinglish, ordinary messages at most 0.095, so the limit is `MIN_BM25 = 0.15`.
+  - Top 3 are shown.
+- Embedding model `gemini-embedding-001`, task `SEMANTIC_SIMILARITY`, 768 dimensions (Matryoshka cut), stored as int8. The cosine changed by less than 0.01 compared with float32.
+- APK: the watched list is SPEC_A §8.3's nine. A permission counts only under `android.permission.`, so `com.evil.READ_SMS` is not watched. Services count only with BIND_ACCESSIBILITY_SERVICE or BIND_NOTIFICATION_LISTENER_SERVICE.
+- APK: a manifest that cannot be read is its own outcome, with a warning. Some harmful apps damage it on purpose to break checkers.
+- APK: no outcome says "safe". Without watched permissions, the page says this does not make the app harmless. The sample is labelled sample data and holds no code.
+- `Placeholder.tsx` is removed: every page of Laptop A is built.
 
 Phase 4:
 
@@ -182,3 +235,5 @@ Notes for the other laptops:
 - C: `checkPayment` calls `elaHotspots(file)` and `quickImageSignals(file)`. Hotspot boxes must be in the pixels of the original picture (the sample PNGs are 780 × 1520); we scale them. `[]` means "could not tell", so a box far from the amount is what makes `EDITED_REGION` pass.
 - C: please try `elaHotspots` on `apps/web/public/samples/payments/edited-amount.png`: it should give a box on the amount (the changed area is x 82 to 482, y 278 to 402), and none there on `genuine.png`. The file is a PNG; only the amount was compressed as JPEG before.
 - B: a payment screenshot can go straight to `/payment?h=<id>` with `createHandoff({ files: [file], source: 'intake' })`.
+- B: `/check` can send email headers or an .eml file to `/modules/email-auth?h=<id>` (text or one file), and an .apk to `/modules/apk?h=<id>` (one file).
+- Final merge: Vercel needs `GEMINI_EMBED_MODEL=gemini-embedding-001` for `/api/embed`.
