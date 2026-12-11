@@ -293,6 +293,89 @@
     "spoof": "Bank name, other address",
     "signed": "Signed newsletter"
   },
+  "apk": {
+    "intro": "See which permissions an Android app (.apk file) asks for before you install it. The file is read on this device; nothing in it is run or uploaded.",
+    "choose": "Choose an APK file",
+    "drop": "or drop it here. Up to {{size}}: .apk, .apks and .xapk files.",
+    "reading": "Reading the app…",
+    "samples": "Try it",
+    "sample": "A made-up KYC app",
+    "sampleNote": "A tiny file built on this device that asks for what a scam KYC app might ask for. It is not a real app.",
+    "file": "File",
+    "package": "Package name",
+    "version": "Version",
+    "bundle": "Read from the main app inside this bundle.",
+    "watchedTitle": "Permissions to look at closely",
+    "servicesTitle": "Services that can watch your phone",
+    "otherTitle": "Other permissions ({{count}})",
+    "limits": "We read only what the app declares in its manifest. An app can download more code after it is installed, so this list cannot show everything it might do.",
+    "advice": "Install apps only from the Play Store. Scammers often send .apk files over WhatsApp or SMS, posing as a bank, a courier or a government office."
+  },
+  "apkOutcome": {
+    "watched": "This app asks for permissions that scam apps often use",
+    "none_watched": "None of the permissions we watch for",
+    "no_permissions": "This app declares no permissions"
+  },
+  "apkHint": {
+    "watched": "Honest apps sometimes need these too. Ask whether this app needs them for what it says it does: a KYC, reward or bill-payment app has no reason to read your SMS or draw over other apps.",
+    "none_watched": "That does not make the app harmless: it can still trick you inside the app or download more code later. Install only apps you trust and found yourself.",
+    "no_permissions": "That does not make the app harmless: it can still trick you inside the app or download more code later. Install only apps you trust and found yourself."
+  },
+  "apkProblem": {
+    "too_big": "This file is over {{size}}. We read APK files up to that size.",
+    "not_zip": "This is not an APK file, or it is damaged.",
+    "no_manifest": "We could not find the app's manifest in this file, so we cannot list its permissions.",
+    "bad_manifest": "The app's manifest could not be read. Some harmful apps damage it on purpose to slip past checks, so be very careful with this one.",
+    "read_failed": "We could not open this file."
+  },
+  "apkPerm": {
+    "READ_SMS": {
+      "title": "Read your SMS",
+      "why": "Can read every SMS on the phone, including bank OTPs."
+    },
+    "RECEIVE_SMS": {
+      "title": "Receive SMS",
+      "why": "Sees each new SMS as it arrives, so it can catch an OTP the moment it comes."
+    },
+    "SEND_SMS": {
+      "title": "Send SMS",
+      "why": "Can send SMS from your number without showing you, which can cost money or spread the scam to your contacts."
+    },
+    "REQUEST_INSTALL_PACKAGES": {
+      "title": "Install other apps",
+      "why": "Can ask to install more apps, which is one way a harmful app gets onto the phone after this one."
+    },
+    "SYSTEM_ALERT_WINDOW": {
+      "title": "Draw over other apps",
+      "why": "Can show its own screens on top of other apps, such as a look-alike login page over your bank app."
+    },
+    "READ_CONTACTS": {
+      "title": "Read your contacts",
+      "why": "Can copy your contact list, which scammers use to threaten or trick the people you know."
+    },
+    "READ_CALL_LOG": {
+      "title": "Read your call history",
+      "why": "Can see whom you called, who called you, and when."
+    },
+    "CALL_PHONE": {
+      "title": "Make phone calls",
+      "why": "Can call numbers without you dialling, including codes that forward your calls to someone else."
+    },
+    "QUERY_ALL_PACKAGES": {
+      "title": "See all your apps",
+      "why": "Can list every app on the phone, for example to find which bank apps you use."
+    }
+  },
+  "apkService": {
+    "accessibility": {
+      "title": "Accessibility service",
+      "why": "Once you switch it on, it can read everything on the screen and tap buttons for you, even inside your bank app."
+    },
+    "notifications": {
+      "title": "Notification access",
+      "why": "Once you allow it, it can read every notification, including OTPs and payment alerts."
+    }
+  },
   "paymentCheck": {
     "UTR_FORMAT": "Reference number format",
     "AMOUNT_CONSISTENT": "Amounts agree",
