@@ -23,11 +23,20 @@ import {
   type Work,
 } from './context';
 
+/** Evidence.label is the first 60 characters of a text (docs/SPEC.md §7.1) */
+const MAX_LABEL = 60;
+
+/** A label that was cut mid-word ends at the last whole word in the case title. */
+export const shorten = (label: string) =>
+  label.length < MAX_LABEL || !label.includes(' ')
+    ? label
+    : `${label.replace(/[\s.,;:!?।-]+\S*$/u, '')}…`;
+
 async function textEvidence(ctx: RunContext, kind: EvidenceKind, text: string): Promise<Evidence> {
   return {
     id: crypto.randomUUID(),
     kind,
-    label: text.replace(/\s+/g, ' ').trim().slice(0, 60),
+    label: text.replace(/\s+/g, ' ').trim().slice(0, MAX_LABEL),
     sha256: await sha256Hex(text),
     capturedAt: ctx.tools.now().toISOString(),
     sizeBytes: new TextEncoder().encode(text).length,
@@ -176,7 +185,7 @@ export async function planner(ctx: RunContext): Promise<Branch[]> {
     if (hasMedia()) agents.push('media');
     if (work.audio.length) agents.push('voice');
 
-    const first = inputs[0]?.label || 'New case';
+    const first = shorten(inputs[0]?.label ?? '') || 'New case';
     const more = inputs.length > 1 ? ` + ${inputs.length - 1} more` : '';
     return {
       summary: agents.length
