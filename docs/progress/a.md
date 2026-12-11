@@ -11,6 +11,13 @@
 - Web wiring: feature folders, registry, 16 placeholder routes, navigation, handoff, i18n namespaces and `{{app}}`, Dexie version 4, PWA manifest from `BRAND`, `nav.*` and `navDesc.*` in four languages.
 - Verified: typecheck, lint, 913 tests (three full runs in a row), web, extension and API builds; Playwright on desktop and mobile Chrome: 63 passed, 37 skipped by the kit's own per-project rules. A fresh clone installs, typechecks and builds.
 
+### Phase 1: investigation agents (`packages/agents`)
+
+- `runCase`, `reconcile`, `templateSummary` and `loadAgents` (SPEC_A §3). The graph runs on `@langchain/langgraph/web`; the state-machine fallback was not needed.
+- Planner classification, all nine agents, findings with stable ids, the §3.4 rules, summaries in four languages, abort, and a step that fails without stopping the case.
+- 111 tests: every reconciliation rule, each input type, the digital-arrest inputs with the fixtures as tool outputs (same verdict, risk and confidence as the fixture), offline, every tool failing, aborted.
+- Checked once by hand in Chromium with a Vite bundle: a case runs and aborts; LangGraph is a separate chunk (252 KB gzipped) loaded by the first case or `loadAgents()`.
+
 ## In progress
 
 ## Deferred
@@ -23,8 +30,24 @@
 - `npm audit`: 1 critical (`cross-spawn`, command injection on Windows) and 11 moderate. Not fixed, to keep one install for all laptops. Review after the final merge.
 - `nav.*` and `navDesc.*` in hi, te and bn were written by AI and need a native reader.
 - Vercel is not connected to the repository yet, so there are no preview URLs.
+- Any photo with more than 25 characters of readable text counts as a message screenshot (SPEC_A §3.3), so it gets only the quick metadata check, not the AI-image model. A sample "police ID" with a lot of text would miss the demo's AI-image signal: keep the text on that image to 25 characters or less, or change the rule before the demo.
+- The hi, te and bn case summaries were written by AI and need a native reader.
 
 ## Decisions
+
+Phase 1:
+
+- `message → link` is a subgraph, because LangGraph finishes all parallel nodes before the next ones start; as plain nodes, the link check would wait for a slow voice note.
+- The graph state holds only routing. The CaseFile lives in a small store, so parallel steps can show "running" without overwriting each other.
+- `Toolbox` has one extra, optional tool, `analyzeVideo`: §3.1 has no tool for video although the planner routes it. `CaseInput` has an optional `earlierCases` for the Intel agent; sample cases and cases that were not scams are ignored.
+- The model choice is the toolbox's: it adds `useModel` from the person's Media Lab setting. The agents never ask for it.
+- Offline or not-available checks end as `skipped` with the reason; `failed` means a tool threw. If nothing could be checked, the summary says so instead of "No warning signs found".
+- Findings on message screenshots from `quickImageSignals` are shown but not scored: §3.4 gives no risk for them.
+- `entities.domains` leaves out official sites and link shorteners, so unrelated cases are not joined through them. Official links are still looked up, after the doubtful ones (at most 5 in all).
+- An aborted run rejects with the signal's reason, after one last update that ends the open steps.
+- New finding id: `plan.unreadable_input` (info).
+
+Phase 0:
 
 - `.claude/settings.json` also sets `attribution.sessionUrl: false` (the docs list three parts now, not two).
 - Fixtures come from `npm run snow-fixtures` (`scripts/build-snow-fixtures.ts`). Scores come from the real engine, case numbers follow SPEC_A §3.4. Edit the script, not the JSON.
