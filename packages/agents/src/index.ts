@@ -19,6 +19,19 @@ export * from './payment';
 export const loadSimilar = () => import('./similar');
 export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './similar';
 
+/** The APK permission reader, with fflate, loads only on its page. */
+export const loadApk = () => import('./apk');
+export type {
+  ApkOutcome,
+  ApkPermission,
+  ApkProblem,
+  ApkRead,
+  ApkReport,
+  ApkService,
+  ServiceKind,
+  WatchedPermission,
+} from './apk';
+
 /**
  * Checks everything in `input` and reports every step change with a new CaseFile. A failing tool
  * marks its own step and the case still completes. Rejects only when aborted (with the signal's
