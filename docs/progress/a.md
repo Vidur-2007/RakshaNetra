@@ -27,15 +27,15 @@
 
 Local run on 11 Dec 2026 with `npm run dev:api`. **There is no `.env` on Laptop A, so this is the no-key result.** All three answers are valid `LinkIntel`.
 
-| Lookup | `https://sbi.bank.in/` | `https://bit.ly/` | `https://example.com/` |
-| --- | --- | --- | --- |
-| Redirects | none | 1, to `https://bitly.com/` | none |
-| Domain age | 487 days | 8,430 days | 11,442 days |
-| Safe Browsing | not checked (no key) | not checked (no key) | not checked (no key) |
-| First certificate | null (crt.sh failed) | null (crt.sh failed) | null (crt.sh failed) |
-| DNS | resolves, MX, DMARC `p=reject` | resolves, MX, DMARC `p=none` | resolves, no MX, DMARC `p=reject` |
-| Page | read; names SBI, BHIM, UIDAI, RBI | read; no brands | read; no brands |
-| Findings, risk | none, 0 | none, 15 (short link) | none, 0 |
+| Lookup            | `https://sbi.bank.in/`            | `https://bit.ly/`            | `https://example.com/`            |
+| ----------------- | --------------------------------- | ---------------------------- | --------------------------------- |
+| Redirects         | none                              | 1, to `https://bitly.com/`   | none                              |
+| Domain age        | 487 days                          | 8,430 days                   | 11,442 days                       |
+| Safe Browsing     | not checked (no key)              | not checked (no key)         | not checked (no key)              |
+| First certificate | null (crt.sh failed)              | null (crt.sh failed)         | null (crt.sh failed)              |
+| DNS               | resolves, MX, DMARC `p=reject`    | resolves, MX, DMARC `p=none` | resolves, no MX, DMARC `p=reject` |
+| Page              | read; names SBI, BHIM, UIDAI, RBI | read; no brands              | read; no brands                   |
+| Findings, risk    | none, 0                           | none, 15 (short link)        | none, 0                           |
 
 - `https://tinyurl.com/example` was followed to `https://www.example.com/`, and the facts are those of `example.com`.
 - `https://sbi.co.in/` redirects our checker to `https://sbi.bank.in/missing.html`, which is not a page we can read (`fetched: false`). The other lookups work.
@@ -112,5 +112,5 @@ Notes for the other laptops:
 - B: `/rehearsal/:id`, `/case/:id` and the others all read `?h=` once. React StrictMode runs effects twice in development, so call `takeHandoff` behind a ref.
 - C: a content script cannot use `import`. Build `content.ts` separately as an IIFE once it shares code with another entry (comment in `apps/extension/vite.config.ts`).
 - B: where a page shows a Safe Browsing result, show "Advisory provided by Google" with a link to https://developers.google.com/safe-browsing/v4/advisory and a note that protection is not perfect (Google's terms).
-- B: `packages/content` still says "Akshi" in text people can see.
+- B: `packages/content/src/faq.ts` still says "Akshi Rakshak" in text people can see, in four languages.
 - C: please tell A the `localStorage` key for the on-device model switch. `createToolbox({ useModel })` is off until the case page can read it.
