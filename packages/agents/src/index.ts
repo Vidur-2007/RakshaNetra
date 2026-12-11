@@ -12,6 +12,7 @@ export type { Toolbox } from './toolbox';
 export type { CaseInput, EarlierCase } from './types';
 export { reconcile } from './reconcile';
 export { anythingChecked, templateSummary } from './summary';
+export * from './payment';
 
 /**
  * Checks everything in `input` and reports every step change with a new CaseFile. A failing tool
