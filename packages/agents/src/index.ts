@@ -15,6 +15,10 @@ export { anythingChecked, templateSummary } from './summary';
 export * from './email';
 export * from './payment';
 
+/** The similar-scam search, with MiniSearch, loads only when it is used. */
+export const loadSimilar = () => import('./similar');
+export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './similar';
+
 /**
  * Checks everything in `input` and reports every step change with a new CaseFile. A failing tool
  * marks its own step and the case still completes. Rejects only when aborted (with the signal's
