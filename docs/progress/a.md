@@ -145,11 +145,11 @@ Phase 5:
 - Email: softfail, neutral and policy count as "weak", and are not a fail. An SPF or DKIM fail is only a notice when DMARC passed, since forwarding breaks SPF.
 - Email: no outcome has a tick. "Confirmed" says a domain can belong to a scammer too.
 - Similar scams: the query is embedded only when the AI second opinion is on, because the app promises that nothing leaves the device otherwise. The text is masked before it is sent and again on the server. A vector is used only when the model and size match `embeddings.json`.
-- Similar thresholds were chosen from 10 sample queries, 5 scams and 5 ordinary messages:
+- Similar thresholds were chosen from 10 sample queries (`scripts/tune-similar.ts`): 6 scams, including one in Hindi and one in Telugu, and 4 ordinary messages, one in Bengali:
   - With vectors: scam cosines were 0.866 to 0.936, ordinary messages at most 0.794. Hybrid scores were 0.46 to 0.67 for scams and at most 0.439 for ordinary messages, so the limit is `MIN_HYBRID = 0.45`.
-  - Words only: the best scam scores were 0.265 to 0.483 for English and Hinglish, ordinary messages at most 0.095, so the limit is `MIN_BM25 = 0.15`.
+  - Words only: the best scam scores were 0.265 to 0.483 for the English scams, ordinary messages at most 0.095, so the limit is `MIN_BM25 = 0.15`.
   - Top 3 are shown.
-- Embedding model `gemini-embedding-001`, task `SEMANTIC_SIMILARITY`, 768 dimensions (Matryoshka cut), stored as int8. The cosine changed by less than 0.01 compared with float32.
+- Embedding model `gemini-embedding-001`, task `SEMANTIC_SIMILARITY`, 768 dimensions (Matryoshka cut), stored as int8 (scaled per vector).
 - APK: the watched list is SPEC_A §8.3's nine. A permission counts only under `android.permission.`, so `com.evil.READ_SMS` is not watched. Services count only with BIND_ACCESSIBILITY_SERVICE or BIND_NOTIFICATION_LISTENER_SERVICE.
 - APK: a manifest that cannot be read is its own outcome, with a warning. Some harmful apps damage it on purpose to break checkers.
 - APK: no outcome says "safe". Without watched permissions, the page says this does not make the app harmless. The sample is labelled sample data and holds no code.
