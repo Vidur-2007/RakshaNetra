@@ -11,12 +11,14 @@
  */
 import { lookup as dnsLookup } from 'node:dns';
 import { isIP, type LookupFunction } from 'node:net';
-import type { RedirectChain } from '@akshi/contracts';
+import type { Dispatcher } from 'undici';
+import { BRAND, type RedirectChain } from '@akshi/contracts';
 
 export const MAX_HOPS = 5;
 export const HOP_TIMEOUT_MS = 3_000;
 export const MAX_URL_LENGTH = 2_048;
-export const USER_AGENT = 'AkshiRakshakLinkCheck/1.0 (+https://akshi-rakshak.vercel.app)';
+/** says who is asking, from the product name; no contact address until the site has a fixed URL */
+export const USER_AGENT = `${BRAND.name}LinkCheck/1.0`;
 
 export class SsrfError extends Error {
   constructor(
@@ -194,15 +196,17 @@ const guardedLookup: LookupFunction = (hostname, options, cb) => {
   });
 };
 
-let agent: unknown = null;
-/** Real network fetch: undici with a guarded connect-time lookup (defeats DNS rebinding). */
+let agent: Dispatcher | null = null;
+/** The undici agent for pages chosen by a stranger: its connect-time lookup defeats DNS rebinding. */
+export async function guardedAgent(): Promise<Dispatcher> {
+  const { Agent } = await import('undici');
+  return (agent ??= new Agent({ connect: { lookup: guardedLookup } }));
+}
+
+/** Real network fetch for redirect hops. */
 export const guardedFetch: HopFetch = async (url, method, signal) => {
-  const { Agent, fetch } = await import('undici');
-  agent ??= new Agent({
-    connect: {
-      lookup: guardedLookup,
-    },
-  });
+  const { fetch } = await import('undici');
+  const dispatcher = await guardedAgent();
   const ctrl = new AbortController();
   const onAbort = () => ctrl.abort();
   signal.addEventListener('abort', onAbort, { once: true });
@@ -212,7 +216,7 @@ export const guardedFetch: HopFetch = async (url, method, signal) => {
       redirect: 'manual',
       signal: ctrl.signal,
       headers: { 'user-agent': USER_AGENT, accept: '*/*' },
-      dispatcher: agent as InstanceType<typeof Agent>,
+      dispatcher,
     });
     const out = { status: res.status, location: res.headers.get('location') };
     ctrl.abort(); // headers are all we need; never read the body
