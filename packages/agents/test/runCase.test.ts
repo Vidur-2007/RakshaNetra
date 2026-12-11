@@ -17,7 +17,7 @@ import mediaJson from '@akshi/contracts/fixtures/snow/media-ai-portrait.json';
 import paymentJson from '@akshi/contracts/fixtures/snow/payment-edited.json';
 import voiceJson from '@akshi/contracts/fixtures/snow/voice-authority-demand.json';
 import { analyze } from '@akshi/engine';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadAgents, runCase, type CaseInput, type Toolbox } from '../src/index';
 
 const arrest = CaseFileSchema.parse(arrestJson);
@@ -85,6 +85,9 @@ async function run(over: Partial<CaseInput>, tools: Toolbox) {
 // a failing tool logs a warning for developers; keep the test output readable
 beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => undefined));
 afterEach(() => vi.restoreAllMocks());
+
+// LangGraph's first import takes seconds when the whole suite runs at once; pay it here, not in a test
+beforeAll(() => loadAgents(), 30_000);
 
 describe('a text-only case', () => {
   it('runs the message agent and skips the rest', async () => {
