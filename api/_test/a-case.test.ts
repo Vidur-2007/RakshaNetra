@@ -49,6 +49,25 @@ describe('prompt', () => {
     expect(prompt).toContain('- [critical] This website was registered 3 days ago');
   });
 
+  it('leaves the result and the advice to the app', () => {
+    // a model once answered "do not talk to anyone about this", the scammer's own instruction
+    expect(buildSummaryPrompt(request()).system).toContain('do not give any advice');
+  });
+
+  it('sends each finding once, the ten strongest first', () => {
+    const findings = [
+      { level: 'info' as const, title: 'small thing' },
+      ...Array.from({ length: 12 }, (_, i) => ({ level: 'warning' as const, title: `sign ${i}` })),
+      { level: 'critical' as const, title: 'worst' },
+      { level: 'critical' as const, title: 'worst' },
+    ];
+    const lines = buildSummaryPrompt(request({ findings })).prompt.match(/^- .*/gm) ?? [];
+    expect(lines).toHaveLength(10);
+    expect(lines.filter((l) => l.includes('worst'))).toHaveLength(1);
+    expect(lines[0]).toBe('- [critical] worst');
+    expect(lines.join()).not.toContain('small thing');
+  });
+
   it('masks the titles again and fences them', () => {
     const { prompt, evidence } = buildSummaryPrompt(
       request({

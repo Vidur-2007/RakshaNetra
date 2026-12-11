@@ -40,7 +40,7 @@ import {
   reconcile,
   voiceRisk,
 } from './reconcile';
-import { anythingChecked, templateSummary } from './summary';
+import { anythingChecked, templateSummary, withOurAdvice } from './summary';
 
 export const MAX_LINKS = 5;
 export const LINK_BUDGET_MS = 6000;
@@ -369,7 +369,10 @@ export async function summary(ctx: RunContext): Promise<void> {
     const ai = reply?.summary.trim();
     return {
       summary: ai ? 'Written by AI from the findings.' : 'Written on this device.',
-      change: () => ({ summary: ai || templateSummary(c, input.lang), aiSummaryUsed: !!ai }),
+      change: () => ({
+        summary: ai ? withOurAdvice(ai, c, input.lang) : templateSummary(c, input.lang),
+        aiSummaryUsed: !!ai,
+      }),
     };
   });
 }

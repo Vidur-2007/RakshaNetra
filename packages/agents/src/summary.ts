@@ -180,6 +180,20 @@ export function anythingChecked(c: Pick<CaseFile, 'steps'>): boolean {
   );
 }
 
+/**
+ * The AI's description between our own verdict and advice. The AI writes neither: a small model
+ * once turned the finding "tells you not to talk to anyone" into that very advice.
+ */
+export function withOurAdvice(description: string, c: CaseFile, lang: Lang): string {
+  const s = STRINGS[lang];
+  return [
+    s.lead[c.verdict],
+    description,
+    s.advice[c.verdict],
+    ...(c.payments.length ? [s.confirmPayment] : []),
+  ].join(' ');
+}
+
 export function templateSummary(c: CaseFile, lang: Lang): string {
   const s = STRINGS[lang];
   const outcome = anythingChecked(c) ? c.verdict : 'unchecked';

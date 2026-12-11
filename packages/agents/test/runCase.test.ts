@@ -374,7 +374,9 @@ describe('the summary', () => {
       summarize: () => Promise.resolve({ summary: ' From the AI. ', provider: 'groq' }),
     });
     const { c } = await run({ text: ARREST_TEXT, lang: 'te' }, tools);
-    expect(c.summary).toBe('From the AI.');
+    expect(c.summary).toContain(' From the AI. ');
+    // the verdict and the advice around it are ours
+    expect(c.summary).toMatch(/1930/);
     expect(c.aiSummaryUsed).toBe(true);
     const request = CaseSummaryRequestSchema.parse(vi.mocked(tools.summarize).mock.calls[0]?.[0]);
     expect(request).toMatchObject({ lang: 'te', verdict: c.verdict, riskScore: c.riskScore });
