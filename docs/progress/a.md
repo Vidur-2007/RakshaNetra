@@ -21,11 +21,11 @@
 ### Phase 2: link check, case summary and web toolbox
 
 - `GET /api/intel/url`, `GET /api/intel/dns` and `POST /api/case/summary` (SPEC_A §4); helpers in `api/_lib/a/`.
-- `apps/web/src/features/agents/toolbox.ts`: `createToolbox({ signal, useModel })` (SPEC_A §5). No page uses it yet (Phase 3).
+- `apps/web/src/features/agents/toolbox.ts`: `createToolbox({ signal, useModel })` (SPEC_A §5). Used by the case pages (Phase 3).
 - Engine: `brandsNamed` and `foreignBrands` are exported for the page scanner. The product name in the engine strings and the link-check user agent comes from `BRAND`.
 - Tests: link check 57, case summary 29, toolbox 14, engine 5. All 1,128 tests, typecheck, lint, web build and API bundles pass.
 
-Local run on 11 Dec 2026 with `npm run dev:api`. **There is no `.env` on Laptop A, so this is the no-key result.** All three answers are valid `LinkIntel`.
+Local run on 11 Dec 2026 with `npm run dev:api`. This is the result without API keys. All three answers are valid `LinkIntel`.
 
 | Lookup            | `https://sbi.bank.in/`            | `https://bit.ly/`            | `https://example.com/`            |
 | ----------------- | --------------------------------- | ---------------------------- | --------------------------------- |
@@ -42,9 +42,17 @@ Local run on 11 Dec 2026 with `npm run dev:api`. **There is no `.env` on Laptop 
 - `/api/intel/dns?domain=sbi.co.in` found SPF, DMARC and MX. `/api/case/summary` answers 503 without a key, as planned.
 - Time per link: 0.5 to 0.9 s when crt.sh fails at once, 4 to 5 s when it hangs.
 
+### Phase 3: case pages (`apps/web/src/features/agents/`)
+
+- `/case` (list, empty state, sample case), `/case/new` (`?h=` handoff or its own form with text and up to 10 files) and `/case/:id` (verdict, live timeline, tabs per agent, evidence with copy and verify, similar sample scams, actions). `/case/:id?print=1` is the printable report.
+- A run belongs to `case/runs.ts`, not to a page, so it goes on while the person uses other pages. Every update is saved to `db.cases`, originals to `db.evidenceBlobs`, and reports to `db.mediaReports`, `db.voiceReports` and `db.paymentReports`, so `/media/:id` and `/voice/:id` can open them.
+- Strings complete in en, hi, te and bn, with a title for every finding id.
+- API keys: Groq and Gemini are in `.env` on Laptop A and answer. `/api/case/summary` works live in en and hi. Models: `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_MODEL=gemini-3.1-flash-lite`.
+- Run in Chromium on 11 Dec 2026 (`npm run dev`): a message with an `example.com` link, a photo and an audio file finished in 4.2 s with real Message, Link and AI summary steps; Media and Voice showed "Not available on this branch". Verify found all three originals unchanged, and changed after their stored copies were replaced. Checked at 360 px and 1280 px, day and night, English and Telugu, and as a PDF.
+
 ## In progress
 
-- **To do when the keys are in `.env`:** run the three URLs again and one case summary. Safe Browsing and the AI summary were tested with fakes only. The Safe Browsing request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call.
+- **`SAFE_BROWSING_API_KEY` is still empty**, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call.
 
 ## Deferred
 
@@ -64,9 +72,23 @@ Local run on 11 Dec 2026 with `npm run dev:api`. **There is no `.env` on Laptop 
 - The page scanner reads the HTML as delivered. A login form that a script draws later is not seen.
 - Some sites refuse automated visitors or send them to an error page; then `page.fetched` is false.
 - The domain of a site builder (`something.vercel.app`) is the builder's, so its age says nothing about the page.
-- The words the summary guard rejects in hi, te and bn need a native reader.
+- The words the summary guard rejects in hi, te and bn need a native reader. So do the case page strings (`features/agents/locales`, marked `_review: pending`).
+- Each agent's one-line summary in the timeline is English in every language, because the contract has one English string. Finding titles are translated.
+- The first case after a fresh `npm run dev` can end as "Check stopped": Vite finds LangGraph, prepares it and reloads the page. Start the case again. The built site does not do this. Before a demo on the dev server, run one case first.
+- The sample case's photo and voice note have no original file, so Verify says they cannot be compared. Its text and QR code can be verified.
+- Without IndexedDB (some private windows) cases last until the tab closes.
 
 ## Decisions
+
+Phase 3:
+
+- The AI summary only describes. The verdict sentence before it and the advice after it are ours (`withOurAdvice`). In a live test, a model turned the finding "tells you not to talk to anyone" into advice to do that.
+- No verdict is shown until the results were weighed up, and "could not be checked" has its own header. `verdict` starts as `no_signs`, which would read as a result.
+- A case whose page was closed while checking is shown as stopped; it does not resume.
+- Originals are matched to evidence by SHA-256, because the planner gives the evidence ids.
+- The WhatsApp message holds the result and our summary, never the case title, which quotes the sender.
+- "Download report" opens `?print=1` and the print dialog; the browser saves the PDF.
+- The case title ends at a whole word. `Evidence.label` stays the first 60 characters, as in the contract.
 
 Phase 2:
 
@@ -114,3 +136,10 @@ Notes for the other laptops:
 - B: where a page shows a Safe Browsing result, show "Advisory provided by Google" with a link to https://developers.google.com/safe-browsing/v4/advisory and a note that protection is not perfect (Google's terms).
 - B: `packages/content/src/faq.ts` still says "Akshi Rakshak" in text people can see, in four languages.
 - C: please tell A the `localStorage` key for the on-device model switch. `createToolbox({ useModel })` is off until the case page can read it.
+- B: the case pages import these from the kit, beyond SPEC §6.4; please keep their names: `lib/risk`, `lib/motion`, `lib/scan` (`loadResult`, `runAnalysis`, `MAX_INPUT`, `buildRequest`, `storeResult`), `lib/session`, `lib/db`, `lib/engineLoader`, `hooks/usePageTitle`, `styles/print.css`.
+- B: `ReasonList` and `HighlightedText` use `signal.id` as the React key, but the AI second opinion can add several `AI_FLAG` signals. React logs "two children with the same key" and may drop one. Add the index to the key.
+- B: the strings in `apps/web/src/locales/*.json` (header, share texts, evidence) still say "Akshi Rakshak". The case report already says {{app}}.
+- B: `/check` should send text and files with `createHandoff` to `/case/new?h=<id>`; the case starts at once.
+- B: `/graph?case=<id>` is linked from every case.
+- C: `/media/:id` and `/voice/:id` are linked from every case. The reports are in `db.mediaReports` and `db.voiceReports`.
+- Final merge: add `optimizeDeps.include: ['@langchain/langgraph/web']` to `apps/web/vite.config.ts` (not tried yet), which should stop the dev reload above.
