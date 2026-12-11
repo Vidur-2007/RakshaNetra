@@ -1,1 +1,241 @@
-{}
+{
+  "sample": "Sample data",
+  "loading": "Loading…",
+  "allCases": "All cases",
+  "risk": "Risk",
+  "riskOutOf": "Risk {{score}} out of 100",
+  "confidence": "Confidence {{pct}}%",
+  "seconds": "{{s}} s",
+  "duration": "Length",
+  "yes": "Yes",
+  "no": "No",
+  "unknown": "Not known",
+  "notOnBranch": "Not available on this branch",
+  "noFindings": "No warning signs found here.",
+  "findingCount_one": "{{count}} finding",
+  "findingCount_other": "{{count}} findings",
+  "reasons": "Why",
+  "claims": "What it claims, and what is true",
+  "openFullCheck": "Open the full check",
+  "writingSummary": "Writing the summary…",
+  "aiSummary": "AI summary",
+  "aiSummaryHint": "AI worded the description. The result and the advice are ours.",
+  "stage": {
+    "checking": "Checking…",
+    "stopped": "Check stopped",
+    "unchecked": "Could not be checked"
+  },
+  "stageHint": {
+    "checking": "The result appears when the checks are done. Do not pay or share codes while you wait.",
+    "stopped": "The page was closed before the checks were done, so there is no result. Start a new case to check again.",
+    "unchecked": "Nothing here could be checked, so this is not a result. Ask someone you trust before you act."
+  },
+  "level": {
+    "info": "Info",
+    "notice": "Note",
+    "warning": "Warning",
+    "critical": "Serious"
+  },
+  "status": {
+    "queued": "Waiting",
+    "running": "Checking",
+    "done": "Done",
+    "skipped": "Skipped",
+    "failed": "Did not finish"
+  },
+  "agent": {
+    "planner": "Planner",
+    "message": "Message",
+    "link": "Link",
+    "payment": "Payment",
+    "media": "Photo and video",
+    "voice": "Voice",
+    "intel": "Known scams",
+    "reconciler": "Weighing it up",
+    "summary": "Summary"
+  },
+  "kind": {
+    "text": "Text",
+    "url": "Link",
+    "image": "Photo",
+    "audio": "Audio",
+    "video": "Video",
+    "qr": "QR code",
+    "email_headers": "Email headers",
+    "payment_screenshot": "Payment screenshot",
+    "upi_id": "UPI ID",
+    "phone": "Phone number"
+  },
+  "timeline": {
+    "title": "Agent timeline",
+    "hint": "Each step appears when it starts, with the time it took."
+  },
+  "details": {
+    "title": "Details by agent",
+    "none": "No details yet."
+  },
+  "similar": {
+    "title": "Similar sample scams",
+    "hint": "From our own sample messages, not from reports by other people."
+  },
+  "missing": {
+    "title": "This case is not on this device",
+    "body": "Cases are kept only in the browser that checked them. It may have been deleted."
+  },
+  "evidence": {
+    "title": "Evidence",
+    "hint": "A SHA-256 hash is a fingerprint of the file, taken when you added it. If the file changes, the hash changes too.",
+    "copy": "Copy the SHA-256 hash of {{label}}",
+    "copied": "Hash copied",
+    "copyFailed": "Could not copy the hash",
+    "verify": "Verify",
+    "verifyLabel": "Verify {{label}}",
+    "match": "Unchanged. The stored original still has this hash.",
+    "mismatch": "Changed. The stored file no longer has this hash.",
+    "missing": "The original is not stored on this device, so it cannot be compared.",
+    "none": "No evidence yet."
+  },
+  "link": {
+    "address": "Address",
+    "leadsTo": "Leads to",
+    "redirects": "Redirects",
+    "age": "Website registered",
+    "today": "Today",
+    "days_one": "{{count}} day ago",
+    "days_other": "{{count}} days ago",
+    "certificate": "First security certificate",
+    "mail": "Can receive email",
+    "password": "Asks for a password",
+    "pageNotRead": "The page could not be read",
+    "formElsewhere": "Sends what you type to another website",
+    "brands": "Brands named on the page",
+    "notLookedUp": "The links have not been looked up. This needs the internet.",
+    "googleWarns": "Google warned about this link when it was checked. Suspected: {{kinds}}.",
+    "googleNothing": "Google Safe Browsing had no warning about this link when it was checked.",
+    "notPerfect": "Its protection is not perfect: it can miss harmful sites and warn about harmless ones.",
+    "googleNotChecked": "This link was not checked with Google Safe Browsing."
+  },
+  "threat": {
+    "MALWARE": "harmful software",
+    "SOCIAL_ENGINEERING": "phishing or another trick",
+    "UNWANTED_SOFTWARE": "unwanted software",
+    "POTENTIALLY_HARMFUL_APPLICATION": "a harmful app",
+    "other": "harmful content"
+  },
+  "mediaLevel": {
+    "no_concerns_found": "No concerns found",
+    "some_concerns": "Some concerns",
+    "strong_concerns": "Strong concerns",
+    "not_checked": "Not checked"
+  },
+  "media": {
+    "size": "Size",
+    "credentials": "Content Credentials",
+    "credentialsNone": "None. Most photos have none.",
+    "credentialsPresent": "Present",
+    "credentialsAi": "They say this was made with AI",
+    "credentialsInvalid": "Present, but they do not check out",
+    "aiScore": "AI score of the on-device model",
+    "modelNotRun": "The model did not run",
+    "notProof": "These are signals, not proof. A clean result is not proof either.",
+    "unavailable": "This file could not be checked.",
+    "open": "Open the media report"
+  },
+  "voice": {
+    "transcript": "What was said",
+    "source": "Written down by",
+    "safeWord": "If this claims to be family, call them on the number you already have and ask for your family safe word.",
+    "unavailable": "This recording could not be turned into text.",
+    "open": "Open the voice report"
+  },
+  "voiceSource": {
+    "groq_whisper": "Whisper, online",
+    "web_speech": "Your browser",
+    "manual": "Typed by you",
+    "none": "Nothing"
+  },
+  "payment": {
+    "issues_found": "Problems found",
+    "no_issues_found": "No problems found",
+    "unreadable": "Could not be read",
+    "amount": "Amount",
+    "utr": "Reference number (UTR)",
+    "when": "Date and time",
+    "payee": "Paid to",
+    "payer": "Paid by",
+    "confirm": "Confirm the money in your bank app, not in a screenshot."
+  },
+  "paymentCheck": {
+    "UTR_FORMAT": "Reference number format",
+    "AMOUNT_CONSISTENT": "Amounts agree",
+    "TIME_PLAUSIBLE": "Time makes sense",
+    "STATUS_TEXT": "Says the payment is complete",
+    "APP_LAYOUT_TEXT": "Text fits one payment app",
+    "PAYEE_PRESENT": "Shows who was paid",
+    "EDITED_REGION": "Signs of editing near the amount",
+    "METADATA": "File details"
+  },
+  "checkResult": {
+    "pass": "no problem found",
+    "fail": "problem found",
+    "unknown": "could not tell"
+  },
+  "actions": {
+    "title": "What you can do",
+    "sos": "I lost money or shared a code",
+    "askPerson": "Ask {{name}} on WhatsApp",
+    "askFamily": "Ask family on WhatsApp",
+    "noContact": "You can save one trusted number.",
+    "setContact": "Open settings",
+    "network": "Open in the scam network",
+    "report": "Download report",
+    "export": "Export as JSON"
+  },
+  "share": {
+    "intro": "I checked something with {{app}} and would like your opinion.",
+    "result": "Result: {{verdict}}, risk {{score}} out of 100.",
+    "sample": "This is sample data, not a real case.",
+    "ask": "Please call me before I do anything."
+  },
+  "list": {
+    "intro": "A case holds everything you shared about one suspicious contact, what was checked, and the result. Cases stay on this device.",
+    "new": "New case",
+    "trySample": "Try the sample case",
+    "sampleNote": "The sample case is made up. It is labelled Sample data.",
+    "sampleFailed": "The sample case could not be loaded.",
+    "emptyTitle": "No cases yet",
+    "emptyBody": "Check a message, link, photo or voice note, and its case appears here.",
+    "check": "Check something"
+  },
+  "new": {
+    "title": "New case",
+    "intro": "Add everything you got from the same person or number. The checks look at it together.",
+    "textLabel": "Message, link, phone number or UPI ID",
+    "textPlaceholder": "Paste it here. Do not open any link in it.",
+    "addFiles": "Add files",
+    "filesHint": "Screenshots, photos, voice notes, videos, or saved emails (.eml, .txt).",
+    "remove": "Remove {{name}}",
+    "start": "Start checking",
+    "starting": "Starting the checks…",
+    "privacy": "The case is saved on this device. When you are online, links are looked up and a voice note may be sent to be turned into text. If you turned on the AI second opinion, the list of findings is sent too, with personal details hidden.",
+    "failed": "The checks could not start. Check your connection and try again. Nothing you added is lost.",
+    "expired": "What you shared is no longer here. Please add it again.",
+    "tooMany": "One case takes at most {{max}} files. The rest were left out.",
+    "tooBig": "Files over {{size}} were left out."
+  },
+  "report": {
+    "title": "{{app}} case report",
+    "back": "Back to the case",
+    "caseId": "Case ID",
+    "checkedAt": "Checked on {{date}}",
+    "generatedAt": "Report made on {{date}}",
+    "sampleNotice": "Sample data. This is not a real case.",
+    "result": "Result",
+    "disclaimer": "This is an automated check. Its findings are signals, not proof, and it can be wrong. It is not a legal or forensic opinion.",
+    "agent": "Agent",
+    "status": "Status",
+    "outcome": "What it found",
+    "findings": "Findings",
+    "entities": "Numbers, IDs and websites in the case"
+  }
+}

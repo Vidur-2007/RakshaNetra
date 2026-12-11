@@ -11,7 +11,7 @@ import type { CaseInput } from './types';
 export type { Toolbox } from './toolbox';
 export type { CaseInput, EarlierCase } from './types';
 export { reconcile } from './reconcile';
-export { templateSummary } from './summary';
+export { anythingChecked, templateSummary } from './summary';
 
 /**
  * Checks everything in `input` and reports every step change with a new CaseFile. A failing tool
