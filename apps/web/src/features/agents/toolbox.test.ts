@@ -6,7 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { peekResult } from '@/lib/scan';
 import { useSession } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
+import type { EngineModule } from '@/lib/engineLoader';
 import { createToolbox, linkToSend } from './toolbox';
+
+// the real OCR needs a browser
+const ocrImage = vi.hoisted(() => vi.fn<EngineModule['ocrImage']>());
+vi.mock('@/lib/engineLoader', async (original) => {
+  const real = await original<{ loadEngine: () => Promise<object> }>();
+  return { ...real, loadEngine: async () => ({ ...(await real.loadEngine()), ocrImage }) };
+});
 
 const fetchMock = vi.fn<typeof fetch>();
 const answer = (body: unknown, status = 200) =>
@@ -146,12 +154,27 @@ describe('on-device tools', () => {
     spy.mockRestore();
   });
 
-  it('claims nothing about payments and similar cases yet', async () => {
+  it('checks a payment screenshot with the text the planner already read', async () => {
+    vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('no pictures here')));
+    ocrImage.mockResolvedValue({
+      text: 'Payment failed\n₹500\nPaid to\nAsha General Store\n10 Dec 2026\nUTR 000012345678',
+      confidence: 90,
+      langs: ['en'],
+      width: 780,
+      height: 1520,
+      boxes: [],
+    });
     const tools = createToolbox();
     const file = new File(['x'], 'receipt.png', { type: 'image/png' });
+    await tools.ocrImage(file, 'en');
     const report = PaymentScreenshotReportSchema.parse(await tools.checkPayment(file, 'en'));
-    expect(report).toMatchObject({ outcome: 'unreadable', checks: [] });
-    expect(await tools.similar('text')).toEqual([]);
+    expect(ocrImage).toHaveBeenCalledTimes(1);
+    expect(report).toMatchObject({ outcome: 'issues_found', fields: { amount: 500 } });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('claims nothing about similar cases yet', async () => {
+    expect(await createToolbox().similar('text')).toEqual([]);
   });
 });
 

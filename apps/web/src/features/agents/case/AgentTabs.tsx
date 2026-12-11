@@ -8,17 +8,7 @@ import type {
   PaymentScreenshotReport,
   VoiceReport,
 } from '@akshi/contracts';
-import {
-  ArrowRight,
-  Check,
-  CircleHelp,
-  Info,
-  KeyRound,
-  ShieldAlert,
-  Wallet,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, Info, KeyRound, ShieldAlert } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,8 +20,15 @@ import { buttonVariants } from '@/components/ui/button';
 import { LANGS, type AnalysisResult } from '@/lib/engine';
 import { riskTone, TONE_COLOR } from '@/lib/risk';
 import { useAppStore } from '@/lib/store';
+import {
+  ConfirmInBank,
+  isSampleReceipt,
+  OutcomeChip,
+  PaymentChecks,
+  PaymentFields,
+} from '../payment/parts';
 import { mediaMissing } from './Timeline';
-import { Chip, Facts, FindingList, Note } from './ui';
+import { Chip, Facts, FindingList, Note, SampleBadge } from './ui';
 import { localeOf, stepOf } from './view';
 
 export const SAFE_BROWSING_ADVISORY = 'https://developers.google.com/safe-browsing/v4/advisory';
@@ -299,49 +296,24 @@ function VoiceCard({ c, report: r }: { c: CaseFile; report: VoiceReport }) {
 
 // ───────────── payment ─────────────
 
-const CHECK_ICON: Record<'pass' | 'fail' | 'unknown', { icon: LucideIcon; tone: string }> = {
-  pass: { icon: Check, tone: 'text-text-2' },
-  fail: { icon: X, tone: 'text-risk-scam' },
-  unknown: { icon: CircleHelp, tone: 'text-text-2' },
-};
-
-function PaymentCard({ report: r }: { report: PaymentScreenshotReport }) {
+function PaymentCard({ c, report: r }: { c: CaseFile; report: PaymentScreenshotReport }) {
   const { t } = useTranslation('agents');
-  const lang = useAppStore((s) => s.lang);
-  const { amount, utr, datetime, payee, payer } = r.fields;
-  const rows: Row[] = [];
-  if (amount !== null) rows.push([t('payment.amount'), `₹${amount.toLocaleString('en-IN')}`]);
-  if (utr) rows.push([t('payment.utr'), utr, true]);
-  if (datetime) rows.push([t('payment.when'), datetime]);
-  if (payee) rows.push([t('payment.payee'), payee]);
-  if (payer) rows.push([t('payment.payer'), payer]);
   return (
-    <Card title={r.evidence.label} extra={<Chip>{t(`payment.${r.outcome}`)}</Chip>}>
-      {rows.length > 0 && <Facts rows={rows} />}
-      {r.checks.length > 0 && (
-        <ul className="flex flex-col divide-y divide-glass-border">
-          {r.checks.map((check) => {
-            const { icon: Icon, tone } = CHECK_ICON[check.result];
-            return (
-              <li key={check.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
-                <Icon className={`mt-1 size-4 shrink-0 ${tone}`} aria-hidden />
-                <div className="min-w-0">
-                  <p>
-                    {t(`paymentCheck.${check.id}`)}
-                    <span className="text-text-2"> · {t(`checkResult.${check.result}`)}</span>
-                  </p>
-                  {check.note && (
-                    <p className="text-sm text-text-2" lang={lang === 'en' ? undefined : 'en'}>
-                      {check.note}
-                    </p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+    <Card
+      title={r.evidence.label}
+      extra={
+        <>
+          {isSampleReceipt(r) && <SampleBadge />}
+          <OutcomeChip outcome={r.outcome} />
+        </>
+      }
+    >
+      <PaymentFields fields={r.fields} />
+      {r.checks.length > 0 && <PaymentChecks checks={r.checks} />}
+      {!c.sample && (
+        <OpenLink to={`/payment/${encodeURIComponent(r.id)}`}>{t('payment.open')}</OpenLink>
       )}
-      <Note icon={Wallet}>{t('payment.confirm')}</Note>
+      <ConfirmInBank />
     </Card>
   );
 }
@@ -378,7 +350,7 @@ export function AgentTabs({ c, scans }: { c: CaseFile; scans: AnalysisResult[] |
   const body: Record<TabId, ReactNode> = {
     message: <MessageTab c={c} scans={scans} />,
     link: <LinkTab c={c} />,
-    payment: c.payments.map((p) => <PaymentCard key={p.id} report={p} />),
+    payment: c.payments.map((p) => <PaymentCard key={p.id} c={c} report={p} />),
     media: <MediaTab c={c} />,
     voice: c.voice.map((v) => <VoiceCard key={v.id} c={c} report={v} />),
   };

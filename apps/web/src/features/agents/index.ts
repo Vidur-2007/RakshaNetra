@@ -7,6 +7,8 @@ import type { FeatureNavItem } from '../types';
 const CaseListPage = lazy(() => import('./pages/CaseListPage'));
 const CaseNewPage = lazy(() => import('./pages/CaseNewPage'));
 const CasePage = lazy(() => import('./pages/CasePage'));
+const PaymentPage = lazy(() => import('./pages/PaymentPage'));
+const PaymentReportPage = lazy(() => import('./pages/PaymentReportPage'));
 const Placeholder = lazy(() => import('./pages/Placeholder'));
 const soon = (navKey: string) => createElement(Placeholder, { navKey });
 
@@ -14,8 +16,8 @@ export const routes: RouteObject[] = [
   { path: 'case', element: createElement(CaseListPage) },
   { path: 'case/new', element: createElement(CaseNewPage) },
   { path: 'case/:id', element: createElement(CasePage) },
-  { path: 'payment', element: soon('payment') },
-  { path: 'payment/:id', element: soon('payment') },
+  { path: 'payment', element: createElement(PaymentPage) },
+  { path: 'payment/:id', element: createElement(PaymentReportPage) },
   { path: 'modules/email-auth', element: soon('emailAuth') },
   { path: 'modules/apk', element: soon('apk') },
 ];

@@ -165,7 +165,46 @@
     "when": "Date and time",
     "payee": "Paid to",
     "payer": "Paid by",
-    "confirm": "Confirm the money in your bank app, not in a screenshot."
+    "confirm": "Confirm the money in your bank app, not in a screenshot.",
+    "intro": "Got a payment screenshot as proof? See what it says and whether it adds up. The picture is read on this device and is not sent anywhere.",
+    "choose": "Choose a screenshot",
+    "drop": "or drop it here",
+    "samples": "Try a sample receipt",
+    "sampleNote": "Made-up receipts from an app that does not exist.",
+    "reading": "Reading the picture…",
+    "notPicture": "Choose a picture of up to {{size}}.",
+    "failed": "This picture could not be opened. Try another screenshot.",
+    "sampleFailed": "The sample could not be loaded. Try again.",
+    "earlier": "Earlier checks",
+    "fields": "What the screenshot says",
+    "noFields": "No amount, reference number or date could be read.",
+    "status": "Status",
+    "app": "App named",
+    "checks": "What was checked",
+    "text": "All the text that was read",
+    "picture": "The screenshot you checked",
+    "addToCase": "Add to a case",
+    "chooseAgain": "To add this picture to a case, choose it again.",
+    "another": "Check another screenshot",
+    "missingTitle": "This check is not on this device",
+    "missingBody": "Checks are kept only in the browser that made them. It may have been deleted.",
+    "open": "Open the payment check"
+  },
+  "paymentStatus": {
+    "success": "Completed",
+    "pending": "Pending",
+    "failed": "Failed"
+  },
+  "paymentHint": {
+    "issues_found": "Do not hand over goods or send money back because of this picture.",
+    "no_issues_found": "That does not prove the money arrived. A made-up receipt can pass every check.",
+    "unreadable": "This does not look like a receipt we can read. Try a sharper screenshot that shows the whole receipt."
+  },
+  "paymentSample": {
+    "genuine": "Complete receipt",
+    "edited-amount": "Changed amount",
+    "pending-shown-as-paid": "Still pending",
+    "bad-utr": "11-digit reference"
   },
   "paymentCheck": {
     "UTR_FORMAT": "Reference number format",

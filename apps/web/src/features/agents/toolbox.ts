@@ -10,8 +10,7 @@ import type { Toolbox } from '@akshi/agents';
 import {
   CaseSummaryResponseSchema,
   IntelUrlResponseSchema,
-  sha256Hex,
-  type PaymentScreenshotReport,
+  type OcrResult,
 } from '@akshi/contracts';
 import type { MediaOptions } from '@akshi/media';
 import type { EngineModule } from '@/lib/engineLoader';
@@ -20,6 +19,7 @@ import { decodeImageFile } from '@/lib/qr';
 import { buildRequest, storeResult } from '@/lib/scan';
 import { useSession } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
+import type { ReadText } from './payment/check';
 
 const LINK_TIMEOUT_MS = 8_000;
 const SUMMARY_TIMEOUT_MS = 12_000;
@@ -91,40 +91,21 @@ export function linkToSend(raw: string, maskPII: MaskPII, depth = 0): string | n
   return u.href.length <= MAX_URL ? u.href : null;
 }
 
-/** Until the payment check exists (Phase 4): nothing was read, so nothing is claimed. */
-async function paymentNotChecked(file: Blob): Promise<PaymentScreenshotReport> {
-  const now = new Date().toISOString();
-  return {
-    id: crypto.randomUUID(),
-    createdAt: now,
-    evidence: {
-      id: crypto.randomUUID(),
-      kind: 'payment_screenshot',
-      label: 'name' in file && typeof file.name === 'string' ? file.name : 'payment_screenshot',
-      sha256: await sha256Hex(file),
-      capturedAt: now,
-      sizeBytes: file.size,
-      ...(file.type ? { mime: file.type } : {}),
-    },
-    ocrText: '',
-    fields: {
-      amount: null,
-      utr: null,
-      datetime: null,
-      payee: null,
-      payer: null,
-      status: null,
-      appGuess: null,
-    },
-    checks: [],
-    outcome: 'unreadable',
-    latencyMs: 0,
-  };
-}
-
 export function createToolbox({ signal, useModel = false }: ToolboxOptions = {}): Toolbox {
   const abort = signal ? { signal } : {};
   const mediaOptions = <T extends MediaOptions>(opts?: T) => ({ ...abort, ...opts, useModel });
+
+  // the planner reads every picture to sort it; the payment check then uses the same text
+  const read = new WeakMap<Blob, Map<string, Promise<OcrResult>>>();
+  const readText: ReadText = (file, langs, onProgress) => {
+    const known = read.get(file) ?? new Map<string, Promise<OcrResult>>();
+    read.set(file, known);
+    const key = langs.join();
+    const text =
+      known.get(key) ?? loadEngine().then(({ ocrImage }) => ocrImage(file, langs, onProgress));
+    known.set(key, text);
+    return text;
+  };
 
   return {
     async analyzeText({ text, kind, lang, qrPayload }) {
@@ -151,10 +132,7 @@ export function createToolbox({ signal, useModel = false }: ToolboxOptions = {})
       return result;
     },
 
-    async ocrImage(file, lang) {
-      const { ocrImage } = await loadEngine();
-      return ocrImage(file, lang === 'en' ? ['en'] : [lang, 'en']);
-    },
+    ocrImage: (file, lang) => readText(file, lang === 'en' ? ['en'] : [lang, 'en']),
 
     decodeQr: (file) => decodeImageFile(file),
 
@@ -178,7 +156,8 @@ export function createToolbox({ signal, useModel = false }: ToolboxOptions = {})
       return parsed.success ? { ...parsed.data, url } : null;
     },
 
-    checkPayment: (file) => paymentNotChecked(file),
+    checkPayment: async (file, lang) =>
+      (await import('./payment/check')).checkPayment(file, lang, { ...abort, readText }),
 
     // until similar cases exist (Phase 5)
     similar: () => Promise.resolve([]),

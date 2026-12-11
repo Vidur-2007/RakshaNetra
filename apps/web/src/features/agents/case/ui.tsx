@@ -1,4 +1,4 @@
-/** Small pieces the case pages share. */
+/** Small pieces the case and payment pages share. */
 import type { Evidence, EvidenceKind, Finding } from '@akshi/contracts';
 import {
   AudioLines,
@@ -25,19 +25,22 @@ import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { findingText, LEVEL_COLOR, type CaseStage } from './view';
 
-/** "Cases" above the page's own title, both inside the heading. */
-export function PageTitle({ children }: { children?: ReactNode }) {
+/** The name of the section ("Cases", "Payment check") above the page's own title, in one heading. */
+export function PageTitle({
+  nav = 'case',
+  children,
+}: {
+  nav?: 'case' | 'payment';
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
+  const section = t(`nav.${nav}`);
   if (!children)
-    return (
-      <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-        {t('nav.case', { ns: 'translation' })}
-      </h1>
-    );
+    return <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{section}</h1>;
   return (
     <h1 className="text-xl font-semibold tracking-tight break-words sm:text-2xl">
       <span className="mb-1 block text-sm font-medium tracking-wide text-text-2 uppercase">
-        {t('nav.case', { ns: 'translation' })}
+        {section}
       </span>
       {children}
     </h1>
