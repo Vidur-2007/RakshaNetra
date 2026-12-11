@@ -7,5 +7,9 @@
     "types": ["node"]
   },
   "include": ["*.ts"],
-  "references": [{ "path": "../packages/contracts" }, { "path": "../packages/engine" }]
+  "references": [
+    { "path": "../packages/contracts" },
+    { "path": "../packages/engine" },
+    { "path": "../api/tsconfig.build.json" }
+  ]
 }
