@@ -173,7 +173,7 @@ describe('on-device tools', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('claims nothing about similar cases yet', async () => {
+  it('finds no similar sample scam for one ordinary word', async () => {
     expect(await createToolbox().similar('text')).toEqual([]);
   });
 });

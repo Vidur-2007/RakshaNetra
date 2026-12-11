@@ -6,9 +6,10 @@
  * and only when the person turned on the AI second opinion. Both answer null on any failure, so a
  * case always completes offline.
  */
-import type { Toolbox } from '@akshi/agents';
+import { loadSimilar, type CampaignSample, type SimilarSearch, type Toolbox } from '@akshi/agents';
 import {
   CaseSummaryResponseSchema,
+  EmbedResponseSchema,
   IntelUrlResponseSchema,
   type OcrResult,
 } from '@akshi/contracts';
@@ -24,6 +25,36 @@ import type { ReadText } from './payment/check';
 
 const LINK_TIMEOUT_MS = 8_000;
 const SUMMARY_TIMEOUT_MS = 12_000;
+/** the similar-scam agent waits 4 s in all */
+const EMBED_TIMEOUT_MS = 2_500;
+const MAX_EMBED_TEXT = 2_000;
+
+/** Built once, on the first case that needs it: MiniSearch, the samples and the vectors. */
+let similarIndex: Promise<{ search: SimilarSearch; model: string | null; dims: number }> | null =
+  null;
+function similarSearch() {
+  similarIndex ??= (async () => {
+    const [{ buildCorpus, createSearch, loadEmbeddings }, { PATTERN_CARDS }, campaign] =
+      await Promise.all([
+        loadSimilar(),
+        import('@akshi/content'),
+        import('@akshi/content/campaign-samples.json'),
+      ]);
+    const embeddings = await loadEmbeddings();
+    const docs = buildCorpus(
+      campaign.default.samples as unknown as CampaignSample[],
+      PATTERN_CARDS,
+    );
+    const usable = embeddings && embeddings.dims > 0 ? embeddings : null;
+    return {
+      search: createSearch(docs, usable),
+      model: usable?.model ?? null,
+      dims: usable?.dims ?? 0,
+    };
+  })();
+  similarIndex.catch(() => (similarIndex = null));
+  return similarIndex;
+}
 const MAX_URL = 2_048;
 
 export interface ToolboxOptions {
@@ -137,8 +168,34 @@ export function createToolbox({ signal, useModel = false }: ToolboxOptions = {})
     checkPayment: async (file, lang) =>
       (await import('./payment/check')).checkPayment(file, lang, { ...abort, readText }),
 
-    // until similar cases exist (Phase 5)
-    similar: () => Promise.resolve([]),
+    async similar(text) {
+      const [{ search, model, dims }, { maskPII }] = await Promise.all([
+        similarSearch(),
+        loadEngine(),
+      ]);
+      // the text leaves the device only for the AI second opinion the person turned on
+      let vector: number[] | null = null;
+      if (useAppStore.getState().aiOptIn && model) {
+        const raw = await request(
+          '/api/embed',
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              text: maskPII(text.slice(0, MAX_EMBED_TEXT)).masked.slice(0, MAX_EMBED_TEXT),
+            }),
+          },
+          EMBED_TIMEOUT_MS,
+          signal,
+        );
+        const parsed = EmbedResponseSchema.safeParse(raw);
+        if (parsed.success && parsed.data.model === model && parsed.data.vector.length === dims) {
+          vector = parsed.data.vector;
+          useSession.getState().countAiCall();
+        }
+      }
+      return search.search(text, vector);
+    },
 
     async summarize(req) {
       if (!useAppStore.getState().aiOptIn) return null;
