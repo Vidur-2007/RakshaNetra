@@ -9,6 +9,7 @@ import {
   PhoneCall,
   Shuffle,
   FileArchive,
+  Radar,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -136,6 +137,7 @@ function Tools() {
     { to: '/case/robustness', icon: Shuffle, key: 'lab' },
     { to: '/case/caller', icon: PhoneCall, key: 'caller' },
     { to: '/case/verify-pack', icon: FileArchive, key: 'verifyPack' },
+    { to: '/case/lookalikes', icon: Radar, key: 'lookalikes' },
   ] as const;
   return (
     <section className="mt-10" aria-labelledby="case-tools">

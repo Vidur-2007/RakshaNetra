@@ -17,6 +17,7 @@ export type { CampaignMatch } from './campaign';
 export type { AgentRisk, CheckingAgent, ScoreExplanation, ScoreStep, ScoreStepId } from './explain';
 export { anythingChecked, templateSummary } from './summary';
 export * from './india';
+export * from './lookalike';
 export * from './email';
 export * from './payment';
 export {

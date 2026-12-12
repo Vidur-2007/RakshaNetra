@@ -14,6 +14,7 @@ const ApkPage = lazy(() => import('./pages/ApkPage'));
 const RobustnessPage = lazy(() => import('./pages/RobustnessPage'));
 const CallerPage = lazy(() => import('./pages/CallerPage'));
 const VerifyPackPage = lazy(() => import('./pages/VerifyPackPage'));
+const LookalikesPage = lazy(() => import('./pages/LookalikesPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: 'robustness', element: createElement(RobustnessPage) },
       { path: 'caller', element: createElement(CallerPage) },
       { path: 'verify-pack', element: createElement(VerifyPackPage) },
+      { path: 'lookalikes', element: createElement(LookalikesPage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },

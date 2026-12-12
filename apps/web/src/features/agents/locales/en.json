@@ -544,7 +544,9 @@
     "caller": "Check a caller or SMS sender",
     "callerHint": "A number or an SMS header such as VM-SBIBNK-S: does it fit who the message claims to be?",
     "verifyPack": "Verify an evidence pack",
-    "verifyPackHint": "Open a pack you downloaded from a case and check that no file has changed since."
+    "verifyPackHint": "Open a pack you downloaded from a case and check that no file has changed since.",
+    "lookalikes": "Find look-alike websites",
+    "lookalikesHint": "Enter a bank or shop's real website and see which imitations of its name exist right now."
   },
   "lab": {
     "title": "Robustness lab",
@@ -648,5 +650,37 @@
       "bad_manifest": "The manifest.json in {{name}} cannot be read."
     },
     "note": "A match shows the file has not changed since it was added to the case. It does not show who made the file or whether what it says is true."
+  },
+  "lookalikes": {
+    "title": "Look-alike website hunter",
+    "intro": "Scammers register names that look like a real site: a missing letter, a swapped letter, a Cyrillic letter, another ending. Enter the real website to see which of up to 60 such names exist now.",
+    "label": "The real website",
+    "run": "Find look-alikes",
+    "privacy": "Only the names are looked up in DNS and the domain registry. No site is opened.",
+    "running": "Looking up up to 60 names…",
+    "bad": "Enter a public website, like sbi.co.in.",
+    "live_one": "{{count}} of {{total}} look-alikes of {{domain}} exists right now",
+    "live_other": "{{count}} of {{total}} look-alikes of {{domain}} exist right now",
+    "partial_one": "{{count}} name could not be checked in time.",
+    "partial_other": "{{count}} names could not be checked in time.",
+    "allTitle": "Names that do not exist or could not be checked",
+    "age_one": "Registered {{count}} day ago",
+    "age_other": "Registered {{count}} days ago",
+    "ageUnknown": "Age unknown",
+    "check": "Check this link",
+    "note": "A name that exists is not proof of a scam: companies register look-alikes to protect themselves. A new one, or one you were sent in a message, needs care. \"Check this link\" looks it up without opening it.",
+    "offline": "You are offline, so the names could not be looked up. These are the look-alikes to watch for.",
+    "noAnswer": "The lookup did not answer, so the names could not be checked. These are the look-alikes to watch for.",
+    "namesTitle": "Look-alikes of {{domain}}",
+    "kind": {
+      "omission": "Letter missing",
+      "repetition": "Letter doubled",
+      "swap": "Letters swapped",
+      "keyboard": "Nearby key",
+      "homoglyph": "Look-alike letter",
+      "hyphen": "Hyphen added",
+      "tld": "Other ending",
+      "affix": "Word added"
+    }
   }
 }
