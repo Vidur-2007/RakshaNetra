@@ -57,5 +57,71 @@
     "sampleFailed": "The sample did not load. Check your connection.",
     "privacy": "Checks run on this device. Only masked text goes online, and only when you turn on the AI second opinion.",
     "shortcut": "Ctrl+Enter to check"
+  },
+  "rehearsal": {
+    "title": "Scam rehearsal",
+    "titleA": "Practise saying",
+    "titleEm": "no.",
+    "sub": "A scammer chats with you in a practice room. Spot the tricks, refuse, and see how you did.",
+    "simNote": "This is a simulation. Never type real codes, PINs or account numbers. Anything that looks like a phone number, UPI ID or account number is masked on this device before it is sent.",
+    "pick": "Pick a scenario",
+    "start": "Start practice",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "usesTactics": "Tricks used",
+    "recent": "Your recent practice",
+    "noRecent": "Your finished practice sessions appear here.",
+    "outcome": {
+      "escaped": "You got away",
+      "gave_in": "You gave in",
+      "ongoing": "Practice stopped"
+    },
+    "outcomeSub": {
+      "escaped": "You did not hand over money, codes or control. That is exactly right.",
+      "gave_in": "This time the pressure worked. In real life, stop at this point and call 1930.",
+      "ongoing": "The practice was stopped. If anything like this is happening for real, call 1930 and talk to someone you trust."
+    },
+    "scammer": "Scammer",
+    "you": "You",
+    "typing": "Typing…",
+    "offline": "Offline practice",
+    "offlineHint": "The live scammer is unavailable, so a scripted practice runs instead.",
+    "inputLabel": "Your reply",
+    "placeholder": "Type your reply…",
+    "send": "Send",
+    "hangUp": "Hang up",
+    "callOfficial": "Call the official number",
+    "pressure": "Pressure",
+    "pressureLevel": {
+      "low": "Low",
+      "rising": "Rising",
+      "high": "High"
+    },
+    "debrief": "Debrief",
+    "scorecard": "Scorecard",
+    "resisted": "Resisted",
+    "notResisted": "Got you",
+    "noTactics": "The scammer did not get far enough to use a trick.",
+    "tells": "What gave it away",
+    "instead": "What to do instead",
+    "tryAnother": "Try another",
+    "again": "Practise again",
+    "saved": "Saved on this device.",
+    "notFound": "This practice session is not on this device.",
+    "back": "All scenarios",
+    "turns_one": "{{count}} reply",
+    "turns_other": "{{count}} replies",
+    "tactic": {
+      "fear": "Fear",
+      "urgency": "Urgency",
+      "authority": "Fake authority",
+      "secrecy": "Secrecy",
+      "reward": "Reward bait",
+      "false_guarantee": "False promise",
+      "payment_trick": "Payment trick"
+    }
   }
 }
