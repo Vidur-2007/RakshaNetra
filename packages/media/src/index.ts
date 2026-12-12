@@ -1,11 +1,12 @@
 /**
  * @akshi/media — public API (docs/SPEC.md §7.2). Names and signatures are frozen; bodies are not.
  * Load exifr, c2pa-web and transformers.js with dynamic import() only.
- *
- * MEDIA_IMPLEMENTATION stays 'stub' until analyzeVoice also works (Phase 3), even though
- * analyzeImage below is real (SPEC_C_MEDIA.md §9 phase plan; docs/progress/c.md).
  */
 import type { Lang, MediaReport, MediaSignal, VoiceReport } from '@akshi/contracts';
+import { analyzeVoiceReal } from './voice/analyze';
+import { decodeVoice } from './voice/decode';
+import { computeSpectrogram, type Spectrogram } from './voice/spectrogram';
+export type { Spectrogram } from './voice/spectrogram';
 import { evidenceFromBlob } from './evidence';
 import { aggregateLevel } from './image/aggregate';
 import { getC2paSignals } from './image/c2pa';
@@ -17,8 +18,15 @@ import {
   centerCropGray,
   fft2dMagnitudeShifted,
   frequencySignal,
+  logMagnitudeImage,
   periodicPeakMetric,
 } from './image/frequency';
+import { aiImageScore, aiModelSignal } from './image/model';
+
+// Not frozen: a small, UI-facing convenience re-export (SPEC §6.4 keeps apps/web's own
+// `@akshi/engine` imports behind `lib/engine.ts`, which does not expose this; routing it through
+// our own package instead of touching that B-owned file).
+export { tacticText, type Tactic } from '@akshi/engine';
 
 export interface MediaProgress {
   stage: string;
@@ -38,7 +46,7 @@ export interface Box {
 }
 
 // typed as the union, so code that compares it compiles with either value
-export const MEDIA_IMPLEMENTATION = 'stub' as 'stub' | 'real';
+export const MEDIA_IMPLEMENTATION = 'real' as 'stub' | 'real';
 
 function report(opts: MediaOptions | undefined, stage: string, pct: number) {
   try {
@@ -110,13 +118,26 @@ export async function analyzeImage(file: Blob, opts?: MediaOptions): Promise<Med
   report(opts, 'ela', 75);
 
   const freqSignal = frequencySignalOf(pixels, decoded.width, decoded.height);
-  report(opts, 'frequency', 90);
+  report(opts, 'frequency', opts?.useModel ? 80 : 90);
 
+  let aiScore: number | null = null;
+  let aiModel: string | null = null;
+  if (opts?.useModel) {
+    const modelResult = await aiImageScore(decoded.canvas, {
+      onProgress: (p) => report(opts, p.stage, p.pct),
+    });
+    aiScore = modelResult.aiScore;
+    aiModel = modelResult.aiModel;
+  }
+  report(opts, 'model', 95);
+
+  const modelSignal = aiModelSignal(aiScore);
   const signals: MediaSignal[] = [
     ...exifResult.signals,
     ...c2paResult.signals,
     ...(elaResult.signal ? [elaResult.signal] : []),
     ...(freqSignal ? [freqSignal] : []),
+    ...(modelSignal ? [modelSignal] : []),
   ];
   const level = aggregateLevel(signals, true);
   report(opts, 'done', 100);
@@ -132,8 +153,8 @@ export async function analyzeImage(file: Blob, opts?: MediaOptions): Promise<Med
     durationSec: null,
     exif: exifResult.exif,
     c2pa: c2paResult.c2pa,
-    aiScore: null,
-    aiModel: null,
+    aiScore,
+    aiModel,
     frames: [],
     signals,
     level,
@@ -145,25 +166,11 @@ export function analyzeVideo(file: Blob, _opts?: MediaOptions): Promise<MediaRep
   return notChecked(file, 'video');
 }
 
-export async function analyzeVoice(
+export function analyzeVoice(
   file: Blob,
-  _opts?: MediaOptions & { lang?: Lang; transcript?: string },
+  opts?: MediaOptions & { lang?: Lang; transcript?: string },
 ): Promise<VoiceReport> {
-  return {
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-    evidence: await evidenceFromBlob(file, 'audio'),
-    available: false,
-    durationSec: null,
-    transcript: '',
-    transcriptSource: 'none',
-    transcriptLang: null,
-    analysis: null,
-    flags: [],
-    tactics: [],
-    safeWordPrompt: false,
-    latencyMs: 0,
-  };
+  return analyzeVoiceReal(file, opts);
 }
 
 /** Metadata and error-level analysis only, no model, under 1.5 s. */
@@ -192,11 +199,11 @@ export async function elaHotspots(file: Blob, _opts?: { signal?: AbortSignal }):
 }
 
 /**
- * Dev-only: the ELA diff heatmap for visual inspection (Phase 1 verification harness,
- * docs/progress/c.md). Not part of the frozen SPEC.md §7.2 contract; the real Media Lab (Phase 2)
- * will render this from inside `analyzeImage`'s own pipeline instead of a separate call.
+ * The ELA diff heatmap for the Media Lab's overlay. Not part of the frozen SPEC.md §7.2 contract
+ * (there is no heatmap field on `MediaReport`): the page calls this alongside `analyzeImage` to
+ * get the pixels to draw.
  */
-export async function debugElaHeatmap(
+export async function elaHeatmap(
   file: Blob,
 ): Promise<{ heatmap: Uint8ClampedArray; width: number; height: number } | null> {
   const decoded = await decodeImage(file);
@@ -206,4 +213,34 @@ export async function debugElaHeatmap(
   const elaResult = await runEla(decoded, pixels, detectFormat(file.type), false);
   if (!elaResult.heatmap) return null;
   return { heatmap: elaResult.heatmap, width: decoded.width, height: decoded.height };
+}
+
+/**
+ * The frequency-view spectrum image for the Media Lab's "Experimental" panel. Not part of the
+ * frozen SPEC.md §7.2 contract, for the same reason as `elaHeatmap`. null when the image is
+ * smaller than the 256x256 analysis crop.
+ */
+export async function frequencySpectrum(
+  file: Blob,
+): Promise<{ image: Uint8ClampedArray; size: number } | null> {
+  const decoded = await decodeImage(file);
+  if (!decoded) return null;
+  const pixels = readPixels(decoded);
+  if (!pixels) return null;
+  const gray = centerCropGray(pixels, decoded.width, decoded.height);
+  if (!gray) return null;
+  const size = Math.sqrt(gray.length);
+  const magnitude = fft2dMagnitudeShifted(gray, size);
+  return { image: logMagnitudeImage(magnitude, size), size };
+}
+
+/**
+ * The display-only spectrogram strip for the Voice page (SPEC_C_MEDIA.md §5.2). Not part of the
+ * frozen contract, for the same reason as `elaHeatmap`/`frequencySpectrum`. null when the clip
+ * cannot be decoded.
+ */
+export async function voiceSpectrogram(file: Blob): Promise<Spectrogram | null> {
+  const decoded = await decodeVoice(file);
+  if (!decoded) return null;
+  return computeSpectrogram(decoded.samples);
 }

@@ -4,17 +4,16 @@ import { AudioLines, Images } from 'lucide-react';
 import type { FeatureNavItem } from '../types';
 
 // Owned by Laptop C. One lazy chunk per page; this file loads with the first page, so keep it light.
-const Placeholder = lazy(() => import('./pages/Placeholder'));
-const soon = (navKey: string) => createElement(Placeholder, { navKey });
-
-// Phase 1 verification harness (docs/progress/c.md); replaced by the real Media Lab in Phase 2.
-const MediaDevHarness = lazy(() => import('./pages/MediaDevHarness'));
+const MediaLabPage = lazy(() => import('./pages/MediaLabPage'));
+const MediaReportPage = lazy(() => import('./pages/MediaReportPage'));
+const VoicePage = lazy(() => import('./pages/VoicePage'));
+const VoiceReportPage = lazy(() => import('./pages/VoiceReportPage'));
 
 export const routes: RouteObject[] = [
-  { path: 'media', element: createElement(MediaDevHarness) },
-  { path: 'media/:id', element: soon('media') },
-  { path: 'voice', element: soon('voice') },
-  { path: 'voice/:id', element: soon('voice') },
+  { path: 'media', element: createElement(MediaLabPage) },
+  { path: 'media/:id', element: createElement(MediaReportPage) },
+  { path: 'voice', element: createElement(VoicePage) },
+  { path: 'voice/:id', element: createElement(VoiceReportPage) },
 ];
 
 export const nav: FeatureNavItem[] = [
