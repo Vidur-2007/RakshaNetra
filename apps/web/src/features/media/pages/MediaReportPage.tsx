@@ -6,6 +6,12 @@ import type { MediaReport } from '@akshi/contracts';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { MediaResult } from '../components/MediaResult';
 import { getMediaEvidenceBlob, getMediaReport } from '../lib/store';
+import MeasurePage from './MeasurePage';
+
+// Reserved id, not a real report: the dev-only measurement tool (SPEC_C_MEDIA.md §6). There is no
+// route for it in features/media/index.ts — the frozen routes.tsx/ROUTE_PATHS only anticipate
+// `media/:id`, so it rides that path instead of adding a new one. docs/progress/c.md.
+const MEASURE_ID = 'measure';
 
 export default function MediaReportPage() {
   const { t } = useTranslation('media');
@@ -20,6 +26,7 @@ export default function MediaReportPage() {
   const [boxes, setBoxes] = useState<Box[]>([]);
 
   useEffect(() => {
+    if (id === MEASURE_ID) return;
     let url: string | null = null;
     void (async () => {
       let r: MediaReport | null;
@@ -47,6 +54,8 @@ export default function MediaReportPage() {
       if (url) URL.revokeObjectURL(url);
     };
   }, [id]);
+
+  if (id === MEASURE_ID) return <MeasurePage />;
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-6 px-4 pt-8 sm:px-6 lg:pt-12">

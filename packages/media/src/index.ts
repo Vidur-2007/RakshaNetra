@@ -235,6 +235,24 @@ export async function frequencySpectrum(
 }
 
 /**
+ * The raw (un-thresholded) frequency-artifact metric, for the Phase 4 measurement/calibration page
+ * only (docs/progress/c.md §6). `analyzeImage`'s own `FREQUENCY_ARTIFACTS` signal already applies
+ * `FREQ_ARTIFACT_THRESHOLD` to this same number; this exposes it directly so a threshold can be
+ * chosen from real data instead of guessed. Not part of the frozen contract.
+ */
+export async function frequencyArtifactMetric(file: Blob): Promise<number | null> {
+  const decoded = await decodeImage(file);
+  if (!decoded) return null;
+  const pixels = readPixels(decoded);
+  if (!pixels) return null;
+  const gray = centerCropGray(pixels, decoded.width, decoded.height);
+  if (!gray) return null;
+  const size = Math.sqrt(gray.length);
+  const magnitude = fft2dMagnitudeShifted(gray, size);
+  return periodicPeakMetric(magnitude, size);
+}
+
+/**
  * The display-only spectrogram strip for the Voice page (SPEC_C_MEDIA.md §5.2). Not part of the
  * frozen contract, for the same reason as `elaHeatmap`/`frequencySpectrum`. null when the clip
  * cannot be decoded.

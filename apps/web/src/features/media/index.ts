@@ -11,6 +11,10 @@ const VoiceReportPage = lazy(() => import('./pages/VoiceReportPage'));
 
 export const routes: RouteObject[] = [
   { path: 'media', element: createElement(MediaLabPage) },
+  // No route for the dev-only measurement tool: the frozen routes.tsx/ROUTE_PATHS (and the
+  // smoke test that checks every FEATURE_ROUTES path appears there) only anticipate `media/:id`.
+  // MediaReportPage renders it instead, at the reserved id "measure" — SPEC_C_MEDIA.md §6,
+  // docs/progress/c.md.
   { path: 'media/:id', element: createElement(MediaReportPage) },
   { path: 'voice', element: createElement(VoicePage) },
   { path: 'voice/:id', element: createElement(VoiceReportPage) },

@@ -14,6 +14,7 @@ import { createHandoff } from '@/features/handoff';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { nodeToPng, shareOrDownload } from '@/lib/share';
 import { MediaResult } from '../components/MediaResult';
+import { SampleChips } from '../components/SampleChips';
 import { hasModelConsent, setModelConsent } from '../lib/modelConsent';
 import { saveMediaEvidenceBlob, saveMediaReport } from '../lib/store';
 import { useHandoffFile } from '../lib/useHandoffFile';
@@ -132,6 +133,8 @@ export default function MediaLabPage() {
           />
         </label>
       )}
+
+      {!result && <SampleChips kind="image" onPick={onPick} disabled={busy} />}
 
       {busy && (
         <p className="text-sm text-text-2" role="status">

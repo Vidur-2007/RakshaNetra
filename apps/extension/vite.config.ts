@@ -1,5 +1,6 @@
+import { mkdirSync, copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { build, defineConfig, type Plugin } from 'vite';
 import { manifest } from './manifest';
 
 const here = (rel: string) =>
@@ -19,15 +20,58 @@ function writeManifest(): Plugin {
   };
 }
 
+/** Copies the app's own icon into dist/icons at build time (SPEC_C_MEDIA.md §7: "do not edit B's
+ * public folder" — this only reads it). */
+function copyIcon(): Plugin {
+  return {
+    name: 'extension-copy-icon',
+    apply: 'build',
+    closeBundle() {
+      const outDir = here('./dist/icons');
+      mkdirSync(outDir, { recursive: true });
+      copyFileSync(here('../web/public/icons/icon-192.png'), `${outDir}/icon-128.png`);
+    },
+  };
+}
+
 /**
- * Three entries: background (module service worker), popup, and content.
- * Laptop C: a content script cannot use `import`. As soon as content.ts shares code with another
- * entry, Rolldown moves it to a chunk, so build content.ts separately as an IIFE by then (for
- * example a nested `build()` with `configFile: false` in a plugin's closeBundle).
+ * Content scripts cannot use `import`/`export` (non-module MV3 content script). Building it
+ * through the main `rolldownOptions.input` below would let Rolldown move its shared code
+ * (`@akshi/engine`, `@akshi/contracts`) into a chunk imported by `import` statements, which a
+ * content script cannot load. So content.ts is excluded from the main build and built here
+ * instead, as its own single IIFE file with everything inlined, after the main build finishes.
+ */
+function buildContentScript(): Plugin {
+  return {
+    name: 'extension-build-content-script',
+    apply: 'build',
+    async closeBundle() {
+      await build({
+        configFile: false,
+        root: here('.'),
+        build: {
+          outDir: here('./dist'),
+          emptyOutDir: false,
+          target: 'es2022',
+          lib: {
+            entry: here('./src/content.ts'),
+            formats: ['iife'],
+            name: 'AkshiRakshakContentScript',
+            fileName: () => 'content.js',
+          },
+        },
+      });
+    },
+  };
+}
+
+/**
+ * Two entries: background (module service worker) and popup. content.ts is built separately
+ * above, as a plain IIFE, once the main build (and its chunk graph) is done.
  */
 export default defineConfig({
   root: here('.'),
-  plugins: [writeManifest()],
+  plugins: [writeManifest(), copyIcon(), buildContentScript()],
   build: {
     outDir: here('./dist'),
     emptyOutDir: true,
@@ -36,7 +80,6 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         background: here('./src/background.ts'),
-        content: here('./src/content.ts'),
         popup: here('./src/popup.html'),
       },
       output: { entryFileNames: '[name].js' },
