@@ -557,7 +557,9 @@
     "profile": "Is this social profile who it claims to be?",
     "profileHint": "Answer a few questions about an Instagram, Facebook or LinkedIn profile, and learn how to check its photo.",
     "checkup": "Security checkup",
-    "checkupHint": "Eight protections against the most common scams, and how to turn each one on."
+    "checkupHint": "Eight protections against the most common scams, and how to turn each one on.",
+    "aiLabel": "Does this image say it was made with AI?",
+    "aiLabelHint": "Read the labels and prompts AI tools leave inside PNG, JPEG and WebP files."
   },
   "lab": {
     "title": "Robustness lab",
@@ -905,5 +907,20 @@
     "note": "This shows which protections you have turned on. No checklist stops every scam, so keep checking messages before you act.",
     "saved": "Answers kept on this device, last changed {{time}}",
     "reset": "Clear my answers"
+  },
+  "aiLabel": {
+    "title": "AI labels in an image file",
+    "intro": "AI image tools often write a label, or the prompt they were given, inside the file. Choose an image to read them. Only the file's labels are read, not the picture.",
+    "choose": "Choose an image",
+    "useSample": "Try a sample image",
+    "privacy": "The file is read on this device. Nothing is uploaded, and nothing written in it is shown.",
+    "reading": "Reading the file…",
+    "problem": {
+      "too_big": "This image is bigger than 30 MB.",
+      "not_image": "This does not look like a PNG, JPEG or WebP image.",
+      "failed": "The file could not be read."
+    },
+    "note": "A label can be removed or added, so it is a warning sign, not proof either way. To look at the picture itself (editing traces and the on-device AI-image model), use the image check.",
+    "mediaLink": "Open the image check"
   }
 }

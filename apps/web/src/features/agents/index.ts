@@ -20,6 +20,7 @@ const OfficePage = lazy(() => import('./pages/OfficePage'));
 const RecoveryPage = lazy(() => import('./pages/RecoveryPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const CheckupPage = lazy(() => import('./pages/CheckupPage'));
+const AiLabelPage = lazy(() => import('./pages/AiLabelPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
       { path: 'recovery', element: createElement(RecoveryPage) },
       { path: 'profile', element: createElement(ProfilePage) },
       { path: 'checkup', element: createElement(CheckupPage) },
+      { path: 'ai-label', element: createElement(AiLabelPage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },

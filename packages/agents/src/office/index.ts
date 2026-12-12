@@ -16,6 +16,16 @@ import { unzipSync, zipSync } from 'fflate';
 import { readPdf } from './pdf';
 
 export { readPdf, samplePdf, type PdfFindingId, type PdfRead } from './pdf';
+export {
+  imageFormat,
+  MAX_IMAGE_BYTES,
+  readImageLabels,
+  sampleAiPng,
+  type AiPngSpec,
+  type ImageFormat,
+  type ImageLabelId,
+  type ImageRead,
+} from './image';
 
 export const MAX_OFFICE_BYTES = 50 * 1024 * 1024;
 /** XML parts bigger than this are not decompressed */

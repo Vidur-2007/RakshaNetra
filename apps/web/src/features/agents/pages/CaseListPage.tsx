@@ -14,6 +14,7 @@ import {
   FileWarning,
   ListChecks,
   UserSearch,
+  ScanEye,
   ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -147,6 +148,7 @@ function Tools() {
     { to: '/case/office', icon: FileWarning, key: 'office' },
     { to: '/case/recovery', icon: ListChecks, key: 'recovery' },
     { to: '/case/profile', icon: UserSearch, key: 'profile' },
+    { to: '/case/ai-label', icon: ScanEye, key: 'aiLabel' },
     { to: '/case/checkup', icon: ShieldCheck, key: 'checkup' },
   ] as const;
   return (
