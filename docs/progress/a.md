@@ -1,13 +1,278 @@
 # Progress log: Laptop A
 
+## Ready to merge (12 Dec 2026)
+
+`feat/a-agents` is clean. On 12 Dec 2026:
+
+- `npm run typecheck`, `npm run lint`, `npm test` (121 files, 1,263 tests) and `npm run build -w @akshi/web` pass.
+- Every file changed since `bootstrap` passes `prettier --check`. The 311 files that `prettier --check .` flags are kit and reference files untouched since the bootstrap; they were left alone.
+- `git diff bootstrap` is empty for every frozen file (SPEC §6.2), every `package.json` and `package-lock.json`. Every changed file is in Laptop A's paths (SPEC §6.1).
+- Searched A's paths: no TODO or FIXME. One `console.log`, the kit's one-line request log in `api/_lib/http.ts`, kept on purpose. "Akshi" appears only in code comments, an internal model format id (`akshi-lr-v1`) and temp-folder names, never in what people see. The product name comes from `BRAND` everywhere, including the fixture script and the case test.
+- Every page below was walked in Chromium at 360 px and 1280 px, in night and day themes, in Hindi and English:
+  - No raw i18n keys and no sideways scrolling.
+  - Loading, "not on this device" and error states are present.
+  - Only one console error: the kit's `/api/domain-age` 400 for `.example` domains.
+- Offline on the production build (service worker in control, OCR used once while online):
+  - A case still runs: the link check is skipped with "needs the internet" and similar scams use words.
+  - The email check shows the DMARC policy as "Not looked up".
+  - The APK and payment samples work.
+  - No `/api` calls are made.
+
+| Feature                | Route                                             | How to see it                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cases                  | `/case`, `/case/new`, `/case/:id`                 | `/case` → "Try the sample case"; or paste a message with a link on `/case/new` → "Start checking". `?print=1` on a case is the report.                              |
+| Similar sample scams   | on every case                                     | Start a case with a KYC message: "Similar sample scams" lists up to 3. By meaning only with the AI second opinion on (Settings) and `GEMINI_EMBED_MODEL` set.       |
+| Payment screenshot     | `/payment`, `/payment/:id`                        | `/payment` → a sample receipt ("11-digit reference" or "Still pending" show problems). "Add to a case" from the report.                                             |
+| Email check            | `/modules/email-auth` (Modules menu)              | "Bank name, other address" shows problems; "Signed newsletter" is confirmed. Paste headers of a real email (Gmail: ⋮ → Show original) to see the live DMARC policy. |
+| APK check              | `/modules/apk` (Modules menu)                     | "A made-up KYC app" lists 6 watched permissions and 2 services. Choose any .apk, .apks or .xapk up to 100 MB; it is read on the device.                             |
+| Link intel and DNS API | `/api/intel/url?url=…`, `/api/intel/dns?domain=…` | Used by cases and the email check. `npm run dev:api`, then open them in a browser.                                                                                  |
+| Case summary API       | `POST /api/case/summary`                          | Used by a case when the AI second opinion is on and a Groq or Gemini key is set; 503 without keys.                                                                  |
+| Embedding API          | `POST /api/embed`                                 | Used by similar scams with the AI second opinion on; 503 without `GEMINI_API_KEY` and `GEMINI_EMBED_MODEL`.                                                         |
+
 ## Done
+
+### Phase 0: bootstrap (tag `bootstrap`, commit 2685653, 11 Dec 2026)
+
+- Repo hygiene: `CLAUDE.md`, `.claude/settings.json`, `.githooks/commit-msg` with the root `prepare` script, progress logs, `.env.example`, five rate-limit buckets, `features` flags in `/api/health`.
+- Contracts: `brand.ts`, `hash.ts`, `snow.ts` (SPEC §7.1–§7.3 and the HTTP bodies), eight fixtures in `packages/contracts/fixtures/snow/`.
+- Packages: `@akshi/agents` (`runCase` placeholder and the `Toolbox` type), `@akshi/media` (stub and contract test), `@akshi/extension` (builds, loads an empty popup).
+- All §2.4 dependencies installed once. LangGraph web, Louvain, PageRank and MiniSearch were run in a throwaway script.
+- Web wiring: feature folders, registry, 16 placeholder routes, navigation, handoff, i18n namespaces and `{{app}}`, Dexie version 4, PWA manifest from `BRAND`, `nav.*` and `navDesc.*` in four languages.
+- Verified: typecheck, lint, 913 tests (three full runs in a row), web, extension and API builds; Playwright on desktop and mobile Chrome: 63 passed, 37 skipped by the kit's own per-project rules. A fresh clone installs, typechecks and builds.
+
+### Phase 1: investigation agents (`packages/agents`)
+
+- `runCase`, `reconcile`, `templateSummary` and `loadAgents` (SPEC_A §3). The graph runs on `@langchain/langgraph/web`; the state-machine fallback was not needed.
+- Planner classification, all nine agents, findings with stable ids, the §3.4 rules, summaries in four languages, abort, and a step that fails without stopping the case.
+- 111 tests: every reconciliation rule, each input type, the digital-arrest inputs with the fixtures as tool outputs (same verdict, risk and confidence as the fixture), offline, every tool failing, aborted.
+- Checked once by hand in Chromium with a Vite bundle: a case runs and aborts; LangGraph is a separate chunk (252 KB gzipped) loaded by the first case or `loadAgents()`.
+
+### Phase 2: link check, case summary and web toolbox
+
+- `GET /api/intel/url`, `GET /api/intel/dns` and `POST /api/case/summary` (SPEC_A §4); helpers in `api/_lib/a/`.
+- `apps/web/src/features/agents/toolbox.ts`: `createToolbox({ signal, useModel })` (SPEC_A §5). Used by the case pages (Phase 3).
+- Engine: `brandsNamed` and `foreignBrands` are exported for the page scanner. The product name in the engine strings and the link-check user agent comes from `BRAND`.
+- Tests: link check 57, case summary 29, toolbox 14, engine 5. All 1,128 tests, typecheck, lint, web build and API bundles pass.
+
+Local run on 11 Dec 2026 with `npm run dev:api`. This is the result without API keys. All three answers are valid `LinkIntel`.
+
+| Lookup            | `https://sbi.bank.in/`            | `https://bit.ly/`            | `https://example.com/`            |
+| ----------------- | --------------------------------- | ---------------------------- | --------------------------------- |
+| Redirects         | none                              | 1, to `https://bitly.com/`   | none                              |
+| Domain age        | 487 days                          | 8,430 days                   | 11,442 days                       |
+| Safe Browsing     | not checked (no key)              | not checked (no key)         | not checked (no key)              |
+| First certificate | null (crt.sh failed)              | null (crt.sh failed)         | null (crt.sh failed)              |
+| DNS               | resolves, MX, DMARC `p=reject`    | resolves, MX, DMARC `p=none` | resolves, no MX, DMARC `p=reject` |
+| Page              | read; names SBI, BHIM, UIDAI, RBI | read; no brands              | read; no brands                   |
+| Findings, risk    | none, 0                           | none, 15 (short link)        | none, 0                           |
+
+- `https://tinyurl.com/example` was followed to `https://www.example.com/`, and the facts are those of `example.com`.
+- `https://sbi.co.in/` redirects our checker to `https://sbi.bank.in/missing.html`, which is not a page we can read (`fetched: false`). The other lookups work.
+- `/api/intel/dns?domain=sbi.co.in` found SPF, DMARC and MX. `/api/case/summary` answers 503 without a key, as planned.
+- Time per link: 0.5 to 0.9 s when crt.sh fails at once, 4 to 5 s when it hangs.
+
+### Phase 3: case pages (`apps/web/src/features/agents/`)
+
+- `/case` (list, empty state, sample case), `/case/new` (`?h=` handoff or its own form with text and up to 10 files) and `/case/:id` (verdict, live timeline, tabs per agent, evidence with copy and verify, similar sample scams, actions). `/case/:id?print=1` is the printable report.
+- A run belongs to `case/runs.ts`, not to a page, so it goes on while the person uses other pages. Every update is saved to `db.cases`, originals to `db.evidenceBlobs`, and reports to `db.mediaReports`, `db.voiceReports` and `db.paymentReports`, so `/media/:id` and `/voice/:id` can open them.
+- Strings complete in en, hi, te and bn, with a title for every finding id.
+- API keys: Groq and Gemini are in `.env` on Laptop A and answer. `/api/case/summary` works live in en and hi. Models: `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_MODEL=gemini-3.1-flash-lite`.
+- Run in Chromium on 11 Dec 2026 (`npm run dev`): a message with an `example.com` link, a photo and an audio file finished in 4.2 s with real Message, Link and AI summary steps; Media and Voice showed "Not available on this branch". Verify found all three originals unchanged, and changed after their stored copies were replaced. Checked at 360 px and 1280 px, day and night, English and Telugu, and as a PDF.
+
+### Phase 4: payment screenshot checker (SPEC_A §7)
+
+- `packages/agents/src/payment/`: `parseReceipt` (amount, reference, date, payee, payer, status, app) and `checkReceipt` (the eight checks and the outcome), pure functions on an OCR result.
+- `checkPayment(file, lang)` in `features/agents/payment/check.ts`, used by `/payment` and, through the toolbox, by the payment agent in cases.
+- `/payment` (drop or choose, `?h=` handoff, four samples, OCR progress, the last five checks) and `/payment/:id` (fields, checks with notes, the text that was read, "Add to a case"). Reports are saved in `db.paymentReports`. The payment tab of a case uses the same parts and links to the report. Strings in en, hi, te and bn.
+- `npx tsx scripts/build-payment-samples.ts` renders `data/payments/receipt.html` to the four PNGs and `samples.json` in `apps/web/public/samples/payments/`.
+- Tests: 22 on fields, checks, outcomes and the ₹ sign; 17 on the pages and `checkPayment`.
+
+Run in Chromium on the dev server on 11 Dec 2026, real OCR, English and Hindi, 0.4 to 1.2 s each. Every field was read correctly on all four.
+
+| Sample                  | Outcome         | Failed check | Note                                                                              |
+| ----------------------- | --------------- | ------------ | --------------------------------------------------------------------------------- |
+| `genuine`               | no issues found | none         | `EDITED_REGION` and `METADATA` are unknown on this branch                         |
+| `edited-amount`         | no issues found | none         | `EDITED_REGION` is unknown until C's `elaHotspots` arrives; check it at the merge |
+| `pending-shown-as-paid` | issues found    | STATUS_TEXT  |                                                                                   |
+| `bad-utr`               | issues found    | UTR_FORMAT   | in a case: risk 75, as SPEC_A §3.4 sets it                                        |
+
+### Phase 5: email, similar scams and APK reader (SPEC_A §8)
+
+All three items are done. Each one is in the Modules menu (or, for similar scams, on every case) and was tried on the dev server on 12 Dec 2026.
+
+- **Email authenticity, `/modules/email-auth`** (§8.1). `packages/agents/src/email/` has pure functions:
+  - `parseHeaders` reads headers (RFC 2047 words, folded lines) and the trusted Authentication-Results.
+  - `readBody` reads MIME parts (base64 and quoted-printable) and turns HTML into text.
+  - `checkEmail` gives the findings: brand in the sender name with another domain, name that is an address, SPF, DKIM and DMARC fails, nothing confirmed, Reply-To and Return-Path on other domains, and a missing or `p=none` DMARC policy (via `/api/intel/dns`, online and for public domains only).
+  - The page accepts pasted text, an .eml or .txt file (5 MB) and `?h=`. It has two samples on `.example` domains. When the body is there, the kit's analysis runs on it as an email.
+  - Strings in four languages. Tests: 17 in agents, 5 on the page.
+  - Live check: `sbi.co.in` gives DMARC policy `reject`. The spoof sample shows problems; the signed sample shows confirmed.
+- **Similar sample scams** (§8.2), on every case.
+  - `packages/agents/src/similar/` builds the corpus (the kit's campaign samples, 4 per group, and the pattern cards in each language) and runs MiniSearch BM25 over it.
+  - Scores are normalised by the query's score against itself. With stored vectors, the score is 0.5 × words + 0.5 × cosine.
+  - `npx tsx scripts/build-embeddings.ts` writes `packages/agents/data/embeddings.json`: 304 vectors from `gemini-embedding-001`, 768 dimensions, int8 in base64, 320 KB.
+  - `POST /api/embed` uses the AI SDK `embed`, rate bucket `embed`, a 16 KB body limit, and masks personal details again.
+  - `npx tsx scripts/tune-similar.ts` prints the scores for 10 queries.
+  - The toolbox's `similar()` uses it. Tests: corpus and search in agents, 4 in web, 5 on the API.
+  - Live check: a KYC message case lists 3 KYC and APK sample scams.
+- **APK permission reader, `/modules/apk`** (§8.3).
+  - `packages/agents/src/apk/` has `readManifest`, a bounds-checked parser for binary AndroidManifest.xml. It reads UTF-8 and UTF-16 string pools, and uses the resource map when a packer blanks the attribute names.
+  - `readApk` unzips with fflate, decompressing only the manifest. It has a 100 MB cap and opens `base.apk` inside .apks or .xapk bundles. It also reads a bare binary manifest.
+  - The page lists the 9 watched permissions, each with a one-line explanation; accessibility and notification-listener services; and the other permissions in a fold.
+  - `writeManifest` and `sampleApk` build the synthetic test buffer and the page's made-up "KYC update" sample.
+  - Nothing is run or uploaded: the browser run made no `/api` requests. fflate is its own 21 KB chunk.
+  - Tests: 14 in agents (including every truncation and byte flip), 5 on the page.
+  - Live check: F-Droid 2.0.3 (12.8 MB) is read in about 70 ms and shows REQUEST_INSTALL_PACKAGES and QUERY_ALL_PACKAGES. An honest app store needs both, which is why the page says honest apps can need them too.
+- `runCase.test.ts` loads LangGraph once in `beforeAll` (30 s). Under the full suite, the cold import pushed the first test over 5 s.
 
 ## In progress
 
+- Nothing.
+
 ## Deferred
+
+- Nothing from Phase 5. Not done in §8 extras: a link from the email page into a case (the email page stands alone), and .aab files (not installable, so not checked).
+- Playwright on Edge was not run in the bootstrap (the project exists: `--project=desktop-edge`).
 
 ## Known issues
 
+- `SAFE_BROWSING_API_KEY` is still empty, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call. Without the key a link shows "not checked", never "clean".
+- On the dev server (`npm run dev`), going offline also blocks Vite's lazy modules and the sample images, so a new case, the APK sample and the payment sample fail there. The built site works offline (above). Test offline on `vite preview` or the deployed site.
+- The sample case's title and the agents' one-line summaries stay in English in other languages: the title comes from the frozen fixture, the summaries are one English string in the contract.
+- Engine fuzz test: input #400 (50 KB chat) takes about 1.2 s on Laptop A when every core is busy, over its 1 s limit. The untouched kit fails the same way there. The engine tests now run after the other projects (`sequence.groupOrder` in `packages/engine/vitest.config.ts`); the limit is unchanged. If it still fails on a slower laptop, close other programs or run `npx vitest run --project @akshi/engine`.
+- `npm audit`: 1 critical (`cross-spawn`, command injection on Windows) and 11 moderate. Not fixed, to keep one install for all laptops. Review after the final merge.
+- `nav.*` and `navDesc.*` in hi, te and bn were written by AI and need a native reader.
+- Vercel is not connected to the repository yet, so there are no preview URLs.
+- Any photo with more than 25 characters of readable text counts as a message screenshot (SPEC_A §3.3), so it gets only the quick metadata check, not the AI-image model. A sample "police ID" with a lot of text would miss the demo's AI-image signal: keep the text on that image to 25 characters or less, or change the rule before the demo.
+- The hi, te and bn case summaries were written by AI and need a native reader.
+
+- crt.sh was overloaded on 11 Dec 2026: 404, 502 or no answer. One request worked after 6.8 s (493 certificates, read correctly), but our limit is 4 s. Expect `certFirstSeen: null` in most cases, so do not build the demo on it.
+- The page scanner reads the HTML as delivered. A login form that a script draws later is not seen.
+- Some sites refuse automated visitors or send them to an error page; then `page.fetched` is false.
+- The domain of a site builder (`something.vercel.app`) is the builder's, so its age says nothing about the page.
+- The words the summary guard rejects in hi, te and bn need a native reader. So do the case page strings (`features/agents/locales`, marked `_review: pending`).
+- Each agent's one-line summary in the timeline is English in every language, because the contract has one English string. Finding titles are translated.
+- The first case after a fresh `npm run dev` can end as "Check stopped": Vite finds LangGraph, prepares it and reloads the page. Start the case again. The built site does not do this. Before a demo on the dev server, run one case first.
+- The sample case's photo and voice note have no original file, so Verify says they cannot be compared. Its text and QR code can be verified.
+- Without IndexedDB (some private windows) cases last until the tab closes.
+
+- The payment checker was tried on our four made-up receipts only, not on screenshots of real payment apps. Other fonts, colours and layouts may lose a field; a lost field gives "could not tell", not a failure.
+- The app's OCR does not know the ₹ sign. Where the shape of the sign is not recognised, an amount next to it can be read with an extra first digit (`₹1,250` as `21,250`).
+- Sample receipts are dated 10 Dec 2026, 09:41 pm. On a device whose clock is earlier, `TIME_PLAUSIBLE` fails on them.
+- On a receipt in Hindi, Telugu or Bengali, amounts in words are not read, only figures.
+
+- Similar scams by words alone (offline, or without the AI second opinion) miss Hindi and Telugu messages. Their best scores were 0.084 or below, under the 0.15 limit. Meaning (embeddings) finds them.
+- `GEMINI_EMBED_MODEL=gemini-embedding-001` is set in the local `.env` only. Vercel needs it too, with `GEMINI_API_KEY`. Without them, `/api/embed` answers 503 and cases use words only.
+- After changing the samples or the patterns, run `scripts/build-embeddings.ts` again. Documents without a vector fall back to words only. The web test "every document has a vector" catches this.
+- On the email page with the `.example` samples, the kit's own `/api/domain-age` call answers 400 in the console. This is harmless; it is the kit's analysis, not ours.
+- The email check trusts only the topmost Authentication-Results, as the receiving server wrote it. Headers copied from a forwarded email show the forwarder's checks.
+- The APK reader lists what the manifest declares. Code loaded later, and permissions granted to another app by the same developer (shared user id), are not seen. The 100 MB cap leaves out some large games.
+- The APK strings and the email strings in hi, te and bn were written by AI and need a native reader (`_review: pending`).
+
 ## Decisions
 
+Phase 5:
+
+- Email: only the Authentication-Results at the top (and later ones from the same server) count. Any sender can add one lower down. Fallbacks, in order: Gmail's "Show original" table, `Received-SPF`, then the DKIM `d=` domain shown as unchecked.
+- Email: softfail, neutral and policy count as "weak", and are not a fail. An SPF or DKIM fail is only a notice when DMARC passed, since forwarding breaks SPF.
+- Email: no outcome has a tick. "Confirmed" says a domain can belong to a scammer too.
+- Similar scams: the query is embedded only when the AI second opinion is on, because the app promises that nothing leaves the device otherwise. The text is masked before it is sent and again on the server. A vector is used only when the model and size match `embeddings.json`.
+- Similar thresholds were chosen from 10 sample queries (`scripts/tune-similar.ts`): 6 scams, including one in Hindi and one in Telugu, and 4 ordinary messages, one in Bengali:
+  - With vectors: scam cosines were 0.866 to 0.936, ordinary messages at most 0.794. Hybrid scores were 0.46 to 0.67 for scams and at most 0.439 for ordinary messages, so the limit is `MIN_HYBRID = 0.45`.
+  - Words only: the best scam scores were 0.265 to 0.483 for the English scams, ordinary messages at most 0.095, so the limit is `MIN_BM25 = 0.15`.
+  - Top 3 are shown.
+- Embedding model `gemini-embedding-001`, task `SEMANTIC_SIMILARITY`, 768 dimensions (Matryoshka cut), stored as int8 (scaled per vector).
+- APK: the watched list is SPEC_A §8.3's nine. A permission counts only under `android.permission.`, so `com.evil.READ_SMS` is not watched. Services count only with BIND_ACCESSIBILITY_SERVICE or BIND_NOTIFICATION_LISTENER_SERVICE.
+- APK: a manifest that cannot be read is its own outcome, with a warning. Some harmful apps damage it on purpose to break checkers.
+- APK: no outcome says "safe". Without watched permissions, the page says this does not make the app harmless. The sample is labelled sample data and holds no code.
+- `Placeholder.tsx` is removed: every page of Laptop A is built.
+
+Phase 4:
+
+- English OCR runs first, for every language: receipts print references in Latin digits, and the Hindi model dropped one of the 12. The person's language follows when fewer than four of five fields were read, and is used only if it reads more.
+- The ₹ sign is found by its shape (two bars, no foot) and the digits after it are read again, at 40 px height; larger digits came back wrong ("500" as "900"). A second read below 80% confidence is left out.
+- A picture that is hard to read (OCR confidence under 55) never fails `UTR_FORMAT` or `AMOUNT_CONSISTENT`: one misread digit must not become an accusation.
+- A reference with letters, or a "Transaction ID" that is not 12 digits, is an app's or a bank's own id and is not judged. A label that says UTR or UPI Ref is.
+- Other apps' names on the payee and payer lines are ignored in `APP_LAYOUT_TEXT`: "PhonePe • name@ybl" is normal on another app's receipt.
+- `unreadable` also when no amount, reference or status was found. "No problems found" for a holiday photo would say too much.
+- "No problems found" has no tick and says that a made-up receipt can pass every check.
+- The picture is kept in memory only, for "Add to a case". After a reload the person chooses it again. In a case, the original is stored as evidence, as before.
+- The samples show no amount in words, so `edited-amount` depends on `EDITED_REGION` alone and shows what that check adds.
+- The samples are named "Complete receipt", "Changed amount", "Still pending" and "11-digit reference" on screen; the file id `genuine` is never shown.
+- The check notes are English in the contract. In hi, te and bn the pages show a general sentence (`findings.note.*`) without the figures.
+
+Phase 3:
+
+- The AI summary only describes. The verdict sentence before it and the advice after it are ours (`withOurAdvice`). In a live test, a model turned the finding "tells you not to talk to anyone" into advice to do that.
+- No verdict is shown until the results were weighed up, and "could not be checked" has its own header. `verdict` starts as `no_signs`, which would read as a result.
+- A case whose page was closed while checking is shown as stopped; it does not resume.
+- Originals are matched to evidence by SHA-256, because the planner gives the evidence ids.
+- The WhatsApp message holds the result and our summary, never the case title, which quotes the sender.
+- "Download report" opens `?print=1` and the print dialog; the browser saves the PDF.
+- The case title ends at a whole word. `Evidence.label` stays the first 60 characters, as in the contract.
+
+Phase 2:
+
+- The link check finishes within 5 s, not 8: the link agent waits 6 s (§3.3) and would lose a later answer. Domain age and certificate start before the redirects are known.
+- Safe Browsing uses v4 (JSON documented, no shutdown announced). Every address on the way is checked. Google allows a warning only while its answer is valid, so the cache time drops to that (about 5 minutes) when there is a match. A saved case shows the result as it was when checked.
+- The base risk is the higher of the link and its destination. When the destination is worse, there is a finding: `link.risky_destination` (new id).
+- `link.password_form` and `link.brand_mismatch` together add 20 once. A brand in the title alone is a `notice`, because news sites name banks too; with a password form it is a `warning`. Bank and government sites never count as a mismatch.
+- Findings never quote the page, so page text cannot reach the AI through them.
+- `finalUrl` is null when the link leads to anything but a public http(s) address.
+- The summary guard also rejects "1930" unless a finding contains it (§4.3 allows no new numbers). The app's own summary names 1930.
+- The AI summary needs the AI second opinion switched on, because the app promises that nothing leaves the device otherwise. For the demo, turn it on in Settings. The link check runs whenever the person is online, like the kit's link expansion.
+- Before a link is sent, the toolbox removes the user name, the fragment and query values that look like personal details. The path stays, or short links would break.
+- `analyzeText` runs without link expansion and domain age: the link agent does both, and one fact must not count as two agents agreeing.
+
+Phase 1:
+
+- `message → link` is a subgraph, because LangGraph finishes all parallel nodes before the next ones start; as plain nodes, the link check would wait for a slow voice note.
+- The graph state holds only routing. The CaseFile lives in a small store, so parallel steps can show "running" without overwriting each other.
+- `Toolbox` has one extra, optional tool, `analyzeVideo`: §3.1 has no tool for video although the planner routes it. `CaseInput` has an optional `earlierCases` for the Intel agent; sample cases and cases that were not scams are ignored.
+- The model choice is the toolbox's: it adds `useModel` from the person's Media Lab setting. The agents never ask for it.
+- Offline or not-available checks end as `skipped` with the reason; `failed` means a tool threw. If nothing could be checked, the summary says so instead of "No warning signs found".
+- Findings on message screenshots from `quickImageSignals` are shown but not scored: §3.4 gives no risk for them.
+- `entities.domains` leaves out official sites and link shorteners, so unrelated cases are not joined through them. Official links are still looked up, after the doubtful ones (at most 5 in all).
+- An aborted run rejects with the signal's reason, after one last update that ends the open steps.
+- New finding id: `plan.unreadable_input` (info).
+
+Phase 0:
+
+- `.claude/settings.json` also sets `attribution.sessionUrl: false` (the docs list three parts now, not two).
+- Fixtures come from `npm run snow-fixtures` (`scripts/build-snow-fixtures.ts`). Scores come from the real engine, case numbers follow SPEC_A §3.4. Edit the script, not the JSON.
+- `scanIds` is `[]` in both case fixtures, because no matching scan exists in `db.scans`. File hashes in fixtures are of a stand-in text; text and QR evidence hashes are real.
+- The link finding for a new certificate is `link.new_certificate` (SPEC_A §3.5 gives no id for it).
+- `@akshi/contracts/brand` is an extra entry point that does not load zod.
+- `/guardian` is in the Learn menu. `PRIMARY` in `nav.ts` holds the six main pages; they show in the command palette until B places them in the shell.
+- `clearHistory()` (used by `?demo=1`) keeps `db.guardian`, as it keeps the trusted contact. "Delete everything" clears every table and then deletes the database.
+- `storageCounts()` also counts the new tables, so B can list them in the privacy panel without touching `db.ts`.
+
 ## Requests
+
+After the merge (for whoever does Phase 7):
+
+- Vercel env: every name in `.env.example`. Laptop A's features need `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_EMBED_MODEL=gemini-embedding-001`, and `SAFE_BROWSING_API_KEY` once one is made. `KV_REST_API_URL` and `KV_REST_API_TOKEN` are for the kit's `/api/reports`; the rate limits are kept in memory. Only the names are written here; the values are in Laptop A's `.env`.
+- B: the shell's Hindi wordmark reads "आक्षि रक्षक" and the kit's result card asks "क्या अक्षि सही था?" ("Was Akshi right?"). Both are in `apps/web/src/locales/*.json`; they should use `{{app}}` or `BRAND.nativeNames`.
+- A, once frozen files open: add `optimizeDeps.include: ['@langchain/langgraph/web']` to `apps/web/vite.config.ts` (see Known issues) and run `npm audit` again.
+- `npm run format` would reformat 311 kit and reference files. Do it in its own commit after the merge, or not at all, so it does not hide real changes.
+
+Notes for the other laptops:
+
+- B: the service worker precaches every built JS chunk under 6 MB. When three, transformers.js, c2pa-web and LangGraph arrive, add them to `globIgnores` in `vite.config.ts`, or every visitor downloads them.
+- B: `/rehearsal/:id`, `/case/:id` and the others all read `?h=` once. React StrictMode runs effects twice in development, so call `takeHandoff` behind a ref.
+- C: a content script cannot use `import`. Build `content.ts` separately as an IIFE once it shares code with another entry (comment in `apps/extension/vite.config.ts`).
+- B: where a page shows a Safe Browsing result, show "Advisory provided by Google" with a link to https://developers.google.com/safe-browsing/v4/advisory and a note that protection is not perfect (Google's terms).
+- B: `packages/content/src/faq.ts` still says "Akshi Rakshak" in text people can see, in four languages.
+- C: please tell A the `localStorage` key for the on-device model switch. `createToolbox({ useModel })` is off until the case page can read it.
+- B: the case pages import these from the kit, beyond SPEC §6.4; please keep their names: `lib/risk`, `lib/motion`, `lib/scan` (`loadResult`, `runAnalysis`, `MAX_INPUT`, `buildRequest`, `storeResult`), `lib/session`, `lib/db`, `lib/engineLoader`, `hooks/usePageTitle`, `styles/print.css`.
+- B: `ReasonList` and `HighlightedText` use `signal.id` as the React key, but the AI second opinion can add several `AI_FLAG` signals. React logs "two children with the same key" and may drop one. Add the index to the key.
+- B: the strings in `apps/web/src/locales/*.json` (header, share texts, evidence) still say "Akshi Rakshak". The case report already says {{app}}.
+- B: `/check` should send text and files with `createHandoff` to `/case/new?h=<id>`; the case starts at once.
+- B: `/graph?case=<id>` is linked from every case.
+- C: `/media/:id` and `/voice/:id` are linked from every case. The reports are in `db.mediaReports` and `db.voiceReports`.
+- Final merge: add `optimizeDeps.include: ['@langchain/langgraph/web']` to `apps/web/vite.config.ts` (not tried yet), which should stop the dev reload above.
+- C: `checkPayment` calls `elaHotspots(file)` and `quickImageSignals(file)`. Hotspot boxes must be in the pixels of the original picture (the sample PNGs are 780 × 1520); we scale them. `[]` means "could not tell", so a box far from the amount is what makes `EDITED_REGION` pass.
+- C: please try `elaHotspots` on `apps/web/public/samples/payments/edited-amount.png`: it should give a box on the amount (the changed area is x 82 to 482, y 278 to 402), and none there on `genuine.png`. The file is a PNG; only the amount was compressed as JPEG before.
+- B: a payment screenshot can go straight to `/payment?h=<id>` with `createHandoff({ files: [file], source: 'intake' })`.
+- B: `/check` can send email headers or an .eml file to `/modules/email-auth?h=<id>` (text or one file), and an .apk to `/modules/apk?h=<id>` (one file).
+- Final merge: Vercel needs `GEMINI_EMBED_MODEL=gemini-embedding-001` for `/api/embed`.

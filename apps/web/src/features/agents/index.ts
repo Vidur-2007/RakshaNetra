@@ -4,17 +4,22 @@ import { BadgeIndianRupee, FolderSearch, MailCheck, PackageSearch } from 'lucide
 import type { FeatureNavItem } from '../types';
 
 // Owned by Laptop A. One lazy chunk per page; this file loads with the first page, so keep it light.
-const Placeholder = lazy(() => import('./pages/Placeholder'));
-const soon = (navKey: string) => createElement(Placeholder, { navKey });
+const CaseListPage = lazy(() => import('./pages/CaseListPage'));
+const CaseNewPage = lazy(() => import('./pages/CaseNewPage'));
+const CasePage = lazy(() => import('./pages/CasePage'));
+const PaymentPage = lazy(() => import('./pages/PaymentPage'));
+const PaymentReportPage = lazy(() => import('./pages/PaymentReportPage'));
+const EmailAuthPage = lazy(() => import('./pages/EmailAuthPage'));
+const ApkPage = lazy(() => import('./pages/ApkPage'));
 
 export const routes: RouteObject[] = [
-  { path: 'case', element: soon('case') },
-  { path: 'case/new', element: soon('case') },
-  { path: 'case/:id', element: soon('case') },
-  { path: 'payment', element: soon('payment') },
-  { path: 'payment/:id', element: soon('payment') },
-  { path: 'modules/email-auth', element: soon('emailAuth') },
-  { path: 'modules/apk', element: soon('apk') },
+  { path: 'case', element: createElement(CaseListPage) },
+  { path: 'case/new', element: createElement(CaseNewPage) },
+  { path: 'case/:id', element: createElement(CasePage) },
+  { path: 'payment', element: createElement(PaymentPage) },
+  { path: 'payment/:id', element: createElement(PaymentReportPage) },
+  { path: 'modules/email-auth', element: createElement(EmailAuthPage) },
+  { path: 'modules/apk', element: createElement(ApkPage) },
 ];
 
 export const nav: FeatureNavItem[] = [

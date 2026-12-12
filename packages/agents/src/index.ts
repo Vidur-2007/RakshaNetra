@@ -1,56 +1,72 @@
 /**
- * @akshi/agents — public API (docs/SPEC_A_AGENTS.md §3.2). Bootstrap placeholder: `runCase`
- * returns an empty case with every step skipped until Phase 1 builds the agents.
+ * @akshi/agents — public API (docs/SPEC_A_AGENTS.md §3.2). No DOM code and no network calls: the
+ * web layer passes in a Toolbox. LangGraph loads with the first case, or earlier with loadAgents().
  */
-import { AGENT_IDS, type CaseFile, type Lang } from '@akshi/contracts';
+import type { CaseFile } from '@akshi/contracts';
+import { createContext } from './context';
+import { createStore } from './store';
 import type { Toolbox } from './toolbox';
+import type { CaseInput } from './types';
 
 export type { Toolbox } from './toolbox';
+export type { CaseInput, EarlierCase } from './types';
+export { reconcile } from './reconcile';
+export { anythingChecked, templateSummary } from './summary';
+export * from './email';
+export * from './payment';
 
-export interface CaseInput {
-  text?: string;
-  files: File[];
-  lang: Lang;
-  title?: string;
-}
+/** The similar-scam search, with MiniSearch, loads only when it is used. */
+export const loadSimilar = () => import('./similar');
+export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './similar';
 
-export function runCase(
+/** The APK permission reader, with fflate, loads only on its page. */
+export const loadApk = () => import('./apk');
+export type {
+  ApkOutcome,
+  ApkPermission,
+  ApkProblem,
+  ApkRead,
+  ApkReport,
+  ApkService,
+  ServiceKind,
+  WatchedPermission,
+} from './apk';
+
+/**
+ * Checks everything in `input` and reports every step change with a new CaseFile. A failing tool
+ * marks its own step and the case still completes. Rejects only when aborted (with the signal's
+ * reason) or when the agents cannot load; one last update then ends the open steps.
+ */
+export async function runCase(
   input: CaseInput,
   tools: Toolbox,
   onUpdate: (c: CaseFile) => void,
-  _signal?: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<CaseFile> {
-  const now = tools.now().toISOString();
-  const result: CaseFile = {
-    id: crypto.randomUUID(),
-    createdAt: now,
-    updatedAt: now,
-    title: input.title ?? 'New case',
-    inputs: [],
-    steps: AGENT_IDS.map((agent) => ({
-      id: agent,
-      agent,
-      status: 'skipped',
-      startedAt: null,
-      endedAt: null,
-      summary: '',
-      findings: [],
-      riskScore: null,
-    })),
-    scanIds: [],
-    media: [],
-    voice: [],
-    payments: [],
-    links: [],
-    entities: { phones: [], upiIds: [], domains: [], emails: [] },
-    verdict: 'no_signs',
-    riskScore: 0,
-    confidence: 0.5,
-    summary: '',
-    aiSummaryUsed: false,
-    similar: [],
-    sample: false,
-  };
-  onUpdate(result);
-  return Promise.resolve(result);
+  signal?.throwIfAborted();
+  const store = createStore(input.title ?? 'New case', () => tools.now(), onUpdate);
+  store.update(() => ({}));
+
+  // a tool that ignores the signal must not keep the caller waiting
+  let onAbort: (() => void) | undefined;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(signal?.reason);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+  const run = import('./graph').then((g) => g.runGraph(createContext(input, tools, store, signal)));
+  try {
+    await Promise.race([run, aborted]);
+    return store.current();
+  } catch (err) {
+    store.stop(signal?.aborted ? 'Stopped.' : 'This check could not finish.');
+    throw signal?.aborted ? signal.reason : err;
+  } finally {
+    if (onAbort) signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+/** Loads LangGraph ahead of the first case, for example when the case page opens. */
+export async function loadAgents(): Promise<{ runCase: typeof runCase }> {
+  await import('./graph');
+  return { runCase };
 }

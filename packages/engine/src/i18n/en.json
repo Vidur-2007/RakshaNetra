@@ -262,7 +262,7 @@
     },
     "block_sender": {
       "label": "Block the sender",
-      "body": "Block the number or UPI ID. Akshi Rakshak will also warn you if it appears again."
+      "body": "Block the number or UPI ID. {{app}} will also warn you if it appears again."
     },
     "do_not_click": {
       "label": "Don't open the link",

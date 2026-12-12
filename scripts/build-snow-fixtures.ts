@@ -10,6 +10,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import {
   AGENT_IDS,
+  BRAND,
   CaseFileSchema,
   LinkIntelSchema,
   MediaReportSchema,
@@ -203,7 +204,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const photoIdCard = await evidence(
   'image',
   'officer-id-card.jpg',
-  'RakshaNetra sample file: officer-id-card.jpg',
+  `${BRAND.name} sample file: officer-id-card.jpg`,
   { mime: 'image/jpeg', sizeBytes: 284_512 },
 );
 const portrait: MediaReport = {
@@ -248,7 +249,7 @@ write('media-ai-portrait', MediaReportSchema, portrait);
 write('media-camera-photo', MediaReportSchema, {
   id: 'fx-media-camera-photo',
   createdAt: at(0),
-  evidence: await evidence('image', 'tea-cup.jpg', 'RakshaNetra sample file: tea-cup.jpg', {
+  evidence: await evidence('image', 'tea-cup.jpg', `${BRAND.name} sample file: tea-cup.jpg`, {
     mime: 'image/jpeg',
     sizeBytes: 2_418_300,
   }),
@@ -289,7 +290,7 @@ const voice: VoiceReport = {
   evidence: await evidence(
     'audio',
     'voice-note-officer.ogg',
-    'RakshaNetra sample file: voice-note-officer.ogg',
+    `${BRAND.name} sample file: voice-note-officer.ogg`,
     { mime: 'audio/ogg', sizeBytes: 61_870 },
   ),
   available: true,
@@ -526,7 +527,7 @@ write('payment-edited', PaymentScreenshotReportSchema, {
   evidence: await evidence(
     'payment_screenshot',
     'edited-amount.png',
-    'RakshaNetra sample file: edited-amount.png',
+    `${BRAND.name} sample file: edited-amount.png`,
     { mime: 'image/png', sizeBytes: 143_020 },
   ),
   ocrText:

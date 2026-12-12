@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+  A made-up receipt for a made-up app, "SamplePay". scripts/build-payment-samples.ts calls the
+  two functions below and takes the screenshots. It copies no real payment app: keep it that way.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SamplePay receipt</title>
+    <style>
+      @font-face {
+        font-family: Receipt;
+        font-weight: 100 900;
+        src: url('../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2');
+      }
+      @font-face {
+        font-family: Receipt;
+        font-weight: 100 900;
+        src: url('../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-ext-wght-normal.woff2');
+        unicode-range: U+20A0-20C0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 390px;
+        height: 760px;
+        position: relative;
+        overflow: hidden;
+        padding: 28px 24px;
+        background: #f4f1ea;
+        color: #26231c;
+        font: 400 16px/1.45 Receipt;
+      }
+      .app {
+        font-weight: 650;
+        font-size: 20px;
+      }
+      .head {
+        margin: 22px 0 18px;
+        padding: 22px 20px;
+        border: 1px solid #d9d2c3;
+        border-radius: 6px;
+        background: #fffdf8;
+      }
+      .headline {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .amount {
+        margin-top: 8px;
+        font-size: 46px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .amount.edited {
+        font-weight: 760;
+        transform: translate(2px, 2px);
+      }
+      dl {
+        border-top: 1px solid #d9d2c3;
+      }
+      .row {
+        padding: 12px 0;
+        border-bottom: 1px solid #d9d2c3;
+      }
+      dt {
+        color: #5c564a;
+        font-size: 14px;
+      }
+      dd {
+        font-size: 17px;
+        font-weight: 500;
+      }
+      .note {
+        position: absolute;
+        right: 24px;
+        bottom: 22px;
+        left: 24px;
+        color: #5c564a;
+        font-size: 13px;
+      }
+      /* pale enough to leave the text readable for people and for OCR */
+      .watermark {
+        position: absolute;
+        top: 400px;
+        left: 4px;
+        color: rgb(38 35 28 / 6%);
+        font-size: 88px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        transform: rotate(-24deg);
+      }
+    </style>
+  </head>
+  <body>
+    <p class="watermark" aria-hidden="true">SAMPLE</p>
+    <p class="app">SamplePay</p>
+    <div class="head">
+      <p class="headline" data-field="headline"></p>
+      <p class="amount" data-field="amount"></p>
+    </div>
+    <dl>
+      <div class="row">
+        <dt>Paid to</dt>
+        <dd data-field="payee"></dd>
+        <dd data-field="payeeUpi"></dd>
+      </div>
+      <div class="row">
+        <dt>From</dt>
+        <dd data-field="payer"></dd>
+      </div>
+      <div class="row">
+        <dt>Date and time</dt>
+        <dd data-field="datetime"></dd>
+      </div>
+      <div class="row">
+        <dt>UTR</dt>
+        <dd data-field="utr"></dd>
+      </div>
+      <div class="row">
+        <dt>Status</dt>
+        <dd data-field="status"></dd>
+      </div>
+    </dl>
+    <p class="note">SAMPLE. A made-up receipt, not a real payment.</p>
+    <script>
+      async function fill(values, edited) {
+        for (const el of document.querySelectorAll('[data-field]'))
+          el.textContent = values[el.dataset.field];
+        document.querySelector('.amount').classList.toggle('edited', edited);
+        await document.fonts.ready;
+      }
+
+      /** Draws one picture over another and returns the result as base64 PNG. */
+      async function paste(under, over, x, y) {
+        const load = async (src) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          return img;
+        };
+        const full = await load(under);
+        const canvas = document.createElement('canvas');
+        canvas.width = full.width;
+        canvas.height = full.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(full, 0, 0);
+        ctx.drawImage(await load(over), x, y);
+        return canvas.toDataURL('image/png').split(',')[1];
+      }
+    </script>
+  </body>
+</html>

@@ -2,7 +2,14 @@
  * Engine strings (SPEC_A_ENGINE.md §13). English is complete; other languages fall back
  * to English per string. Non-English files carry "_review": "pending" until a reader checks them.
  */
-import type { ActionId, Lang, ScamCategory, SignalId, StageTiming } from '@akshi/contracts';
+import {
+  BRAND,
+  type ActionId,
+  type Lang,
+  type ScamCategory,
+  type SignalId,
+  type StageTiming,
+} from '@akshi/contracts';
 import en from './en.json';
 
 export interface Strings {
@@ -157,7 +164,8 @@ export function actionText(
   const s = S(lang).actions[a] ?? EN.actions[a];
   const out: { label: string; body: string; href?: string } = {
     label: s?.label ?? a,
-    body: s?.body ?? '',
+    // the product name comes only from BRAND; the JSON files say {{app}}
+    body: (s?.body ?? '').replaceAll('{{app}}', BRAND.name),
   };
   const href = ACTION_HREF[a];
   if (href) out.href = href;

@@ -1,1 +1,452 @@
-{}
+{
+  "sample": "Sample data",
+  "loading": "Loading…",
+  "allCases": "All cases",
+  "risk": "Risk",
+  "riskOutOf": "Risk {{score}} out of 100",
+  "confidence": "Confidence {{pct}}%",
+  "seconds": "{{s}} s",
+  "duration": "Length",
+  "yes": "Yes",
+  "no": "No",
+  "unknown": "Not known",
+  "notOnBranch": "Not available on this branch",
+  "noFindings": "No warning signs found here.",
+  "findingCount_one": "{{count}} finding",
+  "findingCount_other": "{{count}} findings",
+  "reasons": "Why",
+  "claims": "What it claims, and what is true",
+  "openFullCheck": "Open the full check",
+  "writingSummary": "Writing the summary…",
+  "aiSummary": "AI summary",
+  "aiSummaryHint": "AI worded the description. The result and the advice are ours.",
+  "stage": {
+    "checking": "Checking…",
+    "stopped": "Check stopped",
+    "unchecked": "Could not be checked"
+  },
+  "stageHint": {
+    "checking": "The result appears when the checks are done. Do not pay or share codes while you wait.",
+    "stopped": "The page was closed before the checks were done, so there is no result. Start a new case to check again.",
+    "unchecked": "Nothing here could be checked, so this is not a result. Ask someone you trust before you act."
+  },
+  "level": {
+    "info": "Info",
+    "notice": "Note",
+    "warning": "Warning",
+    "critical": "Serious"
+  },
+  "status": {
+    "queued": "Waiting",
+    "running": "Checking",
+    "done": "Done",
+    "skipped": "Skipped",
+    "failed": "Did not finish"
+  },
+  "agent": {
+    "planner": "Planner",
+    "message": "Message",
+    "link": "Link",
+    "payment": "Payment",
+    "media": "Photo and video",
+    "voice": "Voice",
+    "intel": "Known scams",
+    "reconciler": "Weighing it up",
+    "summary": "Summary"
+  },
+  "kind": {
+    "text": "Text",
+    "url": "Link",
+    "image": "Photo",
+    "audio": "Audio",
+    "video": "Video",
+    "qr": "QR code",
+    "email_headers": "Email headers",
+    "payment_screenshot": "Payment screenshot",
+    "upi_id": "UPI ID",
+    "phone": "Phone number"
+  },
+  "timeline": {
+    "title": "Agent timeline",
+    "hint": "Each step appears when it starts, with the time it took."
+  },
+  "details": {
+    "title": "Details by agent",
+    "none": "No details yet."
+  },
+  "similar": {
+    "title": "Similar sample scams",
+    "hint": "From our own sample messages, not from reports by other people."
+  },
+  "missing": {
+    "title": "This case is not on this device",
+    "body": "Cases are kept only in the browser that checked them. It may have been deleted."
+  },
+  "evidence": {
+    "title": "Evidence",
+    "hint": "A SHA-256 hash is a fingerprint of the file, taken when you added it. If the file changes, the hash changes too.",
+    "copy": "Copy the SHA-256 hash of {{label}}",
+    "copied": "Hash copied",
+    "copyFailed": "Could not copy the hash",
+    "verify": "Verify",
+    "verifyLabel": "Verify {{label}}",
+    "match": "Unchanged. The stored original still has this hash.",
+    "mismatch": "Changed. The stored file no longer has this hash.",
+    "missing": "The original is not stored on this device, so it cannot be compared.",
+    "none": "No evidence yet."
+  },
+  "link": {
+    "address": "Address",
+    "leadsTo": "Leads to",
+    "redirects": "Redirects",
+    "age": "Website registered",
+    "today": "Today",
+    "days_one": "{{count}} day ago",
+    "days_other": "{{count}} days ago",
+    "years_one": "{{count}} year ago",
+    "years_other": "{{count}} years ago",
+    "certificate": "First security certificate",
+    "mail": "Can receive email",
+    "password": "Asks for a password",
+    "pageNotRead": "The page could not be read",
+    "formElsewhere": "Sends what you type to another website",
+    "brands": "Brands named on the page",
+    "notLookedUp": "The links have not been looked up. This needs the internet.",
+    "googleWarns": "Google warned about this link when it was checked. Suspected: {{kinds}}.",
+    "googleNothing": "Google Safe Browsing had no warning about this link when it was checked.",
+    "notPerfect": "Its protection is not perfect: it can miss harmful sites and warn about harmless ones.",
+    "googleNotChecked": "This link was not checked with Google Safe Browsing."
+  },
+  "threat": {
+    "MALWARE": "harmful software",
+    "SOCIAL_ENGINEERING": "phishing or another trick",
+    "UNWANTED_SOFTWARE": "unwanted software",
+    "POTENTIALLY_HARMFUL_APPLICATION": "a harmful app",
+    "other": "harmful content"
+  },
+  "mediaLevel": {
+    "no_concerns_found": "No concerns found",
+    "some_concerns": "Some concerns",
+    "strong_concerns": "Strong concerns",
+    "not_checked": "Not checked"
+  },
+  "media": {
+    "size": "Size",
+    "credentials": "Content Credentials",
+    "credentialsNone": "None. Most photos have none.",
+    "credentialsPresent": "Present",
+    "credentialsAi": "They say this was made with AI",
+    "credentialsInvalid": "Present, but they do not check out",
+    "aiScore": "AI score of the on-device model",
+    "modelNotRun": "The model did not run",
+    "notProof": "These are signals, not proof. A clean result is not proof either.",
+    "unavailable": "This file could not be checked.",
+    "open": "Open the media report"
+  },
+  "voice": {
+    "transcript": "What was said",
+    "source": "Written down by",
+    "safeWord": "If this claims to be family, call them on the number you already have and ask for your family safe word.",
+    "unavailable": "This recording could not be turned into text.",
+    "open": "Open the voice report"
+  },
+  "voiceSource": {
+    "groq_whisper": "Whisper, online",
+    "web_speech": "Your browser",
+    "manual": "Typed by you",
+    "none": "Nothing"
+  },
+  "payment": {
+    "issues_found": "Problems found",
+    "no_issues_found": "No problems found",
+    "unreadable": "Could not be read",
+    "amount": "Amount",
+    "utr": "Reference number (UTR)",
+    "when": "Date and time",
+    "payee": "Paid to",
+    "payer": "Paid by",
+    "confirm": "Confirm the money in your bank app, not in a screenshot.",
+    "intro": "Got a payment screenshot as proof? See what it says and whether it adds up. The picture is read on this device and is not sent anywhere.",
+    "choose": "Choose a screenshot",
+    "drop": "or drop it here",
+    "samples": "Try a sample receipt",
+    "sampleNote": "Made-up receipts from an app that does not exist.",
+    "reading": "Reading the picture…",
+    "notPicture": "Choose a picture of up to {{size}}.",
+    "failed": "This picture could not be opened. Try another screenshot.",
+    "sampleFailed": "The sample could not be loaded. Try again.",
+    "earlier": "Earlier checks",
+    "fields": "What the screenshot says",
+    "noFields": "No amount, reference number or date could be read.",
+    "status": "Status",
+    "app": "App named",
+    "checks": "What was checked",
+    "text": "All the text that was read",
+    "picture": "The screenshot you checked",
+    "addToCase": "Add to a case",
+    "chooseAgain": "To add this picture to a case, choose it again.",
+    "another": "Check another screenshot",
+    "missingTitle": "This check is not on this device",
+    "missingBody": "Checks are kept only in the browser that made them. It may have been deleted.",
+    "open": "Open the payment check"
+  },
+  "paymentStatus": {
+    "success": "Completed",
+    "pending": "Pending",
+    "failed": "Failed"
+  },
+  "paymentHint": {
+    "issues_found": "Do not hand over goods or send money back because of this picture.",
+    "no_issues_found": "That does not prove the money arrived. A made-up receipt can pass every check.",
+    "unreadable": "This does not look like a receipt we can read. Try a sharper screenshot that shows the whole receipt."
+  },
+  "paymentSample": {
+    "genuine": "Complete receipt",
+    "edited-amount": "Changed amount",
+    "pending-shown-as-paid": "Still pending",
+    "bad-utr": "11-digit reference"
+  },
+  "emailAuth": {
+    "intro": "Paste the headers of an email to see whether it really came from the address it shows. The headers are read on this device.",
+    "howTo": "How to copy the headers",
+    "howGmail": "Gmail on a computer: open the email, the ⋮ menu, Show original, Copy to clipboard.",
+    "howOutlook": "Outlook on the web: open the email, the ⋯ menu, View, View message source.",
+    "howPhone": "Phone apps do not show headers. Forward the email to yourself and open it on a computer, or save it as an .eml file.",
+    "inputLabel": "Email headers, with or without the message",
+    "placeholder": "Delivered-To: …\nReceived: …\nAuthentication-Results: …\nFrom: …",
+    "check": "Check the sender",
+    "openFile": "Open a saved email",
+    "fileFailed": "This file could not be read. Choose an .eml or .txt file of up to {{size}}.",
+    "samples": "Try a sample email",
+    "sampleNote": "Made-up emails from domains that do not exist.",
+    "privacy": "Nothing you paste leaves this device. When you are online, only the domain of the sender is looked up, to read its DMARC policy.",
+    "message": "The message itself, run through the message check:",
+    "sender": "Sender",
+    "replyTo": "Replies go to",
+    "returnPath": "Sent through",
+    "subject": "Subject",
+    "checkedBy": "Checked by",
+    "checksTitle": "Sender checks",
+    "checksHint": "The mail server that received the email writes these results into its headers.",
+    "findingsTitle": "What was found",
+    "noFindings": "Nothing in the headers speaks against the sender.",
+    "lookingUp": "Looking up the domain of the sender…",
+    "policy": "Domain policy (DMARC)"
+  },
+  "emailAuthPolicy": {
+    "reject": "Refuse forged emails",
+    "quarantine": "Put forged emails in spam",
+    "none": "Only watch",
+    "missing": "No policy",
+    "unknown": "Not looked up"
+  },
+  "emailAuthMethod": {
+    "spf": "SPF: the sending server",
+    "dkim": "DKIM: the digital signature",
+    "dmarc": "DMARC: the sender address"
+  },
+  "emailAuthResult": {
+    "pass": "Passed",
+    "fail": "Failed",
+    "weak": "Weak result",
+    "none": "Not set up",
+    "unknown": "Not in the headers"
+  },
+  "emailAuthExplain": {
+    "spf": {
+      "pass": "The server that sent it is allowed to send for its domain.",
+      "fail": "The server that sent it is not on the list of its domain.",
+      "weak": "The domain is not sure about the server that sent it.",
+      "none": "The domain does not list its sending servers.",
+      "unknown": "This result is not in the pasted text."
+    },
+    "dkim": {
+      "pass": "It carries a valid signature, so it was not changed on the way.",
+      "fail": "Its signature does not match: it was changed on the way, or the signature is not real.",
+      "weak": "The signature could not be checked properly.",
+      "none": "It is not signed.",
+      "unknown": "This result is not in the pasted text."
+    },
+    "dmarc": {
+      "pass": "It really came from the domain in the sender address. That does not say whether that domain is honest.",
+      "fail": "It did not prove that it came from the domain in the sender address.",
+      "weak": "The check of the sender address ended without a clear result.",
+      "none": "The sender domain has not set up this check.",
+      "unknown": "This result is not in the pasted text."
+    }
+  },
+  "emailAuthOutcome": {
+    "problems": "Signs that this email is not from who it says",
+    "notes": "Some things to look at",
+    "confirmed": "The sender address checks out",
+    "unchecked": "The sender could not be confirmed",
+    "no_sender": "No sender found"
+  },
+  "emailAuthHint": {
+    "problems": "Do not click its links, open its attachments or reply with any details.",
+    "notes": "None of this proves a scam. Look at the points below before you act.",
+    "confirmed": "It came from {{domain}}. That does not tell you whether {{domain}} is who you think: scammers have their own domains too.",
+    "unchecked": "The pasted text has no results from a mail server, so nothing confirms the sender. Paste the full headers (see how below).",
+    "no_sender": "Paste the full headers of the email, with lines such as From: and Received:."
+  },
+  "emailAuthSample": {
+    "spoof": "Bank name, other address",
+    "signed": "Signed newsletter"
+  },
+  "apk": {
+    "intro": "See which permissions an Android app (.apk file) asks for before you install it. The file is read on this device; nothing in it is run or uploaded.",
+    "choose": "Choose an APK file",
+    "drop": "or drop it here. Up to {{size}}: .apk, .apks and .xapk files.",
+    "reading": "Reading the app…",
+    "samples": "Try it",
+    "sample": "A made-up KYC app",
+    "sampleNote": "A tiny file built on this device that asks for what a scam KYC app might ask for. It is not a real app.",
+    "file": "File",
+    "package": "Package name",
+    "version": "Version",
+    "bundle": "Read from the main app inside this bundle.",
+    "watchedTitle": "Permissions to look at closely",
+    "servicesTitle": "Services that can watch your phone",
+    "otherTitle": "Other permissions ({{count}})",
+    "limits": "We read only what the app declares in its manifest. An app can download more code after it is installed, so this list cannot show everything it might do.",
+    "advice": "Install apps only from the Play Store. Scammers often send .apk files over WhatsApp or SMS, posing as a bank, a courier or a government office."
+  },
+  "apkOutcome": {
+    "watched": "This app asks for permissions that scam apps often use",
+    "none_watched": "None of the permissions we watch for",
+    "no_permissions": "This app declares no permissions"
+  },
+  "apkHint": {
+    "watched": "Honest apps sometimes need these too. Ask whether this app needs them for what it says it does: a KYC, reward or bill-payment app has no reason to read your SMS or draw over other apps.",
+    "none_watched": "That does not make the app harmless: it can still trick you inside the app or download more code later. Install only apps you trust and found yourself.",
+    "no_permissions": "That does not make the app harmless: it can still trick you inside the app or download more code later. Install only apps you trust and found yourself."
+  },
+  "apkProblem": {
+    "too_big": "This file is over {{size}}. We read APK files up to that size.",
+    "not_zip": "This is not an APK file, or it is damaged.",
+    "no_manifest": "We could not find the app's manifest in this file, so we cannot list its permissions.",
+    "bad_manifest": "The app's manifest could not be read. Some harmful apps damage it on purpose to slip past checks, so be very careful with this one.",
+    "read_failed": "We could not open this file."
+  },
+  "apkPerm": {
+    "READ_SMS": {
+      "title": "Read your SMS",
+      "why": "Can read every SMS on the phone, including bank OTPs."
+    },
+    "RECEIVE_SMS": {
+      "title": "Receive SMS",
+      "why": "Sees each new SMS as it arrives, so it can catch an OTP the moment it comes."
+    },
+    "SEND_SMS": {
+      "title": "Send SMS",
+      "why": "Can send SMS from your number without showing you, which can cost money or spread the scam to your contacts."
+    },
+    "REQUEST_INSTALL_PACKAGES": {
+      "title": "Install other apps",
+      "why": "Can ask to install more apps, which is one way a harmful app gets onto the phone after this one."
+    },
+    "SYSTEM_ALERT_WINDOW": {
+      "title": "Draw over other apps",
+      "why": "Can show its own screens on top of other apps, such as a look-alike login page over your bank app."
+    },
+    "READ_CONTACTS": {
+      "title": "Read your contacts",
+      "why": "Can copy your contact list, which scammers use to threaten or trick the people you know."
+    },
+    "READ_CALL_LOG": {
+      "title": "Read your call history",
+      "why": "Can see whom you called, who called you, and when."
+    },
+    "CALL_PHONE": {
+      "title": "Make phone calls",
+      "why": "Can call numbers without you dialling, including codes that forward your calls to someone else."
+    },
+    "QUERY_ALL_PACKAGES": {
+      "title": "See all your apps",
+      "why": "Can list every app on the phone, for example to find which bank apps you use."
+    }
+  },
+  "apkService": {
+    "accessibility": {
+      "title": "Accessibility service",
+      "why": "Once you switch it on, it can read everything on the screen and tap buttons for you, even inside your bank app."
+    },
+    "notifications": {
+      "title": "Notification access",
+      "why": "Once you allow it, it can read every notification, including OTPs and payment alerts."
+    }
+  },
+  "paymentCheck": {
+    "UTR_FORMAT": "Reference number format",
+    "AMOUNT_CONSISTENT": "Amounts agree",
+    "TIME_PLAUSIBLE": "Time makes sense",
+    "STATUS_TEXT": "Says the payment is complete",
+    "APP_LAYOUT_TEXT": "Text fits one payment app",
+    "PAYEE_PRESENT": "Shows who was paid",
+    "EDITED_REGION": "Signs of editing near the amount",
+    "METADATA": "File details"
+  },
+  "checkResult": {
+    "pass": "no problem found",
+    "fail": "problem found",
+    "unknown": "could not tell"
+  },
+  "actions": {
+    "title": "What you can do",
+    "sos": "I lost money or shared a code",
+    "askPerson": "Ask {{name}} on WhatsApp",
+    "askFamily": "Ask family on WhatsApp",
+    "noContact": "You can save one trusted number.",
+    "setContact": "Open settings",
+    "network": "Open in the scam network",
+    "report": "Download report",
+    "export": "Export as JSON"
+  },
+  "share": {
+    "intro": "I checked something with {{app}} and would like your opinion.",
+    "result": "Result: {{verdict}}, risk {{score}} out of 100.",
+    "sample": "This is sample data, not a real case.",
+    "ask": "Please call me before I do anything."
+  },
+  "list": {
+    "intro": "A case holds everything you shared about one suspicious contact, what was checked, and the result. Cases stay on this device.",
+    "new": "New case",
+    "trySample": "Try the sample case",
+    "sampleNote": "The sample case is made up. It is labelled Sample data.",
+    "sampleFailed": "The sample case could not be loaded.",
+    "emptyTitle": "No cases yet",
+    "emptyBody": "Check a message, link, photo or voice note, and its case appears here.",
+    "check": "Check something"
+  },
+  "new": {
+    "title": "New case",
+    "intro": "Add everything you got from the same person or number. The checks look at it together.",
+    "textLabel": "Message, link, phone number or UPI ID",
+    "textPlaceholder": "Paste it here. Do not open any link in it.",
+    "addFiles": "Add files",
+    "filesHint": "Screenshots, photos, voice notes, videos, or saved emails (.eml, .txt).",
+    "remove": "Remove {{name}}",
+    "start": "Start checking",
+    "starting": "Starting the checks…",
+    "privacy": "The case is saved on this device. When you are online, links are looked up and a voice note may be sent to be turned into text. If you turned on the AI second opinion, the list of findings is sent too, with personal details hidden.",
+    "failed": "The checks could not start. Check your connection and try again. Nothing you added is lost.",
+    "expired": "What you shared is no longer here. Please add it again.",
+    "tooMany": "One case takes at most {{max}} files. The rest were left out.",
+    "tooBig": "Files over {{size}} were left out."
+  },
+  "report": {
+    "title": "{{app}} case report",
+    "back": "Back to the case",
+    "caseId": "Case ID",
+    "checkedAt": "Checked on {{date}}",
+    "generatedAt": "Report made on {{date}}",
+    "sampleNotice": "Sample data. This is not a real case.",
+    "result": "Result",
+    "disclaimer": "This is an automated check. Its findings are signals, not proof, and it can be wrong. It is not a legal or forensic opinion.",
+    "agent": "Agent",
+    "status": "Status",
+    "outcome": "What it found",
+    "findings": "Findings",
+    "entities": "Numbers, IDs and websites in the case"
+  }
+}
