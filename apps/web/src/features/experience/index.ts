@@ -5,10 +5,11 @@ import type { FeatureNavItem } from '../types';
 
 // Owned by Laptop B. One lazy chunk per page; this file loads with the first page, so keep it light.
 const Placeholder = lazy(() => import('./pages/Placeholder'));
+const CheckPage = lazy(() => import('./pages/CheckPage'));
 const soon = (navKey: string) => createElement(Placeholder, { navKey });
 
 export const routes: RouteObject[] = [
-  { path: 'check', element: soon('check') },
+  { path: 'check', element: createElement(CheckPage) },
   { path: 'rehearsal', element: soon('rehearsal') },
   { path: 'rehearsal/:id', element: soon('rehearsal') },
   { path: 'graph', element: soon('graph') },
