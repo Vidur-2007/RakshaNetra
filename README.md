@@ -8,7 +8,7 @@
 
 **SnowCode 2026 · Problem 3: Cybersecurity & Deepfakes**
 
-[**Live site**](https://raksha--netra.vercel.app) · [**Demo video**](https://drive.google.com/file/d/1V9hnDWvE6G0Tz-_WV_q-m9EV--wNIAF5/view?usp=sharing) · [**How the AI works**](#4-how-the-ai-works) · [**Measured results**](#5-measured-results) · [**Screenshots**](#8-screenshots) · [**Run it**](#9-run-it-locally) · [**Demo walkthrough**](#10-demo-walkthrough) · [**Master spec**](docs/SPEC.md)
+[**Live site**](https://raksha--netra.vercel.app) · [**Demo video**](https://drive.google.com/file/d/1btHAg7Ikvwv5Nu-Xds8MoXkHBPuyKW72/view?usp=sharing) · [**Presentation**](https://docs.google.com/presentation/d/1b0C08pyHqmbRTD7e7r1e4B0kAhWx8oui/edit?usp=sharing) · [**How the AI works**](#4-how-the-ai-works) · [**Measured results**](#5-measured-results) · [**Screenshots**](#8-screenshots) · [**Run it**](#9-run-it-locally) · [**Demo walkthrough**](#10-demo-walkthrough) · [**Master spec**](docs/SPEC.md)
 
 ![TypeScript](https://img.shields.io/badge/Code-TypeScript%20strict-3178C6?logo=typescript&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/Agents-LangGraph.js-1C3C3C)
@@ -36,7 +36,8 @@ _The landing page. The 3D shield loads after the first paint, and never on low-e
 > | --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 > | 💻  | **Source code**                   | This repository: [github.com/Vidur-2007/RakshaNetra](https://github.com/Vidur-2007/RakshaNetra), tag [`submission`](https://github.com/Vidur-2007/RakshaNetra/tree/submission) |
 > | 🌐  | **Live site**                     | **[raksha--netra.vercel.app](https://raksha--netra.vercel.app)**                                                                                                               |
-> | 🎬  | **Demo video**                    | **[Watch on Google Drive](https://drive.google.com/file/d/1V9hnDWvE6G0Tz-_WV_q-m9EV--wNIAF5/view?usp=sharing)**                                                                |
+> | 🎬  | **Demo video**                    | **[Watch on Google Drive](https://drive.google.com/file/d/1btHAg7Ikvwv5Nu-Xds8MoXkHBPuyKW72/view?usp=sharing)**                                                                |
+> | 📊  | **Presentation**                  | **[Open the slides on Google Slides](https://docs.google.com/presentation/d/1b0C08pyHqmbRTD7e7r1e4B0kAhWx8oui/edit?usp=sharing)**                                              |
 > | 📚  | **Specifications and build logs** | [`docs/SPEC.md`](docs/SPEC.md), one spec per laptop, and the progress logs in [`docs/progress/`](docs/progress)                                                                |
 
 ---
