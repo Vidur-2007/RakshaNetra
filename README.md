@@ -238,13 +238,28 @@ Status at the final merge, 12 Dec 2026. **Working** means it runs in the merged 
   - an **error-level analysis heatmap** with an opacity slider and hotspot boxes;
   - a **frequency view** (a hand-written FFT), marked Experimental;
   - an **optional on-device AI-image model** (about 37 MB, downloaded only after you agree), marked Experimental;
-  - one authenticity panel: _Strong concerns_, _Some concerns_ or _No concerns found_, with "These are signals, not proof."
+  - one authenticity panel: _Strong concerns_, _Some concerns_ or _No concerns found_, with "These are signals, not proof.";
+  - three labelled sample images to try: a camera photo, a fictional "officer ID" card (an invented agency and person, watermarked SAMPLE DATA) and an edited photo with a copy-moved patch;
+  - a reliability panel with the AI-image model's measured numbers, and a measurement page at `/media/measure` (not in the navigation).
 - **Voice and call shield (`/voice`):**
   - upload or record up to 90 seconds;
   - a Whisper transcript (Groq), or type what was said;
   - the scam engine on the transcript, plus 8 voice flags: asks for money, asks for an OTP or PIN, urgency, secrecy, claims to be family, claims authority, "new number" story, remote-access app;
   - tactics, a spectrogram, and the family safe-word prompt;
-  - "This cannot prove whether a voice is real or cloned."
+  - "This cannot prove whether a voice is real or cloned.";
+  - a labelled sample voice note: a text-to-speech reading of an invented digital-arrest script, about 25 seconds.
+
+</details>
+
+<details open>
+<summary><b>Browser extension for Chrome and Edge (C)</b></summary>
+
+`apps/extension`, Manifest V3:
+
+- **Right-click a selection or a link** → "Check this text with RakshaNetra" or "Check this link with RakshaNetra" opens `/check?text=` or `/check?url=` in the app.
+- **Toolbar popup:** paste a message and get a verdict straight away from the same scam engine, offline, then **Full check in the app**.
+- **Risky-link dots on WhatsApp Web and Gmail:** every link on the page is checked in the browser (no network call), and a small dot appears next to the risky ones (amber from 40, red from 70) with a tooltip giving the score. Nothing is added next to other links.
+- Runs only on `web.whatsapp.com` and `mail.google.com`; the app address comes from `VITE_APP_ORIGIN` at build time.
 
 </details>
 
@@ -310,7 +325,7 @@ Status at the final merge, 12 Dec 2026. **Working** means it runs in the merged 
 | 2                              | Similar-scam retrieval              | ✅ Working                                                                                                  |
 | 2                              | Family guardian                     | ✅ Working                                                                                                  |
 | 2                              | Preparedness score                  | ✅ Working                                                                                                  |
-| 2                              | Chrome and Edge extension           | ❌ Not built (a stub only)                                                                                  |
+| 2                              | Chrome and Edge extension           | ✅ Working (load unpacked; not published to the stores)                                                     |
 | 3                              | APK permission reader               | ✅ Working                                                                                                  |
 | 3                              | Video frame sampling                | ❌ Not built                                                                                                |
 
@@ -488,8 +503,17 @@ On a real public F-Droid APK and on generated samples, the reader extracted the 
 ### Media and voice (from Laptop C's log)
 
 - **Metadata, C2PA and ELA** were checked in a real browser on a camera photo with its EXIF intact, a screenshot and generated images: the expected signals fired, and ELA was skipped on screenshots.
-- **The AI-image model** did **not** clearly separate an AI-generated image from a camera photo in C's tests, even with the preprocessing matched to the model's own recipe. That is why it is opt-in and Experimental.
+- **The AI-image model** did **not** separate AI-generated images from camera photos. On a small informal set of 8 images from Wikimedia Commons (4 camera photos, 4 AI images), its scores were 0.33 to 0.56 for the camera photos and 0.37 to 0.58 for the AI images, both centred near 0.5. The frequency measure overlapped too. Neither threshold fired on either group, so the thresholds were left as they were (0.85 high, 0.60 medium). That is why the model is opt-in and Experimental, and the app's reliability panel shows these numbers.
+- **The edited-photo sample** (a copy-moved patch, re-saved) makes ELA report "Parts of the image compress differently" in a real browser.
 - **Voice:** live transcription works with a Groq key (used in the case above).
+
+### Browser extension (from Laptop C's log)
+
+The built extension was loaded unpacked in real Chrome and real Edge (through Playwright):
+
+- **Popup:** "Your SBI account will be BLOCKED. Share the OTP now to verify." gave **Suspicious, risk 61/100**, offline, the same in both browsers.
+- **Right-click:** selected text and a link both opened `/check` in the app with the text or link correctly encoded.
+- **Link dots:** on a test page with an ordinary link and a raw-IP login link, exactly one dot appeared, on the IP link (risk 52/100), with "This link was checked only in your browser."
 
 ### Tests
 
@@ -636,6 +660,7 @@ Copy `.env.example` to `.env`. Never commit it.
 | `GEMINI_EMBED_MODEL` (`gemini-embedding-001`)                | Embeddings for similar scams                    | BM25 only                                                |
 | `SAFE_BROWSING_API_KEY`                                      | Google Safe Browsing                            | Links show "not checked", never "clean"                  |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN`                       | Community reports                               | Reports off                                              |
+| `VITE_APP_ORIGIN`                                            | The app address the extension opens             | `http://localhost:5173`                                  |
 | `PORT`                                                       | The local API port                              | 3001                                                     |
 
 ### 9.3 Commands
@@ -650,7 +675,10 @@ npx playwright test -c apps/web    # end to end (Chrome, Edge if installed, mobi
 npm run eval -w @akshi/eval        # message engine evaluation (section 5)
 npm run size                       # bundle-size budget
 npm run smoke -- https://<deploy>  # checks every API route on a deploy, including the six new ones
+npm run build -w @akshi/extension  # browser extension in apps/extension/dist
 ```
+
+**To load the extension:** build it (set `VITE_APP_ORIGIN=https://<your-deploy>` first so it opens the live app; without it, it opens `http://localhost:5173`). Then open `chrome://extensions` or `edge://extensions`, turn on **Developer mode**, choose **Load unpacked** and select `apps/extension/dist`.
 
 To deploy, import the repository into Vercel and set the variables above; `vercel.json` sets the rewrites and security headers.
 
@@ -707,6 +735,8 @@ One "digital arrest" attempt across every input type. All inputs are synthetic a
 7. **A WhatsApp chat:** `/case/new` → **Try a sample WhatsApp chat**, and see where the chat turned.
 8. **Offline:** visit once, turn on airplane mode, then check a message on `/check` or start a case.
 9. **Languages:** switch to **हि**, **తె** or **বা** in the header; every new page follows.
+10. **Media samples:** `/media` → **Edited photo** or **"Officer ID" image**; `/voice` → **Synthetic voice note (English)**.
+11. **The extension:** load it (section 9.3), open WhatsApp Web or Gmail, and right-click any message text → **Check this text with RakshaNetra**.
 
 ---
 
@@ -765,7 +795,8 @@ The specs and prompts were written before the build. Hindi, Telugu and Bengali t
 - **The evaluation data is synthetic.** The engine numbers come from template-generated messages; expect lower numbers on real ones. Romance scams and links with little other wording are the weakest categories.
 - **Free-service gaps.** Without a Safe Browsing key, links are "not checked". crt.sh is often overloaded, so the first-certificate date is often missing.
 - **Translations.** Hindi, Telugu and Bengali were drafted with AI help and need a native reader; some long Media Lab and Voice text falls back to English. The sample case's title and each agent's one-line summary stay in English.
-- **Not built:** the browser extension (a stub) and video frame sampling. There is no sample media in `public/samples/media/` yet.
+- **Not built:** video frame sampling. The extension is not published to the Chrome Web Store or Edge Add-ons; it is loaded unpacked.
+- **Sample media is synthetic.** The camera photo, ID card and voice note in `public/samples/media/` were made for the demo (the voice is text-to-speech), so they show what each signal looks like, not how well the checks do on real files.
 - **Audit:** `npm audit` reports 4 moderate advisories, all in build tooling (glob and minimatch under workbox-build). Nothing shipped to the browser or the API includes them.
 
 ---
@@ -784,7 +815,7 @@ RakshaNetra/
 │  ├─ src/locales/                Base strings in en, hi, te, bn
 │  ├─ public/samples/             Sample screenshots and receipts (labelled)
 │  └─ e2e/                        Playwright
-├─ apps/extension/                Browser extension (stub)
+├─ apps/extension/                Browser extension for Chrome and Edge (Manifest V3)
 ├─ packages/contracts/            zod schemas, brand.ts, fixtures (fixtures/snow/ for the new features)
 ├─ packages/engine/               Rules, entities, links, UPI and QR, fusion, masking, OCR
 ├─ packages/model/                TF-IDF + logistic regression scam model
@@ -821,16 +852,16 @@ RakshaNetra/
 
 **Nothing in this section is built yet.**
 
-| What                                                                     | Why it matters                                                                                                                                                                                                |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **The browser extension**                                                | Check a link or message from WhatsApp Web or Gmail without leaving the page. The design (context menu, a popup with the offline engine, risky-link dots) is in [`docs/SPEC_C_MEDIA.md`](docs/SPEC_C_MEDIA.md) |
-| **An edited-region detector that works on screenshots**                  | JPEG block traces, copy-move detection and font-metric checks around the amount, where ELA cannot help                                                                                                        |
-| **Evaluation on real messages**                                          | A consented, anonymised set of real scam and genuine messages per language, to replace synthetic-only numbers                                                                                                 |
-| **A better AI-image model, measured**                                    | A labelled set of camera photos and AI images, and a model that separates them before it is switched on by default                                                                                            |
-| **Video frame sampling**                                                 | The Media Lab on short videos, frame by frame                                                                                                                                                                 |
-| **More languages in full**                                               | The rules already cover Marathi, Tamil, Kannada, Malayalam and Gujarati; the interface and the model do not yet                                                                                               |
-| **Native-speaker review**                                                | Every Hindi, Telugu and Bengali string                                                                                                                                                                        |
-| **Reporting to 1930 and Chakshu directly**, where official APIs allow it | Today the app prepares the drafts and the person sends them                                                                                                                                                   |
+| What                                                                     | Why it matters                                                                                                     |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| **The extension in the Chrome Web Store and Edge Add-ons**               | Install in one click instead of loading it unpacked; risky-link dots on more sites                                 |
+| **An edited-region detector that works on screenshots**                  | JPEG block traces, copy-move detection and font-metric checks around the amount, where ELA cannot help             |
+| **Evaluation on real messages**                                          | A consented, anonymised set of real scam and genuine messages per language, to replace synthetic-only numbers      |
+| **A better AI-image model, measured**                                    | A labelled set of camera photos and AI images, and a model that separates them before it is switched on by default |
+| **Video frame sampling**                                                 | The Media Lab on short videos, frame by frame                                                                      |
+| **More languages in full**                                               | The rules already cover Marathi, Tamil, Kannada, Malayalam and Gujarati; the interface and the model do not yet    |
+| **Native-speaker review**                                                | Every Hindi, Telugu and Bengali string                                                                             |
+| **Reporting to 1930 and Chakshu directly**, where official APIs allow it | Today the app prepares the drafts and the person sends them                                                        |
 
 ---
 
