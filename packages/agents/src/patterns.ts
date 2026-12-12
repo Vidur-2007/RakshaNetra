@@ -1,0 +1,538 @@
+/**
+ * Scam patterns the engine has no signal for (its SIGNAL_IDS are frozen in contracts): money-mule
+ * recruitment, "family on a new number" asking for money, sextortion and loan-recovery threats.
+ * Each is a combination of concepts in one message, never a single word, and each is a warning
+ * sign, not proof. Phrases cover English, Hindi, Hinglish, Telugu and Bengali, and Telugu and
+ * Bengali typed in Latin letters. The hi, te and bn phrases were written by AI and need a native
+ * reader (docs/progress/a.md).
+ *
+ * Awareness messages ("beware…", "report at 1930", "never rent your account") describe these
+ * scams; they are skipped.
+ */
+import { normalizeText, type AnalysisResult, type Finding } from '@akshi/contracts';
+
+export type PatternId =
+  'scam.money_mule' | 'scam.family_new_number' | 'scam.sextortion' | 'scam.loan_harassment';
+
+/**
+ * The message step's score is at least this when the pattern is found (SPEC_A §3.4 thresholds:
+ * 40 suspicious, 70 scam). A family message without a money request has no floor.
+ */
+export const PATTERN_FLOOR: Readonly<Record<PatternId, number>> = {
+  'scam.money_mule': 55,
+  'scam.family_new_number': 55,
+  'scam.sextortion': 70,
+  'scam.loan_harassment': 70,
+};
+
+// ───────────── concepts ─────────────
+
+const MULE_DIRECT = [
+  'rent your bank account',
+  'rent your account',
+  'account on rent',
+  'accounts on rent',
+  'current account on rent',
+  'sell your bank account',
+  'sell your account',
+  'lend your bank account',
+  'buy your bank account',
+  'bank account kit',
+  'rent your sim',
+  'sell your sim',
+  'use your bank account for',
+  'account kiraye par',
+  'account kiraye pe',
+  'khata kiraye par',
+  'account rent par',
+  'account rent pe',
+  'apna account bech',
+  'bank account bech',
+  'खाता किराये पर',
+  'खाता किराए पर',
+  'अकाउंट किराए पर',
+  'अकाउंट किराये पर',
+  'बैंक खाता बेच',
+  'अपना खाता बेच',
+  'ఖాతా అద్దెకు',
+  'అకౌంట్ అద్దెకు',
+  'బ్యాంక్ ఖాతా అమ్మ',
+  'অ্যাকাউন্ট ভাড়া',
+  'ব্যাংক অ্যাকাউন্ট বিক্রি',
+  'account adde ki',
+  'account addeki',
+  'account bhara',
+];
+
+const RECEIVE_FORWARD = [
+  'receive payments in your account',
+  'receive money in your account',
+  'receive payments on your upi',
+  'payments will come to your account',
+  'money will come in your account',
+  'money will come to your account',
+  'forward the money',
+  'transfer it to the account we',
+  'transfer the amount to our',
+  'withdraw the cash and',
+  'withdraw and send',
+  'send it back to us',
+  'aapke account me paise aayenge',
+  'aapke account mein paise aayenge',
+  'account me payment aayega',
+  'paise aage bhej',
+  'आपके खाते में पैसे आएंगे',
+  'आपके अकाउंट में पैसे आएंगे',
+  'खाते में पैसे आएंगे',
+  'पैसे आगे भेज',
+  'మీ ఖాతాలో డబ్బు వస్తుంది',
+  'మీ అకౌంట్ లో డబ్బు వస్తుంది',
+  'ముందుకు పంపండి',
+  'আপনার অ্যাকাউন্টে টাকা আসবে',
+  'টাকা অন্য অ্যাকাউন্টে পাঠিয়ে দিন',
+  'mee account lo dabbulu vastayi',
+  'apnar account e taka asbe',
+];
+
+const COMMISSION = ['commission', 'per transaction', 'kamishan', 'कमीशन', 'కమీషన్', 'కమిషన్', 'কমিশন'];
+const COMMISSION_RE = /keep\s+\d{1,2}\s?%|\d{1,2}\s?%\s+(?:of every|per|on each)/iu;
+
+const NEW_NUMBER = [
+  'my new number',
+  'this is my new number',
+  'new number',
+  'changed my number',
+  'my phone is broken',
+  'my phone broke',
+  'lost my phone',
+  'phone got damaged',
+  "using a friend's phone",
+  'using my friend’s phone',
+  'save this number',
+  'delete the old number',
+  'mera naya number',
+  'naya number',
+  'number badal gaya',
+  'phone kharab ho gaya',
+  'phone toot gaya',
+  'phone gum ho gaya',
+  'dost ka phone',
+  'मेरा नया नंबर',
+  'नया नंबर',
+  'नंबर बदल',
+  'फोन खराब हो गया',
+  'फोन टूट गया',
+  'फोन खो गया',
+  'दोस्त का फोन',
+  'నా కొత్త నంబర్',
+  'కొత్త నంబర్',
+  'ఫోన్ పాడైంది',
+  'ఫోన్ పోయింది',
+  'ఫ్రెండ్ ఫోన్',
+  'আমার নতুন নম্বর',
+  'নতুন নম্বর',
+  'ফোন খারাপ হয়ে গেছে',
+  'ফোন হারিয়ে গেছে',
+  'বন্ধুর ফোন',
+  'na kotha number',
+  'kotha number',
+  'amar notun number',
+  'notun number',
+];
+
+const FAMILY = [
+  'mum',
+  'mom',
+  'mummy',
+  'mother',
+  'dad',
+  'daddy',
+  'papa',
+  'father',
+  'son',
+  'daughter',
+  'beta',
+  'bhai',
+  'bhaiya',
+  'brother',
+  'sister',
+  'didi',
+  'uncle',
+  'aunty',
+  "it's me",
+  'its me',
+  'मम्मी',
+  'माँ',
+  'मां',
+  'पापा',
+  'बेटा',
+  'बेटी',
+  'भाई',
+  'भैया',
+  'दीदी',
+  'बहन',
+  'అమ్మ',
+  'అమ్మా',
+  'నాన్న',
+  'అన్నయ్య',
+  'అక్క',
+  'తమ్ముడు',
+  'చెల్లి',
+  'মা',
+  'বাবা',
+  'দাদা',
+  'দিদি',
+  'ভাই',
+  'বোন',
+  'amma',
+  'nanna',
+  'annayya',
+  'akka',
+  'baba',
+  'dada',
+];
+
+const MONEY_ASK = [
+  'send money',
+  'send me',
+  'need money',
+  'can you send',
+  'can you pay',
+  'pay this',
+  'transfer',
+  'gpay me',
+  'phonepe me',
+  'paytm me',
+  'urgent',
+  'paise bhejo',
+  'paise bhej do',
+  'paise chahiye',
+  'transfer kar do',
+  'gpay kar do',
+  'पैसे भेज',
+  'पैसे चाहिए',
+  'ट्रांसफर कर',
+  'డబ్బు పంపు',
+  'డబ్బులు పంపు',
+  'డబ్బు కావాలి',
+  'ట్రాన్స్ఫర్ చెయ్యి',
+  'টাকা পাঠাও',
+  'টাকা পাঠান',
+  'টাকা লাগবে',
+  'ট্রান্সফার করো',
+  'dabbulu pampu',
+  'dabbu kavali',
+  'taka pathao',
+  'taka lagbe',
+];
+const AMOUNT_RE = /(?:₹|\brs\.?|\binr)\s?\d/iu;
+
+const INTIMATE = [
+  'nude',
+  'naked',
+  'private video',
+  'private photo',
+  'intimate',
+  'obscene',
+  'sex video',
+  'adult video',
+  'morphed',
+  'morph',
+  'edited photo',
+  'recorded your video call',
+  'video call recording',
+  'nangi',
+  'ashleel',
+  'gandi video',
+  'अश्लील',
+  'न्यूड',
+  'नग्न',
+  'गंदी वीडियो',
+  'प्राइवेट वीडियो',
+  'मॉर्फ',
+  'అశ్లీల',
+  'న్యూడ్',
+  'నగ్న',
+  'ప్రైవేట్ వీడియో',
+  'మార్ఫ్',
+  'অশ্লীল',
+  'ন্যুড',
+  'নগ্ন',
+  'প্রাইভেট ভিডিও',
+  'মর্ফ',
+];
+
+const SHARE_THREAT = [
+  'send it to your contacts',
+  'send to your contacts',
+  'send to all your contacts',
+  'send it to all your contacts',
+  'share it with your family',
+  'send it to your family',
+  'send to your family',
+  'send it to your friends',
+  'your contacts will see',
+  'everyone will see',
+  'make it viral',
+  'will go viral',
+  'leak your',
+  'viral kar denge',
+  'viral kar dunga',
+  'contacts ko bhej',
+  'family ko bhej',
+  'sabko bhej denge',
+  'upload kar denge',
+  'वायरल कर',
+  'कॉन्टैक्ट्स को भेज',
+  'परिवार को भेज',
+  'सबको भेज',
+  'अपलोड कर देंगे',
+  'వైరల్ చేస్తా',
+  'కాంటాక్ట్స్ కి పంపుతా',
+  'కుటుంబానికి పంపుతా',
+  'అందరికీ పంపుతా',
+  'ভাইরাল করে দেব',
+  'কন্টাক্টে পাঠিয়ে দেব',
+  'পরিবারকে পাঠিয়ে দেব',
+  'সবাইকে পাঠিয়ে দেব',
+  'viral chestam',
+  'viral kore debo',
+];
+
+const LOAN = [
+  'loan',
+  'emi',
+  'repay',
+  'repayment',
+  'overdue',
+  'due amount',
+  'outstanding amount',
+  'karz',
+  'karza',
+  'kist',
+  'लोन',
+  'कर्ज',
+  'क़र्ज़',
+  'किस्त',
+  'ईएमआई',
+  'లోన్',
+  'అప్పు',
+  'ఈఎంఐ',
+  'লোন',
+  'ঋণ',
+  'কিস্তি',
+  'ইএমআই',
+  'appu',
+];
+
+const DEFAME = [
+  'call your contacts',
+  'message your contacts',
+  'message all your contacts',
+  'call all your contacts',
+  'call your family',
+  'call your relatives',
+  'call your office',
+  'your photo will be sent',
+  'send your photo to',
+  'declare you a fraud',
+  'label you a fraud',
+  'tell everyone you',
+  'sabko call',
+  'contacts ko call',
+  'rishtedaron ko call',
+  'badnaam kar',
+  'सबको कॉल',
+  'रिश्तेदारों को कॉल',
+  'बदनाम कर',
+  'धोखेबाज घोषित',
+  'అందరికీ కాల్',
+  'పరువు తీస్తా',
+  'সবাইকে ফোন',
+  'বদনাম করে দেব',
+];
+
+/** Awareness and genuine-advice wording: such messages describe the scam, they are not one. */
+const ADVISORY = [
+  'beware',
+  'be aware',
+  'be alert',
+  'scammers',
+  'fraudsters',
+  'awareness',
+  'report it at',
+  '1930',
+  'cybercrime.gov.in',
+  'sanchar saathi',
+  'chakshu',
+  'सावधान',
+  'जागरूक',
+  'ठगों',
+  'జాగ్రత్త',
+  'మోసగాళ్ల',
+  'সাবধান',
+  'প্রতারকদের',
+];
+
+/** "never / do not / don't" just before a phrase: "never rent your bank account". */
+const NEGATED_BEFORE =
+  /(?:\b(?:never|not|don'?t|dont|avoid|nobody should)\b|(?:^|\s)(?:mat|na|मत|न|ना|వద్దు|না))[\s\S]{0,12}$/iu;
+/** Hindi, Telugu and Bengali put the "do not" after the verb: "खाता किराए पर मत दें". */
+const NEGATED_AFTER =
+  /^[\s\S]{0,15}(?:\bmat\b|मत|न दें|ना दें|न दे|వద్దు|ఇవ్వకండి|ఇవ్వొద్దు|দেবেন না|করবেন না)/iu;
+
+// ───────────── matching ─────────────
+
+const ASCII = /^[\x20-\x7e’]+$/;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * One regex per concept. A phrase starts at a word start. Latin phrases, and short Indic ones
+ * (four code points or fewer, such as মা or भाई), also end at a word end; longer Indic phrases may
+ * take a suffix (కొత్త నంబర్ → కొత్త నంబర్‌తో).
+ */
+function concept(phrases: readonly string[]): RegExp {
+  const parts = [...new Set(phrases.map((p) => normalizeText(p).toLowerCase()))]
+    .sort((a, b) => b.length - a.length)
+    .map((p) => {
+      const bounded = ASCII.test(p) || [...p].length <= 4;
+      return `(?<![\\p{L}\\p{M}\\p{N}])${escapeRe(p)}${bounded ? '(?![\\p{L}\\p{M}\\p{N}])' : ''}`;
+    });
+  return new RegExp(parts.join('|'), 'giu');
+}
+
+const RE = {
+  muleDirect: concept(MULE_DIRECT),
+  receiveForward: concept(RECEIVE_FORWARD),
+  commission: concept(COMMISSION),
+  newNumber: concept(NEW_NUMBER),
+  family: concept(FAMILY),
+  moneyAsk: concept(MONEY_ASK),
+  intimate: concept(INTIMATE),
+  shareThreat: concept(SHARE_THREAT),
+  loan: concept(LOAN),
+  defame: concept(DEFAME),
+  advisory: concept(ADVISORY),
+};
+
+function has(re: RegExp, text: string, skipNegated = false): boolean {
+  re.lastIndex = 0;
+  for (const m of text.matchAll(re)) {
+    if (!skipNegated) return true;
+    const before = text.slice(Math.max(0, m.index - 30), m.index);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 30);
+    if (!NEGATED_BEFORE.test(before) && !NEGATED_AFTER.test(after)) return true;
+  }
+  return false;
+}
+
+export interface PatternFacts {
+  /** at least one money-related entity (amount or UPI ID) in the message */
+  moneyEntity: boolean;
+  /** the engine found genuine safety advice */
+  safetyAdvice: boolean;
+}
+
+export interface PatternHit {
+  id: PatternId;
+  /** family pattern without a money request: shown as a notice, no score floor */
+  withMoney: boolean;
+}
+
+/** The patterns in one message. Pure; the text is normalised here. */
+export function findPatterns(raw: string, facts: Partial<PatternFacts> = {}): PatternHit[] {
+  const text = normalizeText(raw).toLowerCase();
+  if (!text || facts.safetyAdvice || has(RE.advisory, text)) return [];
+  const out: PatternHit[] = [];
+
+  const mule =
+    has(RE.muleDirect, text, true) ||
+    (has(RE.receiveForward, text, true) && (has(RE.commission, text) || COMMISSION_RE.test(text)));
+  if (mule) out.push({ id: 'scam.money_mule', withMoney: true });
+
+  if (has(RE.newNumber, text) && has(RE.family, text)) {
+    const withMoney = !!facts.moneyEntity || has(RE.moneyAsk, text) || AMOUNT_RE.test(text);
+    out.push({ id: 'scam.family_new_number', withMoney });
+  }
+
+  const threat = has(RE.shareThreat, text);
+  const intimate = has(RE.intimate, text);
+  if (has(RE.loan, text) && (threat || intimate || has(RE.defame, text)))
+    out.push({ id: 'scam.loan_harassment', withMoney: true });
+  else if (intimate && threat) out.push({ id: 'scam.sextortion', withMoney: true });
+
+  return out;
+}
+
+// ───────────── findings ─────────────
+
+function toFinding(hit: PatternHit, evidenceIds: string[]): Finding {
+  switch (hit.id) {
+    case 'scam.money_mule':
+      return {
+        id: hit.id,
+        level: 'warning',
+        title: "Asks to use your bank account or SIM for other people's money",
+        detail:
+          "Letting others move money through your account (a 'money mule') can get the account frozen and your name into a police case, even if you keep nothing. Do not agree.",
+        evidenceIds,
+      };
+    case 'scam.family_new_number':
+      return hit.withMoney
+        ? {
+            id: hit.id,
+            level: 'warning',
+            title: 'Says it is family or a friend on a new number, and asks for money',
+            detail:
+              'Call the person on the number you already have, or ask something only they would know, before you pay anything.',
+            evidenceIds,
+          }
+        : {
+            id: hit.id,
+            level: 'notice',
+            title: 'Says it is family or a friend on a new number',
+            detail: 'Check on the old number before you trust the new one.',
+            evidenceIds,
+          };
+    case 'scam.sextortion':
+      return {
+        id: hit.id,
+        level: 'critical',
+        title: 'Threatens to share private or edited photos or videos',
+        detail:
+          'Do not pay: paying usually brings more demands. Keep the messages, block the sender and report at 1930 or cybercrime.gov.in. Edited (morphed) pictures are a common trick.',
+        evidenceIds,
+      };
+    case 'scam.loan_harassment':
+      return {
+        id: hit.id,
+        level: 'critical',
+        title: 'Loan recovery message that threatens to shame you or contact your family',
+        detail:
+          'Lenders and their agents are not allowed to threaten you, shame you or call your contacts. Keep the messages and report at 1930 or cybercrime.gov.in.',
+        evidenceIds,
+      };
+  }
+}
+
+export function patternFindings(
+  r: Pick<AnalysisResult, 'text' | 'signals' | 'entities'>,
+  evidenceIds: string[] = [],
+): Finding[] {
+  const hits = findPatterns(r.text, {
+    moneyEntity: r.entities.amounts.length + r.entities.upiIds.length > 0,
+    safetyAdvice: r.signals.some((s) => s.id === 'SAFETY_ADVICE'),
+  });
+  return hits.map((h) => toFinding(h, evidenceIds));
+}
+
+/** The lowest score these findings allow for the message step, or null when none applies. */
+export function patternFloor(findings: readonly Pick<Finding, 'id' | 'level'>[]): number | null {
+  let floor: number | null = null;
+  for (const f of findings) {
+    const v = PATTERN_FLOOR[f.id as PatternId];
+    if (v === undefined || f.level === 'notice' || f.level === 'info') continue;
+    floor = Math.max(floor ?? 0, v);
+  }
+  return floor;
+}

@@ -7,6 +7,7 @@ import type { AnalysisResult, CaseFile, Finding } from '@akshi/contracts';
 import { maskPII } from '@akshi/engine';
 import { campaignFinding, campaignMatches } from './campaign';
 import { callerFindings, factsFrom, investmentHandleFindings } from './india';
+import { patternFindings, patternFloor } from './patterns';
 import { urlKey } from './classify';
 import {
   addSource,
@@ -130,15 +131,19 @@ export async function message(ctx: RunContext): Promise<string[]> {
         // India-specific warning signs about the sender; they explain, the score stays the engine's
         ...callerFindings(factsFrom(result), [evidenceId]),
         ...investmentHandleFindings(result, [evidenceId]),
+        // money mules, family on a new number, sextortion, loan threats: no engine signal exists
+        ...patternFindings(result, [evidenceId]),
       ]),
     );
+    const engineRisk = messageRisk(results.map((r) => r.result));
+    const floor = patternFloor(findings);
     return {
       summary:
         (findings.length
           ? `${plural(findings.length, 'warning sign')} in the text.`
           : 'No warning signs found in the text.') + leftOut(failed, 'text'),
       findings,
-      riskScore: messageRisk(results.map((r) => r.result)),
+      riskScore: floor === null || engineRisk === null ? engineRisk : Math.max(engineRisk, floor),
       change: (c) => ({
         ...entities(c),
         scanIds: union(

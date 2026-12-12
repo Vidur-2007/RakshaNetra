@@ -496,3 +496,24 @@ describe('loading', () => {
     expect(c.steps.map((s) => s.agent)).toEqual([...AGENT_IDS]);
   });
 });
+
+describe('scam patterns without an engine signal', () => {
+  it('a money-mule offer gets its finding and at least "suspicious"', async () => {
+    const { c } = await run(
+      { text: 'Earn 20000 a month from home. Rent your bank account to us, we pay commission.' },
+      fakeTools(),
+    );
+    expect(ids(c, 'message')).toContain('scam.money_mule');
+    expect(step(c, 'message').riskScore).toBeGreaterThanOrEqual(55);
+    expect(c.verdict).not.toBe('no_signs');
+  });
+
+  it('a sextortion threat makes the case a scam', async () => {
+    const { c } = await run(
+      { text: 'I have recorded your video call. Pay or I will send it to all your contacts.' },
+      fakeTools(),
+    );
+    expect(ids(c, 'message')).toContain('scam.sextortion');
+    expect(c.verdict).toBe('scam');
+  });
+});

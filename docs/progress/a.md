@@ -1,5 +1,16 @@
 # Progress log: Laptop A
 
+## Regional languages and new scam patterns (12 Dec 2026, 16:00 to 17:00)
+
+Features 1 to 5 from the team's feature list, on `feat/a-agents`.
+
+1. **Marathi, Tamil, Kannada, Malayalam and Gujarati rules.** New lexicon packs `packages/engine/src/rules/lexicons/{mr,ta,kn,ml,gu}.json`, 22 signals each (about 205 phrases), loaded lazily when their script appears (Marathi with Hindi on Devanagari). The engine now knows the Tamil, Kannada, Malayalam and Gujarati scripts (`detect/lang.ts`); language detection itself is unchanged (they stay `other`, since the app languages are frozen). Verb-final negation was extended to these scripts, and request phrases use the full imperative ("OTP சொல்லுங்கள்"), so "do not tell" forms never match.
+2. **Telugu and Bengali typed in Latin letters.** `te-latn.json` and `bn-latn.json` (core bundle, beside romanised Hindi), merged into `te` and `bn` by `loadLexicons()`.
+   - The on-device model was trained on en, hi, te, bn and Hinglish, so it scored these languages near 0 and halved the risk. `regionalLang()` (scripts, plus Marathi and romanised Telugu/Bengali marker words) now makes `analyze()` skip the model for them; the rules decide. Test: `packages/engine/test/regional.test.ts` (29: a scam and a genuine bank message per language, scam ≥ 70, genuine < 40, English untouched). Engine suite: 30 files, 395 tests.
+3. **Money-mule recruitment**, 4. **family on a "new number"**, 5. **sextortion and loan-recovery threats.** `packages/agents/src/patterns.ts`: concept combinations, never single words (for example private or edited photo + "send to your contacts"), in English, Hindi, Hinglish, Telugu, Bengali and romanised Telugu and Bengali. Findings `scam.money_mule` (warning), `scam.family_new_number` (warning with a money request, notice without), `scam.sextortion` and `scam.loan_harassment` (critical). Awareness texts ("beware", "1930", "never rent your account", "किराए पर मत दें") and messages the engine reads as safety advice are skipped. The message step's score gets a floor (55, or 70 for the threats), so such a message is never "No warning signs"; the SMS triage applies the same floor. Tests: `packages/agents/test/patterns.test.ts` (32) and two cases in `runCase.test.ts`.
+
+How to see it: start a case with "I have recorded your video call. Pay or I will send it to all your contacts." (Scam, with the sextortion finding), or paste a Tamil or romanised Telugu KYC message on `/check` or `/case/new`.
+
 ## Phase 6+ additions (12 Dec 2026, 14:45 to 15:45)
 
 Seven items, all done, each committed and pushed on `feat/a-agents` (a9242f8, 3c57654, a131c9c, 64bc229, 0ec2de1 with its fix 25830a4, d0a35e6, 6a0305d). Freeze checklist at 15:45: `npm run typecheck`, `npm run lint`, `npm test` (150 files, 1,450 tests) and `npm run build -w @akshi/web` pass. `git diff bootstrap` is empty for every frozen file, every `package.json` and `package-lock.json`; every file changed on this branch is in Laptop A's paths. The entry chunks hold no LangGraph, fflate, MiniSearch, three, transformers or c2pa; the SMS page and its sample are separate chunks. hi, te and bn have every key that en has in `features/agents/locales`. Not walked in a browser this time (see Known issues).
@@ -193,6 +204,10 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## Known issues
 
+- Regional packs (mr, ta, kn, ml, gu, te-latn, bn-latn) and the scam-pattern phrases in hi, te and bn were written by AI. They are marked `_review: pending` and need a native reader for each language before anyone relies on them. Only a handful of made-up messages per language were tested.
+- Tamil, Kannada, Malayalam and Gujarati texts get the rules only: no model score, and signal labels in the app language (the UI has en, hi, te, bn). Plain `/check` results show the engine signals; the `scam.*` pattern findings appear in cases and in the SMS triage only.
+- The scam-pattern findings have no "Why" link: no official source page was opened for them today. Their advice repeats 1930 and cybercrime.gov.in, as elsewhere.
+
 - Phase 6+ sources: the TRAI press release PDF (`PR_No.135of2025.pdf`) could not be read as text here, so the wording about 1600/1601 for banks and 140 for telemarketing comes from the brief, not from the PDF. Open it once before the demo. A TRAI press release list entry "TRAI extends use of the 1601-series … Phase-II" (PR No. 164 of 2026) was seen but not opened.
 - Phase 6+: no TRAI page on the SMS header suffixes (P, S, T, G) was found, so the "Why" link for header findings goes to a Zoho help page. Replace it if a TRAI or DLT page turns up.
 - Phase 6+: SEBI PR No. 64/2025 gives the category `.brk` for brokers (the brief said `bkr`); the code uses `brk` and `mf`.
@@ -240,6 +255,12 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 - The APK strings and the email strings in hi, te and bn were written by AI and need a native reader (`_review: pending`).
 
 ## Decisions
+
+Regional languages and patterns:
+
+- New languages are lexicon packs, not app languages: `LANGS` and `detectedLang` are frozen in contracts.
+- The model layer is skipped for text in a language it was not trained on; a near-zero score there was noise, not evidence.
+- New scam patterns are agent findings (contracts' SIGNAL_IDS are frozen). Unlike the India sender checks, they set a floor on the message step, because a sextortion or mule message with no engine signal would otherwise read "No warning signs found". The floors are 55 (Suspicious) and 70 (Scam), as `voiceRisk` already adds 10 for a demand pattern.
 
 Phase 6+:
 

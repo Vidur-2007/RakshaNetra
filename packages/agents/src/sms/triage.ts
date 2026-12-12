@@ -2,6 +2,8 @@
 import type { AnalysisResult, Finding, Verdict } from '@akshi/contracts';
 import { callerFindings, factsFrom } from '../india';
 import { investmentHandleFindings } from '../india/valid';
+import { patternFindings, patternFloor } from '../patterns';
+import { SCAM_AT, SUSPICIOUS_AT } from '../reconcile';
 import type { BackupSms } from './backup';
 
 export const TOP_N = 20;
@@ -13,7 +15,7 @@ export interface TriageRow {
   risk: number;
   verdict: Verdict;
   category: AnalysisResult['category'];
-  /** sender and payment checks (ids `india.*`) */
+  /** sender and payment checks (ids `india.*`) and scam patterns (`scam.*`) */
   findings: Finding[];
 }
 
@@ -26,13 +28,22 @@ export function triageRow(
   >,
 ): TriageRow {
   const facts = factsFrom(r, { sender: sms.address, channel: 'sms' });
+  const patterns = patternFindings(r);
+  const floor = patternFloor(patterns) ?? 0;
+  const risk = Math.max(r.riskScore, floor);
   return {
     index,
     sms,
-    risk: r.riskScore,
-    verdict: r.verdict,
+    risk,
+    // a pattern floor can lift the engine's verdict, as it does for the message step in a case
+    verdict:
+      risk >= SCAM_AT
+        ? 'scam'
+        : risk >= SUSPICIOUS_AT && r.verdict === 'no_signs'
+          ? 'suspicious'
+          : r.verdict,
     category: r.category,
-    findings: [...callerFindings(facts), ...investmentHandleFindings(r)].filter(
+    findings: [...patterns, ...callerFindings(facts), ...investmentHandleFindings(r)].filter(
       (f) => f.level !== 'info',
     ),
   };
