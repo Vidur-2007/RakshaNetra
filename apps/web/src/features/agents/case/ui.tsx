@@ -1,4 +1,5 @@
 /** Small pieces the case and payment pages share. */
+import { sourceFor } from '@akshi/agents';
 import type { Evidence, EvidenceKind, Finding } from '@akshi/contracts';
 import {
   AudioLines,
@@ -148,6 +149,8 @@ export function FindingItem({ finding }: { finding: Finding }) {
   const { t, i18n } = useTranslation('agents');
   const lang = useAppStore((s) => s.lang);
   const text = findingText(finding, lang, i18n);
+  // India-specific rules cite where they come from
+  const source = sourceFor(finding.id);
   return (
     <li className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
       <span
@@ -161,6 +164,17 @@ export function FindingItem({ finding }: { finding: Finding }) {
           {text.title}
         </p>
         {text.detail && <p className="mt-0.5 text-sm break-words text-text-2">{text.detail}</p>}
+        {source && (
+          <a
+            href={source}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-0.5 inline-block text-sm text-brand underline underline-offset-2"
+            aria-label={t('source.whyLabel')}
+          >
+            {t('source.why')}
+          </a>
+        )}
       </div>
     </li>
   );

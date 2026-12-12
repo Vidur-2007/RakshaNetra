@@ -6,6 +6,7 @@ import {
   MessagesSquare,
   Plus,
   ScanSearch,
+  PhoneCall,
   Shuffle,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -132,6 +133,7 @@ function Tools() {
   const tools = [
     { to: '/case/new', icon: MessagesSquare, key: 'chat' },
     { to: '/case/robustness', icon: Shuffle, key: 'lab' },
+    { to: '/case/caller', icon: PhoneCall, key: 'caller' },
   ] as const;
   return (
     <section className="mt-10" aria-labelledby="case-tools">

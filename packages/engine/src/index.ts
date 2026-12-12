@@ -36,6 +36,7 @@ export {
 export { isWeakOcr, WEAK_OCR_CONFIDENCE, WEAK_OCR_MIN_CHARS } from './ocr/quality';
 export { brandsNamed, foreignBrands, siteOf } from './claims/page';
 export type { Brand } from './links/registry';
+export { BRANDS } from './links/registry';
 export { signalText, categoryText, actionText, stageText } from './i18n';
 export { TACTICS, tacticText, type Tactic } from './i18n';
 export {

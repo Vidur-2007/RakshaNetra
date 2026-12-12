@@ -540,7 +540,9 @@
     "chat": "Check a WhatsApp chat",
     "chatHint": "Add an exported chat (.txt or .zip) and see the message where it turned.",
     "lab": "Robustness lab",
-    "labHint": "Disguise a message 30 ways and see how many disguises the checks still catch."
+    "labHint": "Disguise a message 30 ways and see how many disguises the checks still catch.",
+    "caller": "Check a caller or SMS sender",
+    "callerHint": "A number or an SMS header such as VM-SBIBNK-S: does it fit who the message claims to be?"
   },
   "lab": {
     "title": "Robustness lab",
@@ -571,6 +573,45 @@
       "punctuation": "Marks inside words",
       "homoglyph_zero_width": "Lookalikes and invisible characters",
       "digits_spacing_hinglish": "Hindi, spacing and digits"
+    }
+  },
+  "source": {
+    "why": "Why",
+    "whyLabel": "Why: the rule this check is based on (opens the source)"
+  },
+  "caller": {
+    "title": "Caller and SMS sender check",
+    "intro": "Type the number that called or messaged you, or the SMS sender (like VM-SBIBNK-S), and paste the message if you have it. These are warning signs, not proof.",
+    "channel": "How did it reach you?",
+    "via": {
+      "sms": "SMS",
+      "call": "Call",
+      "whatsapp": "WhatsApp"
+    },
+    "sender": "Number or SMS sender",
+    "message": "The message (optional)",
+    "run": "Check the sender",
+    "useSample": "Use a sample",
+    "privacy": "Checked on this device. Nothing is sent anywhere.",
+    "running": "Checking…",
+    "failed": "This check could not finish. Try again.",
+    "none": "No warning signs found in the sender. That does not make the message trustworthy: still never share an OTP or PIN.",
+    "note": "Banks, the police and government offices never ask for an OTP, PIN or a payment to \"verify\" you. Call back only on a number from your card, passbook or the official website.",
+    "header": "SMS header {{header}}, {{kind}}",
+    "headerKind": {
+      "promotional": "promotional (-P)",
+      "service": "service (-S)",
+      "transactional": "transactional (-T)",
+      "government": "government (-G)",
+      "none": "no suffix"
+    },
+    "kind": {
+      "service": "1600-series service number",
+      "telemarketing": "140-series telemarketing number",
+      "mobile": "Ordinary mobile number",
+      "toll_free": "Toll-free number",
+      "foreign": "Foreign number",
+      "other": "Landline or other number"
     }
   }
 }

@@ -1,0 +1,9 @@
+/** India-specific checks: callers, SMS sender headers and SEBI @valid UPI handles. */
+export { callerFindings, claimedAuthority, factsFrom, readSender } from './checks';
+export type { CallerFacts, Channel, SenderReading } from './checks';
+export { headerBrands, headerIn, parseHeader } from './header';
+export type { HeaderCategory, SenderHeader } from './header';
+export { classifyNumber, numbersIn } from './phone';
+export type { IndianNumber, NumberKind } from './phone';
+export { FINDING_SOURCES, SOURCES, sourceFor } from './sources';
+export type { SourceId } from './sources';
