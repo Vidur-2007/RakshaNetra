@@ -17,8 +17,10 @@ import {
   centerCropGray,
   fft2dMagnitudeShifted,
   frequencySignal,
+  logMagnitudeImage,
   periodicPeakMetric,
 } from './image/frequency';
+import { aiImageScore, aiModelSignal } from './image/model';
 
 export interface MediaProgress {
   stage: string;
@@ -110,13 +112,26 @@ export async function analyzeImage(file: Blob, opts?: MediaOptions): Promise<Med
   report(opts, 'ela', 75);
 
   const freqSignal = frequencySignalOf(pixels, decoded.width, decoded.height);
-  report(opts, 'frequency', 90);
+  report(opts, 'frequency', opts?.useModel ? 80 : 90);
 
+  let aiScore: number | null = null;
+  let aiModel: string | null = null;
+  if (opts?.useModel) {
+    const modelResult = await aiImageScore(decoded.canvas, {
+      onProgress: (p) => report(opts, p.stage, p.pct),
+    });
+    aiScore = modelResult.aiScore;
+    aiModel = modelResult.aiModel;
+  }
+  report(opts, 'model', 95);
+
+  const modelSignal = aiModelSignal(aiScore);
   const signals: MediaSignal[] = [
     ...exifResult.signals,
     ...c2paResult.signals,
     ...(elaResult.signal ? [elaResult.signal] : []),
     ...(freqSignal ? [freqSignal] : []),
+    ...(modelSignal ? [modelSignal] : []),
   ];
   const level = aggregateLevel(signals, true);
   report(opts, 'done', 100);
@@ -132,8 +147,8 @@ export async function analyzeImage(file: Blob, opts?: MediaOptions): Promise<Med
     durationSec: null,
     exif: exifResult.exif,
     c2pa: c2paResult.c2pa,
-    aiScore: null,
-    aiModel: null,
+    aiScore,
+    aiModel,
     frames: [],
     signals,
     level,
@@ -192,11 +207,11 @@ export async function elaHotspots(file: Blob, _opts?: { signal?: AbortSignal }):
 }
 
 /**
- * Dev-only: the ELA diff heatmap for visual inspection (Phase 1 verification harness,
- * docs/progress/c.md). Not part of the frozen SPEC.md §7.2 contract; the real Media Lab (Phase 2)
- * will render this from inside `analyzeImage`'s own pipeline instead of a separate call.
+ * The ELA diff heatmap for the Media Lab's overlay. Not part of the frozen SPEC.md §7.2 contract
+ * (there is no heatmap field on `MediaReport`): the page calls this alongside `analyzeImage` to
+ * get the pixels to draw.
  */
-export async function debugElaHeatmap(
+export async function elaHeatmap(
   file: Blob,
 ): Promise<{ heatmap: Uint8ClampedArray; width: number; height: number } | null> {
   const decoded = await decodeImage(file);
@@ -206,4 +221,23 @@ export async function debugElaHeatmap(
   const elaResult = await runEla(decoded, pixels, detectFormat(file.type), false);
   if (!elaResult.heatmap) return null;
   return { heatmap: elaResult.heatmap, width: decoded.width, height: decoded.height };
+}
+
+/**
+ * The frequency-view spectrum image for the Media Lab's "Experimental" panel. Not part of the
+ * frozen SPEC.md §7.2 contract, for the same reason as `elaHeatmap`. null when the image is
+ * smaller than the 256x256 analysis crop.
+ */
+export async function frequencySpectrum(
+  file: Blob,
+): Promise<{ image: Uint8ClampedArray; size: number } | null> {
+  const decoded = await decodeImage(file);
+  if (!decoded) return null;
+  const pixels = readPixels(decoded);
+  if (!pixels) return null;
+  const gray = centerCropGray(pixels, decoded.width, decoded.height);
+  if (!gray) return null;
+  const size = Math.sqrt(gray.length);
+  const magnitude = fft2dMagnitudeShifted(gray, size);
+  return { image: logMagnitudeImage(magnitude, size), size };
 }
