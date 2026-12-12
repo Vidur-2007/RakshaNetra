@@ -1,6 +1,6 @@
 import { anythingChecked } from '@akshi/agents';
 import type * as Agents from '@akshi/agents';
-import { AGENT_IDS, CaseFileSchema, sha256Hex, type CaseFile } from '@akshi/contracts';
+import { AGENT_IDS, BRAND, CaseFileSchema, sha256Hex, type CaseFile } from '@akshi/contracts';
 import fixture from '@akshi/contracts/fixtures/snow/case-digital-arrest.json';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { domAnimation, LazyMotion } from 'motion/react';
@@ -156,7 +156,7 @@ describe('case evidence', () => {
   it('prints the full hash of every input', async () => {
     seedCase(sample);
     show(`${sampleUrl}?print=1`);
-    await screen.findByText('RakshaNetra case report');
+    await screen.findByText(`${BRAND.name} case report`);
     const sheet = document.querySelector('.print-sheet')!;
     expect(sample.inputs.length).toBeGreaterThan(1);
     for (const e of sample.inputs) expect(sheet.textContent).toContain(e.sha256);
