@@ -7,6 +7,7 @@ import { createContext } from './context';
 import { createStore } from './store';
 import type { Toolbox } from './toolbox';
 import type { CaseInput } from './types';
+import type { TraceSink } from './trace';
 
 export type { Toolbox } from './toolbox';
 export type { CaseInput, EarlierCase } from './types';
@@ -18,6 +19,16 @@ export type { AgentRisk, CheckingAgent, ScoreExplanation, ScoreStep, ScoreStepId
 export { anythingChecked, templateSummary } from './summary';
 export * from './india';
 export * from './lookalike';
+export {
+  createTrace,
+  traceFor,
+  traceTools,
+  TRACE_MAX_CHARS,
+  TraceSchema,
+  type TracedAgent,
+  type TraceEntry,
+  type TraceSink,
+} from './trace';
 export * from './email';
 export * from './payment';
 export {
@@ -84,11 +95,17 @@ export type {
  * marks its own step and the case still completes. Rejects only when aborted (with the signal's
  * reason) or when the agents cannot load; one last update then ends the open steps.
  */
+export interface RunOptions {
+  /** receives every tool call the agents make (see trace.ts); the CaseFile is unchanged */
+  trace?: TraceSink;
+}
+
 export async function runCase(
   input: CaseInput,
   tools: Toolbox,
   onUpdate: (c: CaseFile) => void,
   signal?: AbortSignal,
+  options: RunOptions = {},
 ): Promise<CaseFile> {
   signal?.throwIfAborted();
   const store = createStore(input.title ?? 'New case', () => tools.now(), onUpdate);
@@ -100,7 +117,9 @@ export async function runCase(
     onAbort = () => reject(signal?.reason);
     signal?.addEventListener('abort', onAbort, { once: true });
   });
-  const run = import('./graph').then((g) => g.runGraph(createContext(input, tools, store, signal)));
+  const run = import('./graph').then((g) =>
+    g.runGraph(createContext(input, tools, store, signal, options.trace)),
+  );
   try {
     await Promise.race([run, aborted]);
     return store.current();

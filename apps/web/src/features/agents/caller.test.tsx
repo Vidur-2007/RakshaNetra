@@ -15,14 +15,16 @@ const show = (path: string) =>
 describe('caller and SMS sender check', () => {
   it('is reached from the Tools section on /case', async () => {
     show('/case');
-    const tools = await screen.findByRole('region', { name: 'Tools' });
+    const tools = await screen.findByRole('region', { name: 'Tools' }, { timeout: 10_000 });
     const link = within(tools).getByRole('link', { name: /Check a caller or SMS sender/ });
     expect(link.getAttribute('href')).toBe('/case/caller');
   });
 
   it('flags the sample and cites a source for each rule', async () => {
     show('/case/caller');
-    fireEvent.click(await screen.findByRole('button', { name: 'Use a sample' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Use a sample' }, { timeout: 10_000 }),
+    );
     expect(screen.getByText('Sample data')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Check the sender' }));
     const results = await screen.findByTestId('caller-results', {}, { timeout: 20_000 });

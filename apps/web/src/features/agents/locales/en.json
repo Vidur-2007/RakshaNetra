@@ -497,7 +497,8 @@
     "copyFailed": "Could not copy. Select the text and copy it yourself.",
     "share": "Share",
     "reset": "Undo my changes",
-    "human": "Nothing is sent by itself. You decide what to send, and to whom."
+    "human": "Nothing is sent by itself. You decide what to send, and to whom.",
+    "draftLang": "Write the drafts in"
   },
   "chat": {
     "newHint": "WhatsApp chats: open the chat in WhatsApp, choose More, then Export chat, and add the .txt or .zip file here.",
@@ -716,5 +717,15 @@
       "notUpi": "That QR is not a UPI payment QR.",
       "failed": "The picture could not be read. Try again."
     }
+  },
+  "summaryLang": "Summary in",
+  "trace": {
+    "title_one": "Trace: {{count}} tool call",
+    "title_other": "Trace: {{count}} tool calls",
+    "ok": "done",
+    "failed": "failed",
+    "ms": "{{ms}} ms",
+    "in": "in:",
+    "out": "out:"
   }
 }

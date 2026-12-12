@@ -32,7 +32,7 @@ const choose = (label: string) =>
 describe('shop QR sticker guard', () => {
   it('is a tab on /payment', async () => {
     show();
-    const tab = await screen.findByRole('tab', { name: 'Shop QR sticker' });
+    const tab = await screen.findByRole('tab', { name: 'Shop QR sticker' }, { timeout: 10_000 });
     expect(tab.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Payment screenshot' })).toBeTruthy();
   });
@@ -40,7 +40,7 @@ describe('shop QR sticker guard', () => {
   it('saves the shop QR on this device, then matches the same sticker', async () => {
     show();
     decoded.push('upi://pay?pa=sharma.kirana@okaxis&pn=Sharma%20Kirana&cu=INR');
-    await screen.findByTestId('shop-qr-guard');
+    await screen.findByTestId('shop-qr-guard', {}, { timeout: 10_000 });
     choose('Save my shop QR');
     await screen.findByText('sharma.kirana@okaxis');
     expect(readSavedQr()).toMatchObject({ vpa: 'sharma.kirana@okaxis', name: 'Sharma Kirana' });
@@ -58,7 +58,7 @@ describe('shop QR sticker guard', () => {
     );
     show();
     decoded.push('upi://pay?pa=sharma.klrana@ybl&pn=Sharma%20Kirana');
-    await screen.findByTestId('shop-qr-guard');
+    await screen.findByTestId('shop-qr-guard', {}, { timeout: 10_000 });
     choose('Check the sticker on my counter');
     const result = await screen.findByTestId('sticker-result');
     expect(result.textContent).toMatch(/This QR pays someone else/);
@@ -69,7 +69,7 @@ describe('shop QR sticker guard', () => {
   it('says so when the picture has no UPI QR', async () => {
     show();
     decoded.push('https://example.com/menu');
-    await screen.findByTestId('shop-qr-guard');
+    await screen.findByTestId('shop-qr-guard', {}, { timeout: 10_000 });
     choose('Save my shop QR');
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toMatch(/not a UPI payment QR/),

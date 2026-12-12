@@ -3,6 +3,7 @@ import type { AgentId, AgentStep, CaseFile, Evidence, Finding } from '@akshi/con
 import type { TextKind } from './classify';
 import type { CaseStore } from './store';
 import type { Toolbox } from './toolbox';
+import { traceTools, type TracedAgent, type TraceSink } from './trace';
 import type { CaseInput } from './types';
 
 export interface TextItem {
@@ -42,6 +43,13 @@ export interface RunContext {
   store: CaseStore;
   signal: AbortSignal | undefined;
   work: Work;
+  /** receives every tool call, when the caller keeps a trace */
+  trace?: TraceSink;
+}
+
+/** The context one agent runs with: its tool calls are traced under its name. */
+export function forAgent(ctx: RunContext, agent: TracedAgent): RunContext {
+  return ctx.trace ? { ...ctx, tools: traceTools(ctx.tools, agent, ctx.trace) } : ctx;
 }
 
 export function createContext(
@@ -49,12 +57,14 @@ export function createContext(
   tools: Toolbox,
   store: CaseStore,
   signal?: AbortSignal,
+  trace?: TraceSink,
 ): RunContext {
   return {
     input,
     tools,
     store,
     signal,
+    ...(trace ? { trace } : {}),
     work: {
       texts: [],
       payments: [],

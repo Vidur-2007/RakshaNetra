@@ -11,7 +11,7 @@
  * own subgraph: as plain nodes, the link agent would wait for a slow voice note.
  */
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph/web';
-import type { RunContext } from './context';
+import { forAgent, type RunContext } from './context';
 import * as nodes from './nodes';
 import { planner, type Branch } from './planner';
 
@@ -24,15 +24,16 @@ const State = Annotation.Root({
 const AFTER_PLANNING = ['text', 'payment', 'media', 'voice', 'intel'] as const;
 
 function buildGraph(ctx: RunContext) {
-  const run = (agent: (ctx: RunContext) => Promise<void>) => async () => {
-    await agent(ctx);
-    return {};
-  };
+  const run =
+    (agent: (ctx: RunContext) => Promise<void>, id: Parameters<typeof forAgent>[1]) => async () => {
+      await agent(forAgent(ctx, id));
+      return {};
+    };
 
   const text = new StateGraph(State)
-    .addNode('message', async () => ({ urls: await nodes.message(ctx) }))
+    .addNode('message', async () => ({ urls: await nodes.message(forAgent(ctx, 'message')) }))
     .addNode('link', async (s) => {
-      await nodes.link(ctx, s.urls);
+      await nodes.link(forAgent(ctx, 'link'), s.urls);
       return {};
     })
     .addNode('noLink', () => {
@@ -46,14 +47,14 @@ function buildGraph(ctx: RunContext) {
     .compile();
 
   return new StateGraph(State)
-    .addNode('planner', async () => ({ branches: await planner(ctx) }))
+    .addNode('planner', async () => ({ branches: await planner(forAgent(ctx, 'planner')) }))
     .addNode('text', text)
-    .addNode('payment', run(nodes.payment))
-    .addNode('media', run(nodes.media))
-    .addNode('voice', run(nodes.voice))
-    .addNode('intel', run(nodes.intel))
-    .addNode('reconciler', run(nodes.reconciler))
-    .addNode('summary', run(nodes.summary))
+    .addNode('payment', run(nodes.payment, 'payment'))
+    .addNode('media', run(nodes.media, 'media'))
+    .addNode('voice', run(nodes.voice, 'voice'))
+    .addNode('intel', run(nodes.intel, 'intel'))
+    .addNode('reconciler', run(nodes.reconciler, 'reconciler'))
+    .addNode('summary', run(nodes.summary, 'summary'))
     .addEdge(START, 'planner')
     .addConditionalEdges('planner', (s) => (s.branches.length ? s.branches : ['intel' as const]), [
       ...AFTER_PLANNING,

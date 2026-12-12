@@ -1,6 +1,6 @@
 /** Small pieces the case and payment pages share. */
 import { sourceFor } from '@akshi/agents';
-import type { Evidence, EvidenceKind, Finding } from '@akshi/contracts';
+import type { Evidence, EvidenceKind, Finding, Lang } from '@akshi/contracts';
 import {
   AudioLines,
   CircleAlert,
@@ -21,6 +21,7 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CaseFile } from '@akshi/contracts';
+import { UI_LANGS } from '@/lib/langs';
 import { VERDICT_COLOR, VERDICT_ICON } from '@/lib/risk';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -217,6 +218,46 @@ export function Note({ children, icon: Icon }: { children: ReactNode; icon: Luci
     <div className="flex items-start gap-2.5 rounded-card border border-glass-border bg-surface-2 p-3 text-sm text-text">
       <Icon className="mt-0.5 size-4 shrink-0 text-text-2" aria-hidden />
       <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+/** Each language written in itself, as language pickers show them. */
+const ENDONYM: Record<Lang, string> = { en: 'English', hi: 'हिन्दी', te: 'తెలుగు', bn: 'বাংলা' };
+
+/** Picks the language of one piece of text (a summary, the drafts), not of the whole app. */
+export function LangPicker({
+  value,
+  onChange,
+  label,
+}: {
+  value: Lang;
+  onChange: (lang: Lang) => void;
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1.5">
+      <span className="text-sm text-text-2" aria-hidden>
+        {label}
+      </span>
+      {UI_LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          role="radio"
+          aria-checked={value === l}
+          lang={l}
+          onClick={() => onChange(l)}
+          className={cn(
+            'inline-flex min-h-9 items-center rounded-chip border px-2.5 text-sm transition-colors outline-none focus-visible:outline-2 focus-visible:outline-brand',
+            value === l
+              ? 'border-brand bg-brand/10 text-text'
+              : 'border-glass-border bg-surface text-text-2 hover:bg-surface-2',
+          )}
+        >
+          {ENDONYM[l]}
+        </button>
+      ))}
     </div>
   );
 }

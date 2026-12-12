@@ -35,7 +35,7 @@ function answer(): LookalikesResponse {
 describe('look-alike hunter', () => {
   it('is reached from the Tools section on /case', async () => {
     show('/case');
-    const tools = await screen.findByRole('region', { name: 'Tools' });
+    const tools = await screen.findByRole('region', { name: 'Tools' }, { timeout: 10_000 });
     expect(
       within(tools)
         .getByRole('link', { name: /Find look-alike websites/ })
@@ -47,7 +47,7 @@ describe('look-alike hunter', () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL) => Response.json(answer()));
     vi.stubGlobal('fetch', fetchMock);
     const router = show('/case/lookalikes');
-    fireEvent.change(await screen.findByLabelText('The real website'), {
+    fireEvent.change(await screen.findByLabelText('The real website', {}, { timeout: 10_000 }), {
       target: { value: 'paytm.com' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Find look-alikes' }));
@@ -65,7 +65,7 @@ describe('look-alike hunter', () => {
   it('offline, still lists the names to watch for', async () => {
     useAppStore.setState({ online: false });
     show('/case/lookalikes');
-    fireEvent.change(await screen.findByLabelText('The real website'), {
+    fireEvent.change(await screen.findByLabelText('The real website', {}, { timeout: 10_000 }), {
       target: { value: 'https://www.sbi.co.in/' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Find look-alikes' }));

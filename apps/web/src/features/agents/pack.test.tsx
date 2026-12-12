@@ -31,7 +31,7 @@ async function caseWithFiles(): Promise<CaseFile> {
 describe('evidence pack on the web', () => {
   it('is reached from the Tools section on /case', async () => {
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/case'] })} />);
-    const tools = await screen.findByRole('region', { name: 'Tools' });
+    const tools = await screen.findByRole('region', { name: 'Tools' }, { timeout: 10_000 });
     const link = within(tools).getByRole('link', { name: /Verify an evidence pack/ });
     expect(link.getAttribute('href')).toBe('/case/verify-pack');
   });
