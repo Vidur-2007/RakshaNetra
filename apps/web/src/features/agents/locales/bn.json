@@ -564,7 +564,9 @@
       "telemarketing_otp": "টেলিমার্কেটিং নম্বর OTP, PIN বা KYC চাইছে",
       "service_number": "নিবন্ধিত পরিষেবা-কল নম্বর (1600 সিরিজ); তবুও OTP বা PIN কখনো জানাবেন না",
       "promo_header_sensitive": "প্রচারমূলক SMS আপনার অ্যাকাউন্ট, OTP, KYC বা পেমেন্ট নিয়ে জিজ্ঞাসা করছে",
-      "header_brand_mismatch": "SMS হেডারে অন্য ব্র্যান্ডের নাম"
+      "header_brand_mismatch": "SMS হেডারে অন্য ব্র্যান্ডের নাম",
+      "investment_not_valid_handle": "এমন UPI ID-তে বিনিয়োগের পেমেন্ট, যা SEBI-র @valid হ্যান্ডেল নয়",
+      "valid_handle": "নিবন্ধিত মধ্যস্থতাকারীর UPI ফরম্যাট (@valid); SEBI Check-এ সংস্থাটি নিশ্চিত করুন"
     }
   },
   "why": {

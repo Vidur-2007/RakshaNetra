@@ -6,7 +6,7 @@
 import type { AnalysisResult, CaseFile, Finding } from '@akshi/contracts';
 import { maskPII } from '@akshi/engine';
 import { campaignFinding, campaignMatches } from './campaign';
-import { callerFindings, factsFrom } from './india';
+import { callerFindings, factsFrom, investmentHandleFindings } from './india';
 import { urlKey } from './classify';
 import {
   addSource,
@@ -129,6 +129,7 @@ export async function message(ctx: RunContext): Promise<string[]> {
         ...messageFindings(result, evidenceId),
         // India-specific warning signs about the sender; they explain, the score stays the engine's
         ...callerFindings(factsFrom(result), [evidenceId]),
+        ...investmentHandleFindings(result, [evidenceId]),
       ]),
     );
     return {

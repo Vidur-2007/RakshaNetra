@@ -7,3 +7,12 @@ export { classifyNumber, numbersIn } from './phone';
 export type { IndianNumber, NumberKind } from './phone';
 export { FINDING_SOURCES, SOURCES, sourceFor } from './sources';
 export type { SourceId } from './sources';
+export {
+  investmentHandleFindings,
+  isInvestmentPitch,
+  normalizeVpa,
+  payeesOf,
+  readHandle,
+  VALID_CATEGORIES,
+} from './valid';
+export type { HandleReading, ValidHandle } from './valid';
