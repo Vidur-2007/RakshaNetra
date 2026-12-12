@@ -498,5 +498,23 @@
     "share": "Share",
     "reset": "Undo my changes",
     "human": "Nothing is sent by itself. You decide what to send, and to whom."
+  },
+  "chat": {
+    "newHint": "WhatsApp chats: open the chat in WhatsApp, choose More, then Export chat, and add the .txt or .zip file here.",
+    "trySample": "Try a sample WhatsApp chat",
+    "sampleNote": "A made-up chat that turns into a job scam. It is labelled Sample data.",
+    "sampleFile": "Sample WhatsApp chat.txt",
+    "title": "Chat timeline",
+    "hint": "Every message checked on its own, on this device, in order. The turning point is the first message with risk 40 or more.",
+    "loading": "Reading the chat…",
+    "progress": "Checked {{done}} of {{total}} messages…",
+    "missing": "The chat file is not stored on this device, so its timeline cannot be shown.",
+    "unreadable": "No messages could be read from this chat file.",
+    "turning": "Turning point: message {{n}} of {{total}}, sent {{when}}, risk {{score}}.",
+    "turningLabel": "Turning point",
+    "noTurning": "No single message reached risk 40. The whole chat was still checked together above.",
+    "jump": "Show the turning point",
+    "risk": "Risk {{score}}",
+    "limited": "Only the first {{max}} messages are checked here."
   }
 }

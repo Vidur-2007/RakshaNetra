@@ -66,7 +66,8 @@ async function keepBlob(caseId: string, evidenceId: string, blob: Blob): Promise
   }
 }
 
-async function readBlob(evidenceId: string): Promise<Blob | null> {
+/** The stored original of an input (this tab's copy without IndexedDB); null when not kept. */
+export async function readBlob(evidenceId: string): Promise<Blob | null> {
   try {
     const stored = await (await loadDb()).evidenceBlobs.get(evidenceId);
     if (stored) return stored.blob;
@@ -112,7 +113,10 @@ async function saveOriginals(c: CaseFile, hashes: Promise<Map<string, Blob>>): P
  * Starts checking and resolves with the new case's id as soon as it exists; the checks go on.
  * Rejects only when the agents could not be loaded.
  */
-export async function startCase(input: CaseInput): Promise<string> {
+export async function startCase(
+  input: CaseInput,
+  opts: { sample?: boolean } = {},
+): Promise<string> {
   const [{ runCase }, { createToolbox }, earlierCases] = await Promise.all([
     loadAgents(),
     import('../toolbox'),
@@ -124,7 +128,9 @@ export async function startCase(input: CaseInput): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     let id: string | null = null;
     let blobsSaved: Promise<void> | null = null;
-    const onUpdate = (c: CaseFile) => {
+    const onUpdate = (update: CaseFile) => {
+      // made-up inputs, such as the sample chat, keep the Sample data label
+      const c = opts.sample ? { ...update, sample: true } : update;
       if (id === null) {
         id = c.id;
         running.add(id);

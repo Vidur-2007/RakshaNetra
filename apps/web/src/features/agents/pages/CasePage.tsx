@@ -20,6 +20,7 @@ import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { AgentTabs } from '../case/AgentTabs';
 import { CaseActions } from '../case/CaseActions';
+import { ChatTimelines } from '../case/ChatTimeline';
 import { EvidenceList } from '../case/EvidenceList';
 import { NextSteps } from '../case/NextSteps';
 import { PrintReport } from '../case/PrintReport';
@@ -145,6 +146,7 @@ function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
             <Section title={t('timeline.title')} hint={t('timeline.hint')} className="order-3">
               <Timeline c={c} />
             </Section>
+            <ChatTimelines c={c} className="order-4" />
             <Section title={t('details.title')} className="order-4">
               <AgentTabs c={c} scans={scans} />
             </Section>

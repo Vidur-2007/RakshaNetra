@@ -6,6 +6,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": ["src", "src/**/*.json", "data/*.json", "test"],
+  "include": ["src", "src/**/*.json", "data/*.json", "fixtures", "test"],
   "references": [{ "path": "../contracts" }, { "path": "../engine" }, { "path": "../media" }]
 }

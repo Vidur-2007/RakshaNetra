@@ -41,6 +41,10 @@ export type {
 export const loadSimilar = () => import('./similar');
 export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './similar';
 
+/** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
+export const loadChat = () => import('./chat');
+export type { ChatFormat, ChatMessage, DateOrder, ParsedChat } from './chat';
+
 /** The APK permission reader, with fflate, loads only on its page. */
 export const loadApk = () => import('./apk');
 export type {

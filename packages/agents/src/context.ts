@@ -32,6 +32,8 @@ export interface Work {
   entitySources: Map<string, Set<string>>;
   /** blocked entities, or the inputs that contain a blocked website */
   blocklisted: Set<string>;
+  /** WhatsApp exports among the inputs */
+  chats: { evidenceId: string; messages: number; people: number }[];
 }
 
 export interface RunContext {
@@ -64,6 +66,7 @@ export function createContext(
       linkSources: new Map(),
       entitySources: new Map(),
       blocklisted: new Set(),
+      chats: [],
     },
   };
 }
