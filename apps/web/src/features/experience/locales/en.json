@@ -234,5 +234,66 @@
       "body": "Call 1930, the national cybercrime helpline. The first hours matter most.",
       "cta": "Get help now"
     }
+  },
+  "graph": {
+    "title": "3D scam network",
+    "titleA": "The network",
+    "titleEm": "behind the scams.",
+    "sub": "Phone numbers, UPI IDs and websites from your checks and cases, joined to sample scam campaigns. Bigger nodes connect more; colours are clusters.",
+    "sample": "Sample data",
+    "sampleNote": "Campaigns, indicators, campaign messages and the sample cases are sample data. Nodes from your own checks are marked as yours.",
+    "seededNote": "No cases on this device yet, so the two sample cases stand in.",
+    "stats": {
+      "nodes": "Nodes",
+      "links": "Links",
+      "clusters": "Clusters"
+    },
+    "loading": "Building the network…",
+    "failed": "The network did not load.",
+    "retry": "Try again",
+    "filters": "Show node types",
+    "mineOnly": "Only my checks",
+    "mineEmpty": "Nothing of your own yet. Check a message or open a case and it appears here.",
+    "checkNow": "Check something",
+    "type": {
+      "phone": "Phone numbers",
+      "upi": "UPI IDs",
+      "domain": "Websites",
+      "case": "Cases",
+      "scan": "Your checks",
+      "campaign": "Campaigns"
+    },
+    "typeOne": {
+      "phone": "Phone number",
+      "upi": "UPI ID",
+      "domain": "Website",
+      "case": "Case",
+      "scan": "Check",
+      "campaign": "Campaign"
+    },
+    "capped": "Showing the {{shown}} most connected of {{total}} nodes.",
+    "view2d": "2D view",
+    "view2dHint": "Shown in 2D on this device: low power, reduced motion or no 3D graphics.",
+    "hint": "Drag to turn, scroll to zoom, click a node for details.",
+    "hint2d": "Drag to move, scroll to zoom, click a node for details.",
+    "focusNote": "Showing the cluster around this case.",
+    "caseMissing": "That case is not on this device.",
+    "top": "Most connected",
+    "legend": "Shapes",
+    "panel": {
+      "close": "Close",
+      "yours": "From your checks",
+      "sampleData": "Sample data",
+      "cluster": "Cluster {{n}}",
+      "connections_one": "{{count}} connection",
+      "connections_other": "{{count}} connections",
+      "campaigns": "Campaigns",
+      "messages_one": "In {{count}} sample message",
+      "messages_other": "In {{count}} sample messages",
+      "scans": "Your checks",
+      "cases": "Cases",
+      "openScan": "Open check",
+      "openCase": "Open case"
+    }
   }
 }

@@ -8,13 +8,14 @@ const Placeholder = lazy(() => import('./pages/Placeholder'));
 const CheckPage = lazy(() => import('./pages/CheckPage'));
 const RehearsalListPage = lazy(() => import('./pages/RehearsalListPage'));
 const RehearsalSessionPage = lazy(() => import('./pages/RehearsalSessionPage'));
+const GraphPage = lazy(() => import('./pages/GraphPage'));
 const soon = (navKey: string) => createElement(Placeholder, { navKey });
 
 export const routes: RouteObject[] = [
   { path: 'check', element: createElement(CheckPage) },
   { path: 'rehearsal', element: createElement(RehearsalListPage) },
   { path: 'rehearsal/:id', element: createElement(RehearsalSessionPage) },
-  { path: 'graph', element: soon('graph') },
+  { path: 'graph', element: createElement(GraphPage) },
   { path: 'guardian', element: soon('guardian') },
 ];
 
