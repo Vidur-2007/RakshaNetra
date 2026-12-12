@@ -551,7 +551,9 @@
     "sms": "Sort an SMS inbox",
     "smsHint": "Open an SMS backup file and see the 20 riskiest messages first, with sender checks.",
     "office": "Check a PDF, Word, Excel or PowerPoint file",
-    "officeHint": "Before you open an attachment: macros, hidden code and programs, and signs a statement or notice was edited."
+    "officeHint": "Before you open an attachment: macros, hidden code and programs, and signs a statement or notice was edited.",
+    "recovery": "Lost money? Recovery steps",
+    "recoveryHint": "What to do, in order, with the time each step is due: 1930, your bank, the complaint, follow-up."
   },
   "lab": {
     "title": "Robustness lab",
@@ -775,6 +777,54 @@
       "too_big": "This file is bigger than 50 MB.",
       "not_office": "This does not look like a PDF, Word, Excel or PowerPoint file.",
       "failed": "The file could not be read."
+    }
+  },
+  "recovery": {
+    "title": "Recovery steps after losing money",
+    "intro": "Act fast: the sooner the money is reported, the better the chance a bank can hold it. Tick each step as you do it.",
+    "lostAt": "When did the money leave your account?",
+    "ack": "Complaint acknowledgement number (from 1930 or cybercrime.gov.in)",
+    "privacy": "Kept only on this device. Nothing is sent.",
+    "doneAt": "Done {{time}}",
+    "dueAt": "Due by {{time}}",
+    "startsAt": "From {{time}}",
+    "clear": "Clear this tracker",
+    "status": {
+      "overdue": "Overdue",
+      "due": "Do now",
+      "open": "To do",
+      "later": "Later",
+      "done": "Done"
+    },
+    "steps": {
+      "call_1930": {
+        "title": "Call 1930",
+        "detail": "The National Cyber Crime Helpline. Within the first hour is best: they can ask the banks to hold the money. Note the acknowledgement number."
+      },
+      "tell_bank": {
+        "title": "Tell your bank and block the card or UPI",
+        "detail": "Call the number on your card or the bank's app, report the transaction as fraud and block the card, UPI or net banking. Under RBI rules, reporting within 3 working days can mean you bear no loss when the fault is not yours."
+      },
+      "file_complaint": {
+        "title": "File the complaint on cybercrime.gov.in",
+        "detail": "Choose \"Report financial fraud\". Add the transaction ID, time, amount, and the scammer's number, UPI ID or link. Screenshots help."
+      },
+      "secure_accounts": {
+        "title": "Secure your phone and accounts",
+        "detail": "Change your UPI PIN, net banking and email passwords. Uninstall any app the caller asked you to install (screen sharing or remote access)."
+      },
+      "report_number": {
+        "title": "Report the number on Chakshu",
+        "detail": "Sanchar Saathi's Chakshu takes reports of fraud calls, SMS and WhatsApp messages, which helps get the number blocked."
+      },
+      "follow_up_bank": {
+        "title": "Follow up with your bank in writing",
+        "detail": "Email the branch or the bank's grievance address with your complaint number and keep the reply."
+      },
+      "ombudsman": {
+        "title": "No answer in 30 days? Complain to the RBI Ombudsman",
+        "detail": "If the bank has not replied within 30 days, or you disagree with the reply, file at cms.rbi.org.in. It is free."
+      }
     }
   }
 }

@@ -17,6 +17,7 @@ const VerifyPackPage = lazy(() => import('./pages/VerifyPackPage'));
 const LookalikesPage = lazy(() => import('./pages/LookalikesPage'));
 const SmsTriagePage = lazy(() => import('./pages/SmsTriagePage'));
 const OfficePage = lazy(() => import('./pages/OfficePage'));
+const RecoveryPage = lazy(() => import('./pages/RecoveryPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -31,6 +32,7 @@ export const routes: RouteObject[] = [
       { path: 'lookalikes', element: createElement(LookalikesPage) },
       { path: 'sms-triage', element: createElement(SmsTriagePage) },
       { path: 'office', element: createElement(OfficePage) },
+      { path: 'recovery', element: createElement(RecoveryPage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },
