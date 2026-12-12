@@ -6,6 +6,7 @@
  * examples, for example to add to a test set. A person's label is their opinion, not verified truth.
  */
 import type { FeedbackRecord, ScanRecord } from './db';
+import { FILE_PREFIX } from './brand';
 
 /** Akshi "flagged" a check when the verdict was scam or suspicious. */
 export const flagged = (f: Pick<FeedbackRecord, 'verdict'>) => f.verdict !== 'no_signs';
@@ -74,7 +75,7 @@ export function downloadExamples(examples: readonly LabelledExample[], now = new
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `akshi-feedback-${now.toISOString().slice(0, 10)}.json`;
+  a.download = `${FILE_PREFIX}-feedback-${now.toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

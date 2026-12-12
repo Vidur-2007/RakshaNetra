@@ -9,6 +9,7 @@ import { initI18n } from '@/lib/i18n';
 import { DEFAULT_PREFS, useAppStore } from '@/lib/store';
 import { routes } from '@/routes';
 import { joinShared } from './ShareTargetPage';
+import { withApp } from '@/test/brand';
 
 const T = { timeout: 5000 };
 
@@ -134,7 +135,7 @@ describe('Ask', () => {
   it('answers a suggested question offline with a badge and a source', async () => {
     open('/learn/ask');
     fireEvent.click(await screen.findByRole('button', { name: FAQ[0]!.q.en }, T));
-    expect(await screen.findByText(en.ask.offlineBadge, {}, T)).toBeTruthy();
+    expect(await screen.findByText(withApp(en.ask.offlineBadge), {}, T)).toBeTruthy();
     expect(screen.getByText(en.ask.sources)).toBeTruthy();
   });
 
@@ -148,7 +149,7 @@ describe('Ask', () => {
     try {
       const router = open('/learn/ask');
       fireEvent.click(await screen.findByRole('button', { name: FAQ[0]!.q.en }, T));
-      expect(await screen.findByText(en.ask.offlineBadge, {}, T)).toBeTruthy();
+      expect(await screen.findByText(withApp(en.ask.offlineBadge), {}, T)).toBeTruthy();
       await router.navigate('/scan'); // unmounts Ask: its effect cleanups run here
       expect(
         await screen.findByRole('heading', { level: 1, name: en.page.scan.title }, T),
@@ -199,7 +200,7 @@ describe('Share cards and share target', () => {
     const { container } = render(<AnalysisShareCard result={r} lang="en" />);
     expect(container.textContent).not.toContain('kyc.update.helpdesk@ybl');
     expect(container.textContent).not.toContain('/verify');
-    expect(container.textContent).toContain(en.share.checkedWith);
+    expect(container.textContent).toContain(withApp(en.share.checkedWith));
   });
 
   it('joins shared fields and runs the scan from /share-target', async () => {

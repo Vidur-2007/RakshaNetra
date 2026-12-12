@@ -9,6 +9,7 @@ import en from '@/locales/en.json';
 import { initI18n } from '@/lib/i18n';
 import { DEFAULT_PREFS, useAppStore } from '@/lib/store';
 import { routes } from '@/routes';
+import { BRAND, withApp } from '@/test/brand';
 
 const T = { timeout: 8000 };
 function open(path: string) {
@@ -93,9 +94,9 @@ describe('Network: a taxonomy of scams', { timeout: 15_000 }, () => {
     expect(within(panel).getByRole('heading', { level: 2 }).textContent).toMatch(/KYC/);
     // the real check of this sample message
     expect(
-      await within(panel).findByText(/Akshi's check of this message · risk \d+/, {}, T),
+      await within(panel).findByText(new RegExp(`${BRAND.name}'s check of this message · risk \\d+`), {}, T),
     ).toBeTruthy();
-    expect(within(panel).getByText(en.tax.found)).toBeTruthy();
+    expect(within(panel).getByText(withApp(en.tax.found))).toBeTruthy();
     expect(within(panel).getByText(en.tax.lever.fear.tip1)).toBeTruthy();
     expect(within(panel).getByRole('link', { name: new RegExp(en.tax.report) })).toBeTruthy();
     fireEvent.click(within(panel).getByRole('button', { name: en.tax.checkLike }));

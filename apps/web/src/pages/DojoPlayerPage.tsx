@@ -15,6 +15,7 @@ import { l10n } from '@/lib/l10n';
 import { spring, transition } from '@/lib/motion';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import { FILE_PREFIX } from '@/lib/brand';
 
 type Bubble =
   | { key: string; kind: 'them' | 'system'; text: string }
@@ -285,7 +286,7 @@ function Player({ drill }: { drill: Drill }) {
                     caught={flags.caught.map(label)}
                   />
                 }
-                filename={`akshi-dojo-${drill.id}.png`}
+                filename={`${FILE_PREFIX}-dojo-${drill.id}.png`}
                 text={`${t('share.dojoTitle')}: ${l10n(drill.title, lang)} — ${score}/${max}`}
               />
             </div>

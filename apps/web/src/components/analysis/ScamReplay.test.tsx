@@ -5,6 +5,7 @@ import { initI18n } from '@/lib/i18n';
 import type { Replay } from '@/lib/replay';
 import { useAppStore } from '@/lib/store';
 import { ScamReplay } from './ScamReplay';
+import { withApp } from '@/test/brand';
 
 const REPLAY: Replay = {
   steps: [
@@ -49,7 +50,7 @@ describe('ScamReplay', () => {
     expect(items[0]!.textContent).toContain('“SBI account”');
     expect(items[1]!.textContent).toContain('Step 2 · The pressure');
     expect(items[1]!.textContent).toContain('Fear');
-    expect(items[2]!.textContent).toContain(en.replay.shield);
+    expect(items[2]!.textContent).toContain(withApp(en.replay.shield));
     expect(items[3]!.textContent).toContain('Step 3 · The demand');
     expect(items[4]!.textContent).toContain(en.replay.goal.money);
   });

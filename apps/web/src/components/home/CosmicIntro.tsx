@@ -207,7 +207,7 @@ export function CosmicIntro({ onDone }: { onDone(): void }) {
       } catch {
         /* private mode: the intro may play again next time, which is harmless */
       }
-      safeLocalStorage.setItem('akshi-intro-seen', '1'); // the short AKSHI loader is not needed now
+      safeLocalStorage.setItem('akshi-intro-seen', '1'); // the short name loader is not needed now
       setLeaving(true);
       window.setTimeout(onDone, fast ? 250 : 520);
     },

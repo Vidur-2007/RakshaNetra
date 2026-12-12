@@ -9,6 +9,7 @@ import en from '@/locales/en.json';
 import { initI18n } from '@/lib/i18n';
 import { DEFAULT_PREFS, useAppStore } from '@/lib/store';
 import { routes } from '@/routes';
+import { BRAND } from '@/test/brand';
 
 const T = { timeout: 8000 };
 
@@ -34,7 +35,7 @@ describe('Transactions: linked to scams', { timeout: 15_000 }, () => {
     expect(text).toContain('refund.desk2026@ybl');
     expect(text).toContain('task.payout.hr@ybl');
     // sample data only: labelled as such, never as your own checks
-    expect(within(card).getAllByText(/In Akshi's sample scam data/).length).toBeGreaterThan(0);
+    expect(within(card).getAllByText(new RegExp(`In ${BRAND.name}'s sample scam data`)).length).toBeGreaterThan(0);
     expect(within(card).queryByText(/In a message you checked/)).toBeNull();
     expect(within(card).getAllByRole('button', { name: en.links.block }).length).toBeGreaterThan(0);
   });

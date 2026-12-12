@@ -22,6 +22,7 @@ import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { AnalysisShareCard, ShareImageButton } from '@/components/share/ShareCards';
 import { REVEAL_MS, useRevealTransition } from './reveal';
+import { FILE_PREFIX } from '@/lib/brand';
 
 type SheetKind = { kind: 'action'; id: ActionId } | { kind: 'reject' } | { kind: 'report' } | null;
 
@@ -341,7 +342,7 @@ export function ActionDock({ result }: { result: AnalysisResult }) {
             // Warn family = the share card image (M7.2); the text warning is the fallback
             <ShareImageButton
               card={<AnalysisShareCard result={result} lang={lang} />}
-              filename={`akshi-warning-${result.id.slice(0, 8)}.png`}
+              filename={`${FILE_PREFIX}-warning-${result.id.slice(0, 8)}.png`}
               text={t('analysis.warnFamily')}
               label={t('analysis.warnFamily')}
               className={cn(dockBtn, 'border-glass-border bg-surface-2')}
