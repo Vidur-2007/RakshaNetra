@@ -21,8 +21,10 @@ import { cn } from '@/lib/utils';
 import { AgentTabs } from '../case/AgentTabs';
 import { CaseActions } from '../case/CaseActions';
 import { EvidenceList } from '../case/EvidenceList';
+import { NextSteps } from '../case/NextSteps';
 import { PrintReport } from '../case/PrintReport';
 import { useCase } from '../case/runs';
+import { needsResponse } from '@akshi/agents';
 import { Timeline } from '../case/Timeline';
 import { Chip, PageTitle, SampleBadge, Section } from '../case/ui';
 import { useScans } from '../case/useScans';
@@ -151,6 +153,11 @@ function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
             <Section title={t('actions.title')} className="order-2">
               <CaseActions c={c} stage={stage} />
             </Section>
+            {decided && needsResponse(c.verdict) && (
+              <Section title={t('next.title')} hint={t('next.hint')} className="order-2">
+                <NextSteps c={c} />
+              </Section>
+            )}
             <Section title={t('evidence.title')} hint={t('evidence.hint')} className="order-5">
               <EvidenceList evidence={c.inputs} />
             </Section>

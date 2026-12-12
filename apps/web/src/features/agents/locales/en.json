@@ -472,5 +472,31 @@
     "final": "Case score",
     "finalHint": "Result: {{verdict}}. {{suspicious}} or more is Suspicious, {{scam}} or more is Scam.",
     "noAi": "These rules run on this device. The AI summary, when it is on, only describes the findings."
+  },
+  "next": {
+    "title": "Next steps",
+    "hint": "Drafts written from this case. Edit them, then copy or share them yourself.",
+    "moneyQuestion": "Did money leave your account?",
+    "amount": "Amount in rupees",
+    "when": "When did it leave?",
+    "call": "Call {{number}} now",
+    "callHint": "{{number}} is the national cyber fraud helpline. Tell them the amount, the time and where the money went. Then tell your bank.",
+    "timer_one": "{{count}} minute since the money left.",
+    "timer_other": "{{count}} minutes since the money left.",
+    "timerWithin_one": "{{count}} minute left in the first hour. The sooner the bank and the helpline know, the better the chance to stop the money.",
+    "timerWithin_other": "{{count}} minutes left in the first hour. The sooner the bank and the helpline know, the better the chance to stop the money.",
+    "timerAfter": "The first hour has passed. Report it now anyway: it can still help.",
+    "timerUnknown": "Add the time the money left to see how long ago it was. Call now either way.",
+    "open": "Open {{site}}",
+    "checklist": "Have these ready",
+    "inCase": "already in this case",
+    "youAdd": "you add this",
+    "draftLabel": "Text of: {{title}}",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "share": "Share",
+    "reset": "Undo my changes",
+    "human": "Nothing is sent by itself. You decide what to send, and to whom."
   }
 }
