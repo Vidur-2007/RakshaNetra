@@ -19,7 +19,7 @@
 ![Tests](https://img.shields.io/badge/Tests-1%2C933%20passing-brightgreen)
 ![Cost](<https://img.shields.io/badge/Cost-%E2%82%B90%20(free%20tiers%20only)-brightgreen>)
 
-![RakshaNetra landing page: "Check it before it costs you." over a wireframe shield, with the name in Latin, Devanagari, Telugu and Bengali scripts, in the night theme](docs/readme/dark-landing.jpg)
+![RakshaNetra landing page: "Check it before it costs you." over the 3D wireframe shield on a starfield, with the name in Latin, Devanagari, Telugu and Bengali scripts, in the night theme](docs/readme/hero.jpg)
 
 _The landing page. The 3D shield loads after the first paint, and never on low-end devices or with reduced motion._
 
