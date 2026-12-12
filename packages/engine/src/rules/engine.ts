@@ -19,6 +19,8 @@ import { CATALOG } from './catalog';
 import { matchingView, toSpan, undisguised } from './view';
 import en from './lexicons/en.json';
 import hiLatn from './lexicons/hi-latn.json';
+import teLatn from './lexicons/te-latn.json';
+import bnLatn from './lexicons/bn-latn.json';
 
 export interface LexiconEntry {
   phrases: string[];
@@ -31,32 +33,49 @@ export interface Lexicon {
 }
 
 /**
- * Lexicon packs, one per (language, script). Latin packs (English, romanised Hindi) are in the
- * core bundle; Devanagari, Telugu and Bengali packs load lazily (SPEC_A_ENGINE.md §14) the first
- * time a text in that script is seen, or on warmup(). analyze() awaits them; scoreLive() uses
- * what is loaded and starts loading the rest.
+ * Lexicon packs, one per (language, script). Latin packs (English, romanised Hindi, Telugu and
+ * Bengali) are in the core bundle; the Indic-script packs load lazily (SPEC_A_ENGINE.md §14) the
+ * first time a text in that script is seen, or on warmup(). analyze() awaits them; scoreLive()
+ * uses what is loaded and starts loading the rest. Marathi shares Devanagari with Hindi; Tamil,
+ * Kannada, Malayalam and Gujarati have rules only (the app's own languages are en, hi, te, bn).
  */
-type Pack = 'en' | 'hi-latn' | 'hi' | 'te' | 'bn';
+type Pack =
+  'en' | 'hi-latn' | 'te-latn' | 'bn-latn' | 'hi' | 'te' | 'bn' | 'mr' | 'ta' | 'kn' | 'ml' | 'gu';
 const PACKS_BY_SCRIPT: Readonly<Partial<Record<Script, readonly Pack[]>>> = {
-  latn: ['en', 'hi-latn'],
-  deva: ['hi'],
+  latn: ['en', 'hi-latn', 'te-latn', 'bn-latn'],
+  deva: ['hi', 'mr'],
   telu: ['te'],
   beng: ['bn'],
+  taml: ['ta'],
+  knda: ['kn'],
+  mlym: ['ml'],
+  gujr: ['gu'],
 };
+/** Regional packs (not app languages): Marathi, Tamil, Kannada, Malayalam, Gujarati. */
+export const REGIONAL_PACKS = ['mr', 'ta', 'kn', 'ml', 'gu'] as const;
+export type RegionalPack = (typeof REGIONAL_PACKS)[number];
 export const SCRIPTS_BY_LANG: Readonly<Record<Lang, readonly Script[]>> = {
   en: ['latn'],
   hi: ['latn', 'deva'],
   te: ['latn', 'telu'],
   bn: ['latn', 'beng'],
 };
-const LAZY: Readonly<Record<'hi' | 'te' | 'bn', () => Promise<{ default: unknown }>>> = {
+type LazyPack = 'hi' | 'te' | 'bn' | RegionalPack;
+const LAZY: Readonly<Record<LazyPack, () => Promise<{ default: unknown }>>> = {
   hi: () => import('./lexicons/hi.json'),
   te: () => import('./lexicons/te.json'),
   bn: () => import('./lexicons/bn.json'),
+  mr: () => import('./lexicons/mr.json'),
+  ta: () => import('./lexicons/ta.json'),
+  kn: () => import('./lexicons/kn.json'),
+  ml: () => import('./lexicons/ml.json'),
+  gu: () => import('./lexicons/gu.json'),
 };
 const loaded = new Map<Pack, Lexicon>([
   ['en', en as Lexicon],
   ['hi-latn', hiLatn as Lexicon],
+  ['te-latn', teLatn as Lexicon],
+  ['bn-latn', bnLatn as Lexicon],
 ]);
 const loading = new Map<Pack, Promise<void>>();
 
@@ -64,7 +83,7 @@ function loadPack(pack: Pack): Promise<void> {
   if (loaded.has(pack)) return Promise.resolve();
   let p = loading.get(pack);
   if (!p) {
-    p = LAZY[pack as keyof typeof LAZY]()
+    p = LAZY[pack as LazyPack]()
       .then((m) => {
         loaded.set(pack, m.default as Lexicon);
       })
@@ -119,7 +138,10 @@ export async function ensureLexicons(
   await Promise.all(packsFor(scripts).map(loadPack));
 }
 
-/** Every lexicon by language (loads all packs; romanised Hindi merged into hi). Tests and tools. */
+/**
+ * Every lexicon by app language (loads all packs; romanised Hindi, Telugu and Bengali merged into
+ * hi, te and bn). Tests and tools.
+ */
 export async function loadLexicons(): Promise<Readonly<Record<Lang, Lexicon>>> {
   await ensureLexicons();
   const get = (p: Pack) => loaded.get(p) ?? { lang: p, scripts: [], signals: {} };
@@ -133,7 +155,19 @@ export async function loadLexicons(): Promise<Readonly<Record<Lang, Lexicon>>> {
       }
     return { lang: a.lang, scripts: [...a.scripts, ...b.scripts], signals };
   };
-  return { en: get('en'), hi: merge(get('hi'), get('hi-latn')), te: get('te'), bn: get('bn') };
+  return {
+    en: get('en'),
+    hi: merge(get('hi'), get('hi-latn')),
+    te: merge(get('te'), get('te-latn')),
+    bn: merge(get('bn'), get('bn-latn')),
+  };
+}
+
+/** The regional packs (Marathi, Tamil, Kannada, Malayalam, Gujarati), loaded. Tests and tools. */
+export async function loadRegionalLexicons(): Promise<Readonly<Record<RegionalPack, Lexicon>>> {
+  await ensureLexicons();
+  const get = (p: RegionalPack) => loaded.get(p) ?? { lang: p, scripts: [], signals: {} };
+  return { mr: get('mr'), ta: get('ta'), kn: get('kn'), ml: get('ml'), gu: get('gu') };
 }
 
 export interface RuleHit {
@@ -149,6 +183,10 @@ export function scriptOfString(s: string): Script {
   if (/\p{Script=Devanagari}/u.test(s)) return 'deva';
   if (/\p{Script=Bengali}/u.test(s)) return 'beng';
   if (/\p{Script=Telugu}/u.test(s)) return 'telu';
+  if (/\p{Script=Tamil}/u.test(s)) return 'taml';
+  if (/\p{Script=Kannada}/u.test(s)) return 'knda';
+  if (/\p{Script=Malayalam}/u.test(s)) return 'mlym';
+  if (/\p{Script=Gujarati}/u.test(s)) return 'gujr';
   return 'latn';
 }
 
@@ -384,7 +422,7 @@ const NEG_BEFORE = /\b(?:not|never|don['’]?t|dont|won['’]?t|no one|nobody|av
 // Conditionals ("OTP नहीं दिया तो…", "…नहीं तो" = otherwise, "OTP না দিলে…") are threats, not
 // negation, so the ask stays.
 const NEG_INSIDE =
-  /(?:^|[\s,])(?:न|नहीं|मत|ना|na|nahi|nahin|mat)(?!\s?(?:तो|दिया तो|दी तो|दिए तो|किया तो|बताया तो|to|diya to|di to|kiya to|bataya to)(?=$|[\s,।.!?]))(?=$|[\s,।.!?])|వద్దు|కండి|కూడదు|ొద్దు|(?:^|\s)না(?!\s?(?:দিলে|দেন তবে|করলে|হলে|পাঠালে|জানালে))(?=$|[\s,।.!?])/iu;
+  /(?:^|[\s,])(?:न|नहीं|मत|ना|नका|नये|na|nahi|nahin|mat)(?!\s?(?:तो|दिया तो|दी तो|दिए तो|किया तो|बताया तो|to|diya to|di to|kiya to|bataya to)(?=$|[\s,।.!?]))(?=$|[\s,।.!?])|వద్దు|కండి|కూడదు|ొద్దు|(?:^|\s)না(?!\s?(?:দিলে|দেন তবে|করলে|হলে|পাঠালে|জানালে))(?=$|[\s,।.!?])/iu;
 
 /**
  * Telugu and Bengali put the verb, and so the negation, at the end of the clause: "…యూపీఐ పిన్
@@ -394,10 +432,12 @@ const NEG_INSIDE =
  * (if you don't give the OTP…), "-కపోతే". Hindi keeps the short window (C's validation showed no
  * Hindi misses, and "OTP नहीं दिया तो…" must stay a threat).
  */
-const SOV_SCRIPT = /[ఀ-౿ঀ-৿]/u;
-const NEG_BEFORE_SOV = /(?:^|[\s,])(?:ఎప్పుడూ|ఎన్నడూ|ఎవరూ|কখনও|কখনো|কেউ)(?=$|[\s,])/u;
+const SOV_SCRIPT =
+  /[\p{Script=Telugu}\p{Script=Bengali}\p{Script=Tamil}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Gujarati}]/u;
+const NEG_BEFORE_SOV =
+  /(?:^|[\s,])(?:ఎప్పుడూ|ఎన్నడూ|ఎవరూ|কখনও|কখনো|কেউ|ஒருபோதும்|ಎಂದಿಗೂ|ಯಾವತ್ತೂ|ഒരിക്കലും|ક્યારેય)(?=$|[\s,])/u;
 const NEG_CLAUSE_END_SOV =
-  /(?:^|[\s,])(?:లేదు|అక్కర్లేదు|అడగ(?:దు|రు|ము|బోదు|బోము)|చేయ(?:దు|రు)|కాదు|নয়|নেই|না(?!\s?(?:দিলে|দেন তবে|করলে|হলে|পাঠালে|জানালে)))(?=$|[\s,।.!?])/u;
+  /(?:^|[\s,])(?:లేదు|అక్కర్లేదు|అడగ(?:దు|రు|ము|బోదు|బోము)|చేయ(?:దు|రు)|కాదు|নয়|নেই|না(?!\s?(?:দিলে|দেন তবে|করলে|হলে|পাঠালে|জানালে))|வேண்டாம்|கூடாது|ಬೇಡ|ಬೇಡಿ|വേണ്ട|അരുത്|નહીં(?!\s?તો)|નહિ(?!\s?તો))(?=$|[\s,।.!?])/u;
 const SOV_TAIL_MAX = 60;
 
 function clauseBefore(text: string, start: number): string {

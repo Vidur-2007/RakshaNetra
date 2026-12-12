@@ -69,6 +69,12 @@ export async function lookupLinkDns(
   return { resolves, mx, dmarc: policy };
 }
 
+/** Whether a host has an A or AAAA record; null when neither question got an answer. */
+export async function hostResolves(host: string, deps: DnsDeps = {}): Promise<boolean | null> {
+  const [a, aaaa] = await Promise.all([records(host, 'A', deps), records(host, 'AAAA', deps)]);
+  return a?.length || aaaa?.length ? true : a && aaaa ? false : null;
+}
+
 export async function lookupMailDns(domain: string, deps: DnsDeps = {}): Promise<IntelDnsResponse> {
   const [spf, policy, mx] = await Promise.all([
     txt(domain, /^v=spf1(?:\s|$)/i, deps),

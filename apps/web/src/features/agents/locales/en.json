@@ -497,7 +497,8 @@
     "copyFailed": "Could not copy. Select the text and copy it yourself.",
     "share": "Share",
     "reset": "Undo my changes",
-    "human": "Nothing is sent by itself. You decide what to send, and to whom."
+    "human": "Nothing is sent by itself. You decide what to send, and to whom.",
+    "draftLang": "Write the drafts in"
   },
   "chat": {
     "newHint": "WhatsApp chats: open the chat in WhatsApp, choose More, then Export chat, and add the .txt or .zip file here.",
@@ -540,7 +541,27 @@
     "chat": "Check a WhatsApp chat",
     "chatHint": "Add an exported chat (.txt or .zip) and see the message where it turned.",
     "lab": "Robustness lab",
-    "labHint": "Disguise a message 30 ways and see how many disguises the checks still catch."
+    "labHint": "Disguise a message 30 ways and see how many disguises the checks still catch.",
+    "caller": "Check a caller or SMS sender",
+    "callerHint": "A number or an SMS header such as VM-SBIBNK-S: does it fit who the message claims to be?",
+    "verifyPack": "Verify an evidence pack",
+    "verifyPackHint": "Open a pack you downloaded from a case and check that no file has changed since.",
+    "lookalikes": "Find look-alike websites",
+    "lookalikesHint": "Enter a bank or shop's real website and see which imitations of its name exist right now.",
+    "sms": "Sort an SMS inbox",
+    "smsHint": "Open an SMS backup file and see the 20 riskiest messages first, with sender checks.",
+    "office": "Check a PDF, Word, Excel or PowerPoint file",
+    "officeHint": "Before you open an attachment: macros, hidden code and programs, and signs a statement or notice was edited.",
+    "recovery": "Lost money? Recovery steps",
+    "recoveryHint": "What to do, in order, with the time each step is due: 1930, your bank, the complaint, follow-up.",
+    "profile": "Is this social profile who it claims to be?",
+    "profileHint": "Answer a few questions about an Instagram, Facebook or LinkedIn profile, and learn how to check its photo.",
+    "checkup": "Security checkup",
+    "checkupHint": "Eight protections against the most common scams, and how to turn each one on.",
+    "aiLabel": "Does this image say it was made with AI?",
+    "aiLabelHint": "Read the labels and prompts AI tools leave inside PNG, JPEG and WebP files.",
+    "alerts": "Official alerts",
+    "alertsHint": "The latest RBI and SEBI warnings about fraud, and where official warnings are published."
   },
   "lab": {
     "title": "Robustness lab",
@@ -571,6 +592,379 @@
       "punctuation": "Marks inside words",
       "homoglyph_zero_width": "Lookalikes and invisible characters",
       "digits_spacing_hinglish": "Hindi, spacing and digits"
+    }
+  },
+  "source": {
+    "why": "Why",
+    "whyLabel": "Why: the rule this check is based on (opens the source)"
+  },
+  "caller": {
+    "title": "Caller and SMS sender check",
+    "intro": "Type the number that called or messaged you, or the SMS sender (like VM-SBIBNK-S), and paste the message if you have it. These are warning signs, not proof.",
+    "channel": "How did it reach you?",
+    "via": {
+      "sms": "SMS",
+      "call": "Call",
+      "whatsapp": "WhatsApp"
+    },
+    "sender": "Number or SMS sender",
+    "message": "The message (optional)",
+    "run": "Check the sender",
+    "useSample": "Use a sample",
+    "privacy": "Checked on this device. Nothing is sent anywhere.",
+    "running": "Checking…",
+    "failed": "This check could not finish. Try again.",
+    "none": "No warning signs found in the sender. That does not make the message trustworthy: still never share an OTP or PIN.",
+    "note": "Banks, the police and government offices never ask for an OTP, PIN or a payment to \"verify\" you. Call back only on a number from your card, passbook or the official website.",
+    "header": "SMS header {{header}}, {{kind}}",
+    "headerKind": {
+      "promotional": "promotional (-P)",
+      "service": "service (-S)",
+      "transactional": "transactional (-T)",
+      "government": "government (-G)",
+      "none": "no suffix"
+    },
+    "kind": {
+      "service": "1600-series service number",
+      "telemarketing": "140-series telemarketing number",
+      "mobile": "Ordinary mobile number",
+      "toll_free": "Toll-free number",
+      "foreign": "Foreign number",
+      "other": "Landline or other number"
+    }
+  },
+  "pack": {
+    "download": "Download evidence pack",
+    "hint": "A ZIP with the original files, their SHA-256 hashes and how to check them. Made on this device.",
+    "failed": "The evidence pack could not be made. Try again."
+  },
+  "verifyPack": {
+    "title": "Verify an evidence pack",
+    "intro": "Choose an evidence pack (.zip) downloaded from a case. Every file is hashed again and compared with the hash recorded when it was added.",
+    "choose": "Choose an evidence pack",
+    "privacy": "Checked on this device. Nothing is uploaded.",
+    "running": "Checking {{name}}…",
+    "failed": "This file could not be checked. Try again.",
+    "ok": "Every file matches the hash recorded when it was added.",
+    "changed": "Something in this pack has changed since it was made.",
+    "made": "Case {{id}}, pack made {{date}}",
+    "caseDisagrees": "The hashes in case.json and manifest.json do not agree: one of them was edited.",
+    "unlisted": "Files that the pack does not list: {{files}}",
+    "recorded": "Recorded",
+    "now": "now",
+    "check": {
+      "match": "Matches",
+      "mismatch": "Changed",
+      "missing": "Missing",
+      "not_included": "Not included"
+    },
+    "error": {
+      "not_zip": "{{name}} is not a ZIP file.",
+      "too_big": "{{name}} is too large to check here.",
+      "no_manifest": "{{name}} has no manifest.json, so it is not an evidence pack from a case.",
+      "bad_manifest": "The manifest.json in {{name}} cannot be read."
+    },
+    "note": "A match shows the file has not changed since it was added to the case. It does not show who made the file or whether what it says is true."
+  },
+  "lookalikes": {
+    "title": "Look-alike website hunter",
+    "intro": "Scammers register names that look like a real site: a missing letter, a swapped letter, a Cyrillic letter, another ending. Enter the real website to see which of up to 60 such names exist now.",
+    "label": "The real website",
+    "run": "Find look-alikes",
+    "privacy": "Only the names are looked up in DNS and the domain registry. No site is opened.",
+    "running": "Looking up up to 60 names…",
+    "bad": "Enter a public website, like sbi.co.in.",
+    "live_one": "{{count}} of {{total}} look-alikes of {{domain}} exists right now",
+    "live_other": "{{count}} of {{total}} look-alikes of {{domain}} exist right now",
+    "partial_one": "{{count}} name could not be checked in time.",
+    "partial_other": "{{count}} names could not be checked in time.",
+    "allTitle": "Names that do not exist or could not be checked",
+    "age_one": "Registered {{count}} day ago",
+    "age_other": "Registered {{count}} days ago",
+    "ageUnknown": "Age unknown",
+    "check": "Check this link",
+    "note": "A name that exists is not proof of a scam: companies register look-alikes to protect themselves. A new one, or one you were sent in a message, needs care. \"Check this link\" looks it up without opening it.",
+    "offline": "You are offline, so the names could not be looked up. These are the look-alikes to watch for.",
+    "noAnswer": "The lookup did not answer, so the names could not be checked. These are the look-alikes to watch for.",
+    "namesTitle": "Look-alikes of {{domain}}",
+    "kind": {
+      "omission": "Letter missing",
+      "repetition": "Letter doubled",
+      "swap": "Letters swapped",
+      "keyboard": "Nearby key",
+      "homoglyph": "Look-alike letter",
+      "hyphen": "Hyphen added",
+      "tld": "Other ending",
+      "affix": "Word added"
+    }
+  },
+  "shopQr": {
+    "tabs": "Payment checks",
+    "tab": {
+      "screenshot": "Payment screenshot",
+      "shop": "Shop QR sticker"
+    },
+    "intro": "For shopkeepers: scammers paste their own QR over a shop's sticker, so customers pay them. Save your real QR once, then check the sticker on your counter now and then.",
+    "savedTitle": "Your shop QR",
+    "privacy": "Saved in this browser only. Nothing is uploaded.",
+    "none": "No QR saved yet. Take a photo of your real QR from your bank or payment app.",
+    "save": "Save my shop QR",
+    "replace": "Save a different QR",
+    "forget": "Forget this QR",
+    "vpa": "UPI ID",
+    "name": "Name in the QR",
+    "savedAt": "Saved",
+    "checkTitle": "Check the sticker on your counter",
+    "checkHint": "Take a photo of the QR sticker customers scan, or choose one.",
+    "check": "Check the sticker on my counter",
+    "saveFirst": "Save your shop QR first.",
+    "same": "Matches your saved QR",
+    "sameNote": "The sticker pays the UPI ID you saved. Check again now and then, and after anyone has been near the counter.",
+    "differentVpa": "This QR pays someone else: the sticker may have been replaced",
+    "differentName": "Same UPI ID, but the name in the QR has changed",
+    "yours": "Your saved QR",
+    "sticker": "The sticker now",
+    "whatNow": "Stop customers paying with this sticker. Put up your real QR again, check recent payments in your bank app, and report at 1930 or cybercrime.gov.in if money went to the other ID.",
+    "whatNowName": "Payments still go to your UPI ID, but the name shown has changed. Make sure the sticker is the one your bank or payment app gave you.",
+    "problem": {
+      "noQr": "No QR code found in that picture. Try again closer, in good light.",
+      "notUpi": "That QR is not a UPI payment QR.",
+      "failed": "The picture could not be read. Try again."
+    }
+  },
+  "summaryLang": "Summary in",
+  "trace": {
+    "title_one": "Trace: {{count}} tool call",
+    "title_other": "Trace: {{count}} tool calls",
+    "ok": "done",
+    "failed": "failed",
+    "ms": "{{ms}} ms",
+    "in": "in:",
+    "out": "out:"
+  },
+  "sms": {
+    "title": "SMS inbox triage",
+    "intro": "Open a backup of your SMS inbox. Every received message is checked on this device, and the 20 that look riskiest are listed first.",
+    "choose": "Choose an SMS backup (.xml)",
+    "useSample": "Try a sample inbox",
+    "how": "Make the file on Android with the free app \"SMS Backup & Restore\": Back up, choose Messages, save as XML.",
+    "privacy": "Checked on this device. Nothing is uploaded.",
+    "reading": "Reading the backup…",
+    "progress": "Checked {{done}} of {{total}} messages…",
+    "summary_one": "{{count}} message checked, {{flagged}} with warning signs.",
+    "summary_other": "{{count}} messages checked, {{flagged}} with warning signs.",
+    "filter": "Show",
+    "verdict": {
+      "all": "All",
+      "scam": "Scam",
+      "suspicious": "Suspicious"
+    },
+    "senderOnly": "Only sender or payee warnings",
+    "noneMatch": "No messages match these filters.",
+    "open": "Open as a case",
+    "note": "The list is sorted by risk; a message lower down is not cleared. Open a case to check its links and keep the evidence.",
+    "problem": {
+      "not_backup": "This file is not an SMS Backup & Restore XML file.",
+      "empty": "The backup has no received messages.",
+      "too_big": "This backup is too large to check here.",
+      "failed": "The backup could not be read. Try again."
+    }
+  },
+  "office": {
+    "title": "Check a document attachment",
+    "intro": "Offer letters, bank statements, invoices and notices sent as PDF, Word, Excel or PowerPoint files can carry code that installs malware, or be edited fakes. Check the file here first.",
+    "choose": "Choose a file",
+    "useSample": "Try a sample file",
+    "privacy": "The file is read on this device and is never opened, run or uploaded.",
+    "reading": "Reading the file…",
+    "found_one": "{{count}} warning sign found",
+    "found_other": "{{count}} warning signs found",
+    "none": "No macros, code, remote templates, hidden programs or signs of editing found.",
+    "note": "This checks how the file is built, not what it says. A file with no warning signs can still be a scam: check who sent it and why.",
+    "problem": {
+      "too_big": "This file is bigger than 50 MB.",
+      "not_office": "This does not look like a PDF, Word, Excel or PowerPoint file.",
+      "failed": "The file could not be read."
+    }
+  },
+  "recovery": {
+    "title": "Recovery steps after losing money",
+    "intro": "Act fast: the sooner the money is reported, the better the chance a bank can hold it. Tick each step as you do it.",
+    "lostAt": "When did the money leave your account?",
+    "ack": "Complaint acknowledgement number (from 1930 or cybercrime.gov.in)",
+    "privacy": "Kept only on this device. Nothing is sent.",
+    "doneAt": "Done {{time}}",
+    "dueAt": "Due by {{time}}",
+    "startsAt": "From {{time}}",
+    "clear": "Clear this tracker",
+    "status": {
+      "overdue": "Overdue",
+      "due": "Do now",
+      "open": "To do",
+      "later": "Later",
+      "done": "Done"
+    },
+    "steps": {
+      "call_1930": {
+        "title": "Call 1930",
+        "detail": "The National Cyber Crime Helpline. Within the first hour is best: they can ask the banks to hold the money. Note the acknowledgement number."
+      },
+      "tell_bank": {
+        "title": "Tell your bank and block the card or UPI",
+        "detail": "Call the number on your card or the bank's app, report the transaction as fraud and block the card, UPI or net banking. Under RBI rules, reporting within 3 working days can mean you bear no loss when the fault is not yours."
+      },
+      "file_complaint": {
+        "title": "File the complaint on cybercrime.gov.in",
+        "detail": "Choose \"Report financial fraud\". Add the transaction ID, time, amount, and the scammer's number, UPI ID or link. Screenshots help."
+      },
+      "secure_accounts": {
+        "title": "Secure your phone and accounts",
+        "detail": "Change your UPI PIN, net banking and email passwords. Uninstall any app the caller asked you to install (screen sharing or remote access)."
+      },
+      "report_number": {
+        "title": "Report the number on Chakshu",
+        "detail": "Sanchar Saathi's Chakshu takes reports of fraud calls, SMS and WhatsApp messages, which helps get the number blocked."
+      },
+      "follow_up_bank": {
+        "title": "Follow up with your bank in writing",
+        "detail": "Email the branch or the bank's grievance address with your complaint number and keep the reply."
+      },
+      "ombudsman": {
+        "title": "No answer in 30 days? Complain to the RBI Ombudsman",
+        "detail": "If the bank has not replied within 30 days, or you disagree with the reply, file at cms.rbi.org.in. It is free."
+      }
+    }
+  },
+  "profile": {
+    "title": "Check a social media profile",
+    "intro": "Tick what is true about the profile. Nothing is looked up or sent: the answers stay on this page.",
+    "q": {
+      "asks_money": "It asked for money, a payment, a gift card, an OTP or your bank details",
+      "moves_chat": "It wants to move the chat to WhatsApp, Telegram or another app",
+      "offer": "It offers a job, an investment, a prize, a loan or a giveaway",
+      "duplicate": "You are already friends with someone of the same name and photo",
+      "unverified_official": "It claims to be a company, a bank, an official or a celebrity, without the platform's verified badge",
+      "handle_odd": "The username has extra words, dots, underscores or numbers next to a real name (\"_official\", \"care\", \"2024\")",
+      "new_account": "The account was made in the last few months",
+      "few_posts": "It has very few posts, or all of them were posted on the same day or two",
+      "photo_reused": "A reverse image search finds the photo under a different name, or it looks like a model or stock photo",
+      "dm_first": "It messaged you first, out of the blue"
+    },
+    "why": {
+      "asks_money": "Asking for money or codes is the goal of most impostor profiles. Do not pay, and never share an OTP.",
+      "moves_chat": "Moving you to another app takes you away from the platform's reporting and protection.",
+      "offer": "Jobs, investments, prizes and loans from strangers online are the usual bait.",
+      "duplicate": "A second account with a friend's name and photo is usually a copy made to ask their contacts for money. Ask your friend on their old account or by phone.",
+      "unverified_official": "Companies, banks and public figures usually have a verified badge. Find their official page from their website instead.",
+      "handle_odd": "Copied accounts add small changes to a real name so the username is free.",
+      "new_account": "Impostor accounts are often new, because old ones get reported and removed.",
+      "few_posts": "Posts that all appeared at once suggest the profile was filled in quickly to look real.",
+      "photo_reused": "A photo that belongs to someone else is a strong sign the profile is not who it says.",
+      "dm_first": "A stranger who writes first is not proof of a scam, but be careful with what they ask."
+    },
+    "band": {
+      "none_one": "Few warning signs from your answers. That is not proof the profile is real.",
+      "none_other": "Few warning signs from your answers. That is not proof the profile is real.",
+      "some_one": "Some warning signs ({{count}}). Be careful and check before you trust it.",
+      "some_other": "Some warning signs ({{count}}). Be careful and check before you trust it.",
+      "many_one": "Many warning signs ({{count}}). This profile looks like a common scam. Do not send money or codes.",
+      "many_other": "Many warning signs ({{count}}). This profile looks like a common scam. Do not send money or codes."
+    },
+    "note": "Report an impostor profile in the app (⋯ menu, Report), and a money loss at 1930 or cybercrime.gov.in.",
+    "photoTitle": "Is the profile photo someone else's?",
+    "photoHow": "Save the photo, then search for it: in Google Lens (the camera icon in the Google app or images.google.com) or on tineye.com. If the same face appears under other names, on a model's page or on stock photo sites, tick that answer above. The app does not upload the photo for you."
+  },
+  "checkup": {
+    "title": "Security checkup",
+    "intro": "Eight protections that stop the most common scams in India. Answer for yourself: the answers stay on this device.",
+    "yes": "Yes",
+    "no": "No",
+    "unsure": "Not sure",
+    "q": {
+      "email_2sv": "Two-step verification is on for your main email",
+      "whatsapp_2sv": "WhatsApp two-step verification is on",
+      "bank_alerts": "Your bank sends you an SMS for every transaction",
+      "mobile_connections": "You have checked the mobile connections issued in your name on Sanchar Saathi",
+      "store_apps": "You install apps only from the Play Store or App Store, never an APK file sent in a message",
+      "saved_1930": "You know to call 1930 and use cybercrime.gov.in if money is taken",
+      "aadhaar_lock": "Your Aadhaar biometrics are locked",
+      "family_word": "Your family has a safe word to check a call or message that claims to be one of you"
+    },
+    "how": {
+      "email_2sv": "Anyone who gets into your email can reset your bank, UPI and social media passwords. In your Google Account, open Security and turn on 2-Step Verification.",
+      "whatsapp_2sv": "It stops someone who tricks you into sharing your 6-digit code from taking over your WhatsApp. In WhatsApp: Settings, Account, Two-step verification.",
+      "bank_alerts": "Under RBI's rules, how much of a fraud loss you carry depends on how quickly you report it. An alert tells you at once. Ask your bank to register your current mobile number.",
+      "mobile_connections": "Fraudsters use SIMs taken in other people's names. Log in with your number and report any connection you do not recognise.",
+      "store_apps": "APK files posing as bank, KYC, electricity bill or wedding-invite apps read your OTPs and messages. Got one? Check it here before you open it.",
+      "saved_1930": "1930 is the national cyber fraud helpline. Calling quickly gives the best chance that the bank can hold the money.",
+      "aadhaar_lock": "A lock stops anyone using your fingerprints for Aadhaar payments or checks. UIDAI's site has a Lock/Unlock Biometrics service, and you can unlock when you need to.",
+      "family_word": "Voice clones and \"new number\" messages pretend to be family. Ask for the word before you pay anyone who sounds like family."
+    },
+    "tool": {
+      "store_apps": "Check an APK file"
+    },
+    "result": "{{on}} of {{total}} protections on ({{score}} of 100 by how much each one stops)",
+    "todoTitle": "Do these next",
+    "allOn": "All eight are on. Repeat this checkup every few months: scams change.",
+    "note": "This shows which protections you have turned on. No checklist stops every scam, so keep checking messages before you act.",
+    "saved": "Answers kept on this device, last changed {{time}}",
+    "reset": "Clear my answers"
+  },
+  "aiLabel": {
+    "title": "AI labels in an image file",
+    "intro": "AI image tools often write a label, or the prompt they were given, inside the file. Choose an image to read them. Only the file's labels are read, not the picture.",
+    "choose": "Choose an image",
+    "useSample": "Try a sample image",
+    "privacy": "The file is read on this device. Nothing is uploaded, and nothing written in it is shown.",
+    "reading": "Reading the file…",
+    "problem": {
+      "too_big": "This image is bigger than 30 MB.",
+      "not_image": "This does not look like a PNG, JPEG or WebP image.",
+      "failed": "The file could not be read."
+    },
+    "note": "A label can be removed or added, so it is a warning sign, not proof either way. To look at the picture itself (editing traces and the on-device AI-image model), use the image check.",
+    "mediaLink": "Open the image check"
+  },
+  "alerts": {
+    "title": "Official alerts",
+    "intro": "Recent RBI and SEBI press releases about fraud, cautions and unregistered entities, with the titles as the regulators wrote them, and the official places to check for more.",
+    "loading": "Reading the RBI and SEBI press releases…",
+    "offline": "You are offline. The latest alerts need the internet; the official sites are listed below.",
+    "failed": "The press releases could not be read just now. Try again, or open the official sites below.",
+    "none": "None of the latest RBI or SEBI press releases is about fraud or cautions.",
+    "partly": "Could not read {{sources}} this time, so its alerts are missing.",
+    "refresh": "Check again",
+    "source": {
+      "rbi": "Reserve Bank of India",
+      "sebi": "SEBI"
+    },
+    "note": "Releases are picked by words such as fraud, caution and unregistered in the title, so a warning worded differently can be missed. Each title opens the regulator's own page.",
+    "channelsTitle": "Where official warnings are published",
+    "channel": {
+      "cybercrime": {
+        "name": "cybercrime.gov.in and 1930",
+        "desc": "Report cyber fraud online, or call 1930, the national helpline."
+      },
+      "cert_in": {
+        "name": "CERT-In",
+        "desc": "India's national agency for computer security incidents: advisories about new attacks."
+      },
+      "rbi": {
+        "name": "RBI press releases",
+        "desc": "Cautions about fraud, unauthorised forex platforms and lenders."
+      },
+      "sebi": {
+        "name": "SEBI",
+        "desc": "Cautions to investors and the lists of registered advisers and brokers."
+      },
+      "pib": {
+        "name": "PIB Fact Check",
+        "desc": "Checks viral claims about the government. You can also send them a message on WhatsApp at +91 8799711259."
+      },
+      "i4c": {
+        "name": "Indian Cybercrime Coordination Centre (I4C)",
+        "desc": "The Ministry of Home Affairs centre that runs cybercrime.gov.in and 1930."
+      }
     }
   }
 }

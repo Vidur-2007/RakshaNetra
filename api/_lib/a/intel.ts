@@ -26,7 +26,8 @@ import {
 import { CERT_TIMEOUT_MS, lookupFirstCertificate } from './certs.js';
 import { DNS_TIMEOUT_MS, lookupLinkDns } from './dns.js';
 import type { ApiFetch } from './http.js';
-import { lookupPage, PAGE_TIMEOUT_MS, type PageFetch } from './page.js';
+import { lookupPage, PAGE_TIMEOUT_MS, type PageFetch, type PageScan } from './page.js';
+import { TRICK_TEXT } from './tricks.js';
 import { lookupSafeBrowsing, SAFE_BROWSING_TIMEOUT_MS } from './safe-browsing.js';
 
 /**
@@ -117,7 +118,8 @@ export interface Facts {
   ageDays: number | null;
   threats: readonly string[];
   certFirstSeen: string | null;
-  page: LinkIntel['page'];
+  /** the page as read; `tricks` become findings and never reach the response's `page` */
+  page: LinkIntel['page'] | PageScan;
   now: number;
 }
 
@@ -188,6 +190,28 @@ export function scoreLink(f: Facts): Pick<LinkIntel, 'findings' | 'riskScore'> {
       asksPassword
         ? 'It also asks for a password. Open the official app or type the official address yourself.'
         : 'Articles and blogs also name brands. Check the address before you type anything.',
+    );
+  }
+
+  const tricks = f.page && 'tricks' in f.page ? f.page.tricks : [];
+  for (const t of tricks) {
+    const x = TRICK_TEXT[t];
+    risk += x.risk;
+    add(`link.page_${t}`, x.level, x.title, x.detail);
+  }
+
+  const borrowed = f.page && 'borrowed' in f.page ? f.page.borrowed : [];
+  if (borrowed.length) {
+    const who = borrowed.join(', ');
+    const withPassword = !!f.page?.hasPasswordForm;
+    risk += withPassword ? 25 : 10;
+    add(
+      'link.page_borrowed_logo',
+      withPassword ? 'warning' : 'notice',
+      `Shows ${who} logos or images loaded from ${who}'s own website`,
+      withPassword
+        ? `This is not ${who}'s website, yet it loads their logo and asks for a password. Copied (cloned) login pages do this. Do not sign in here.`
+        : `This is not ${who}'s website. Copied (cloned) pages often keep loading the real logo. Check the address before you type anything.`,
     );
   }
 

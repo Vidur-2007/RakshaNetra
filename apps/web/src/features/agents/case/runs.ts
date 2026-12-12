@@ -7,6 +7,7 @@
 import type { CaseInput } from '@akshi/agents';
 import { CaseFileSchema, sha256Hex, type CaseFile, type Evidence } from '@akshi/contracts';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { saveTrace } from './trace';
 
 const loadDb = async () => (await import('@/lib/db')).db;
 const loadAgents = () => import('@akshi/agents');
@@ -117,7 +118,7 @@ export async function startCase(
   input: CaseInput,
   opts: { sample?: boolean } = {},
 ): Promise<string> {
-  const [{ runCase }, { createToolbox }, earlierCases] = await Promise.all([
+  const [{ runCase, createTrace }, { createToolbox }, earlierCases] = await Promise.all([
     loadAgents(),
     import('../toolbox'),
     listStored(),
@@ -128,6 +129,10 @@ export async function startCase(
   return new Promise<string>((resolve, reject) => {
     let id: string | null = null;
     let blobsSaved: Promise<void> | null = null;
+    // every tool call, saved beside the case; the CaseFile itself is unchanged
+    const trace = createTrace((entries) => {
+      if (id !== null) saveTrace(id, entries);
+    });
     const onUpdate = (update: CaseFile) => {
       // made-up inputs, such as the sample chat, keep the Sample data label
       const c = opts.sample ? { ...update, sample: true } : update;
@@ -141,7 +146,9 @@ export async function startCase(
       // the planner lists every input at once
       if (c.inputs.length) blobsSaved ??= saveOriginals(c, hashes);
     };
-    runCase({ ...input, earlierCases }, createToolbox(), onUpdate)
+    runCase({ ...input, earlierCases }, createToolbox(), onUpdate, undefined, {
+      trace: trace.sink,
+    })
       .then(saveReports)
       .catch((err: unknown) => {
         console.warn('[case] the run stopped early', err);

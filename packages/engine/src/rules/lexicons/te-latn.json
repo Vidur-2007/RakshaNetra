@@ -1,0 +1,291 @@
+{
+  "lang": "te",
+  "scripts": [
+    "latn"
+  ],
+  "_review": "pending: written by AI, needs a native reader",
+  "signals": {
+    "URGENCY": {
+      "phrases": [
+        "ventane",
+        "ventane cheyandi",
+        "ippude cheyandi",
+        "eeroje",
+        "ee roje",
+        "24 gantallo",
+        "aalasyam cheyakandi",
+        "tvaraga cheyandi"
+      ],
+      "regex": []
+    },
+    "THREAT_BLOCK": {
+      "phrases": [
+        "account block avtundi",
+        "account block avuthundi",
+        "block avtundi",
+        "block avuthundi",
+        "block chestam",
+        "block chestaru",
+        "account close avtundi",
+        "current cut avtundi",
+        "connection cut chestam",
+        "sim block avtundi",
+        "freeze avtundi",
+        "khata block"
+      ],
+      "regex": []
+    },
+    "THREAT_LEGAL": {
+      "phrases": [
+        "arrest chestam",
+        "arrest chestaru",
+        "arrest avtaru",
+        "arrest warrant vachindi",
+        "case file chestam",
+        "case register chestam",
+        "fir file chestam",
+        "jail ki veltaru",
+        "police mee intiki",
+        "police mi intiki"
+      ],
+      "regex": []
+    },
+    "AUTHORITY_CLAIM": {
+      "phrases": [
+        "police station nundi",
+        "cyber crime nundi",
+        "cbi nundi",
+        "customs nundi",
+        "rbi nundi",
+        "trai nundi",
+        "officer ni matladutunna",
+        "inspector ni matladutunna"
+      ],
+      "regex": []
+    },
+    "SECRECY": {
+      "phrases": [
+        "evariki cheppakandi",
+        "evvariki cheppakandi",
+        "evariki cheppoddu",
+        "evvariki cheppoddu",
+        "rahasyamga unchandi",
+        "family ki cheppakandi",
+        "intlo cheppakandi",
+        "bank ki cheppakandi",
+        "evaritho matladakandi"
+      ],
+      "regex": []
+    },
+    "STAY_ON_CALL": {
+      "phrases": [
+        "call cut cheyakandi",
+        "call cut cheyyakandi",
+        "phone cut cheyakandi",
+        "video call lo undandi",
+        "camera on lo unchandi",
+        "line lo undandi",
+        "call disconnect cheyakandi"
+      ],
+      "regex": []
+    },
+    "ASKS_OTP": {
+      "phrases": [
+        "otp cheppandi",
+        "otp chepandi",
+        "otp pampandi",
+        "otp share cheyandi",
+        "otp ivvandi",
+        "vachina otp",
+        "code cheppandi"
+      ],
+      "regex": [
+        "\\botp\\b[^.!?]{0,15}\\b(?:cheppandi|chepandi|pampandi|ivvandi|share cheyandi)\\b"
+      ]
+    },
+    "ASKS_PIN": {
+      "phrases": [
+        "pin enter cheyandi",
+        "pin cheppandi",
+        "upi pin enter cheyandi",
+        "pin type cheyandi",
+        "atm pin cheppandi",
+        "pin number cheppandi",
+        "pin veyandi",
+        "pin kottandi"
+      ],
+      "regex": []
+    },
+    "ASKS_CVV_PASSWORD": {
+      "phrases": [
+        "cvv cheppandi",
+        "card number cheppandi",
+        "card details cheppandi",
+        "password cheppandi",
+        "password pampandi",
+        "expiry date cheppandi",
+        "net banking password cheppandi"
+      ],
+      "regex": []
+    },
+    "ASKS_REMOTE_APP": {
+      "phrases": [
+        "anydesk download cheyandi",
+        "anydesk install cheyandi",
+        "teamviewer install cheyandi",
+        "screen share cheyandi",
+        "screen chupinchandi",
+        "quick support install cheyandi",
+        "remote app download cheyandi"
+      ],
+      "regex": []
+    },
+    "APK_LINK": {
+      "phrases": [
+        "ee app download cheyandi",
+        "ee app install cheyandi",
+        "ee apk install cheyandi",
+        "apk download cheyandi",
+        "ee link nundi app",
+        "ee file install cheyandi",
+        "app install chesukondi"
+      ],
+      "regex": []
+    },
+    "RECEIVE_WITH_PIN": {
+      "phrases": [
+        "dabbulu raavalante pin",
+        "dabbu raavalante pin",
+        "money raavalante pin",
+        "pin enter cheste dabbulu",
+        "pin veste dabbulu",
+        "refund kosam pin",
+        "pin enter chesi dabbulu",
+        "request accept cheste dabbulu"
+      ],
+      "regex": []
+    },
+    "COLLECT_REQUEST": {
+      "phrases": [
+        "request pampanu",
+        "request pampinanu",
+        "request accept cheyandi",
+        "request approve cheyandi",
+        "collect request pampanu",
+        "payment request pampanu",
+        "request ni accept cheyandi"
+      ],
+      "regex": []
+    },
+    "QR_TO_RECEIVE": {
+      "phrases": [
+        "qr scan chesi dabbulu",
+        "scan cheste dabbulu",
+        "scan chesi refund",
+        "scan chesi pin",
+        "dabbulu raavalante scan",
+        "scan cheyandi dabbulu vastayi",
+        "qr scan cheste money"
+      ],
+      "regex": []
+    },
+    "ADVANCE_FEE": {
+      "phrases": [
+        "processing fee kattandi",
+        "registration fee kattali",
+        "fee kattali",
+        "fee kattandi",
+        "advance ga kattandi",
+        "mundu kattandi",
+        "customs fee kattali",
+        "charges kattali",
+        "token amount kattandi"
+      ],
+      "regex": []
+    },
+    "PRIZE_LOTTERY": {
+      "phrases": [
+        "meeru gelicharu",
+        "miru gelicharu",
+        "lottery gelicharu",
+        "bahumati gelicharu",
+        "lucky draw lo gelicharu",
+        "prize gelicharu",
+        "cash prize gelicharu"
+      ],
+      "regex": []
+    },
+    "TOO_GOOD_RETURNS": {
+      "phrases": [
+        "dabbulu double",
+        "double labham",
+        "guarantee labham",
+        "roju labham",
+        "rojuku labham",
+        "risk ledu",
+        "nashtam ledu",
+        "rettimpu labham"
+      ],
+      "regex": []
+    },
+    "TASK_JOB_PAYMENT": {
+      "phrases": [
+        "intlo nunde sampadinchandi",
+        "intlo nunchi sampadinchandi",
+        "part time job undi",
+        "videos ki like",
+        "like cheste dabbulu",
+        "task complete cheste",
+        "telegram lo join avvandi",
+        "rojuku sampadinchandi"
+      ],
+      "regex": []
+    },
+    "WRONG_TRANSFER_RETURN": {
+      "phrases": [
+        "porapatuna pampanu",
+        "porapatuna pampinanu",
+        "tappuga pampanu",
+        "porapatuna mee account ki",
+        "dabbulu tirigi pampandi",
+        "tirigi pampandi",
+        "venakki pampandi",
+        "tirigi ivvandi"
+      ],
+      "regex": []
+    },
+    "CUSTOMER_CARE_NUMBER": {
+      "phrases": [
+        "ee number ki call cheyandi",
+        "ee numberki call cheyandi",
+        "ee number ki phone cheyandi",
+        "customer care ki call cheyandi",
+        "helpline ki call cheyandi"
+      ],
+      "regex": []
+    },
+    "BANK_IMPERSONATION": {
+      "phrases": [
+        "kyc update cheyandi",
+        "kyc complete cheyandi",
+        "pan card update cheyandi",
+        "aadhaar link cheyandi",
+        "kyc pending undi",
+        "bank account update cheyandi"
+      ],
+      "regex": []
+    },
+    "SAFETY_ADVICE": {
+      "phrases": [
+        "evaritho share cheyakandi",
+        "evaritho panchukovaddu",
+        "evariki share cheyakandi",
+        "bank eppudu adagadu",
+        "eppudu adagamu"
+      ],
+      "regex": [
+        "\\b(?:otp|pin)\\b(?:(?!cheppandi|pampandi|ivvandi|share cheyandi)[^.!?,]){0,30}\\b(?:evaritho|evariki|evvariki)\\b[^.!?]{0,15}\\b(?:share cheyakandi|cheppakandi|ivvakandi|panchukovaddu|cheppoddu)\\b"
+      ]
+    }
+  }
+}

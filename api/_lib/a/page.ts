@@ -16,11 +16,16 @@ import {
 } from '../ssrf.js';
 import { scanHtml } from './html.js';
 
+import { borrowedBrands, pageTricks, type PageTrick } from './tricks.js';
+
 export const PAGE_TIMEOUT_MS = 4_000;
 export const MAX_PAGE_BYTES = 512 * 1024;
 const MAX_BRANDS = 10;
 
 export type PageFeatures = NonNullable<LinkIntel['page']>;
+/** What the scan reads: the contract's page fields, plus the tricks (shown as findings only). */
+/** `borrowed`: banks and government sites whose servers supply this page's logos (see tricks.ts) */
+export type PageScan = PageFeatures & { tricks: PageTrick[]; borrowed: string[] };
 
 export interface PageResponse {
   status: number;
@@ -89,7 +94,7 @@ function postsElsewhere(action: string, base: URL, pageHost: string): boolean {
   return siteOf(target.hostname) !== siteOf(pageHost);
 }
 
-export function pageFeatures(html: string, pageUrl: URL): PageFeatures {
+export function pageFeatures(html: string, pageUrl: URL): PageScan {
   const page = scanHtml(html);
   let base = pageUrl;
   if (page.baseHref) {
@@ -107,15 +112,19 @@ export function pageFeatures(html: string, pageUrl: URL): PageFeatures {
     brandMentions: brandsNamed(`${page.title ?? ''}\n${page.text}`)
       .slice(0, MAX_BRANDS)
       .map((b) => b.name),
+    tricks: pageTricks(html),
+    borrowed: borrowedBrands(html, pageUrl),
   };
 }
 
-const NOT_READ: PageFeatures = {
+const NOT_READ: PageScan = {
   fetched: false,
   title: null,
   hasPasswordForm: false,
   externalFormAction: false,
   brandMentions: [],
+  tricks: [],
+  borrowed: [],
 };
 
 /**
@@ -125,7 +134,7 @@ const NOT_READ: PageFeatures = {
 export async function lookupPage(
   url: string,
   deps: { fetch?: PageFetch; lookup?: LookupFn; timeoutMs?: number } = {},
-): Promise<PageFeatures> {
+): Promise<PageScan> {
   const target = checkTarget(url);
   await assertPublicHost(target.hostname, deps.lookup ?? systemLookup);
   const ctrl = new AbortController();

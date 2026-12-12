@@ -1,10 +1,12 @@
 import { BRAND, type CaseFile } from '@akshi/contracts';
-import { FileDown, FileJson, Network, Siren, Users } from 'lucide-react';
+import { FileArchive, FileDown, FileJson, LoaderCircle, Network, Siren, Users } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import { downloadEvidencePack } from './pack';
 import { downloadJson, exportCase, whatsappHref, type CaseStage } from './view';
 
 const full = 'w-full justify-start text-left';
@@ -13,7 +15,18 @@ const outline = cn(buttonVariants({ variant: 'outline', size: 'lg', className: f
 export function CaseActions({ c, stage }: { c: CaseFile; stage: CaseStage }) {
   const { t } = useTranslation('agents');
   const contact = useAppStore((s) => s.trustedContact);
+  const lang = useAppStore((s) => s.lang);
   const finished = stage !== 'checking';
+  const [pack, setPack] = useState<'idle' | 'making' | 'failed'>('idle');
+  const makePack = async () => {
+    setPack('making');
+    try {
+      await downloadEvidencePack(c, lang);
+      setPack('idle');
+    } catch {
+      setPack('failed');
+    }
+  };
 
   // our result and summary only: the case title quotes the sender, so it stays out
   const message = [t('share.intro')];
@@ -84,6 +97,25 @@ export function CaseActions({ c, stage }: { c: CaseFile; stage: CaseStage }) {
             <FileJson aria-hidden />
             {t('actions.export')}
           </Button>
+          <div>
+            <Button
+              variant="outline"
+              size="lg"
+              className={full}
+              disabled={pack === 'making'}
+              onClick={() => void makePack()}
+            >
+              {pack === 'making' ? (
+                <LoaderCircle className="animate-spin" aria-hidden />
+              ) : (
+                <FileArchive aria-hidden />
+              )}
+              {t('pack.download')}
+            </Button>
+            <p className="mt-1.5 px-2 text-sm text-text-2" aria-live="polite">
+              {pack === 'failed' ? t('pack.failed') : t('pack.hint')}
+            </p>
+          </div>
         </>
       )}
     </div>

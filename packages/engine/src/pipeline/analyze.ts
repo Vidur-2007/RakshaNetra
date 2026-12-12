@@ -33,7 +33,7 @@ import { analyzeChat, type ChatAnalysis } from '../context/chat';
 import { analyzeEmail, type EmailAnalysis } from '../context/email';
 import { isWeakOcr } from '../ocr/quality';
 import { detectCollectScreen, type CollectScreen } from '../upi/collectScreen';
-import { countScripts, detectLang, scriptsPresent } from '../detect/lang';
+import { countScripts, detectLang, regionalLang, scriptsPresent } from '../detect/lang';
 import { dedupeSpans, extractEntities } from '../extract/entities';
 import { categoryText, ensureStrings, signalText, template } from '../i18n';
 import { blocklistMatch, lookupIndicator } from '../indicators';
@@ -243,7 +243,12 @@ export async function analyzeRequest(
   const read = await run('read', () => {
     const text = normalizeText(raw);
     const counts = countScripts(text);
-    return { text, detectedLang: detectLang(text, counts), scripts: scriptsPresent(counts) };
+    return {
+      text,
+      detectedLang: detectLang(text, counts),
+      scripts: scriptsPresent(counts),
+      regional: regionalLang(text, counts),
+    };
   });
   const { text } = read;
   // lazy packs (§14): lexicons for the scripts in the text, strings for the user's language
@@ -353,9 +358,11 @@ export async function analyzeRequest(
   let modelSig: Signal | null = null;
   // The classifier reads messages. A bare URL, UPI ID, phone number or QR payload is not one
   // (it scores a lone phone number as a likely scam), so those inputs skip the model layer.
+  // It was trained on en, hi, te and bn: Marathi, Tamil, Kannada, Malayalam, Gujarati and
+  // romanised Telugu or Bengali skip it too and are judged by their lexicons.
   const messageLike =
     req.kind !== 'url' && req.kind !== 'upi_id' && req.kind !== 'phone' && req.kind !== 'qr';
-  const model = layerOn('model') && messageLike ? await getModel() : null;
+  const model = layerOn('model') && messageLike && !read.regional ? await getModel() : null;
   if (model && text) {
     onStage?.({ stage: 'model', ms: 0, status: 'running' });
     const m0 = now();

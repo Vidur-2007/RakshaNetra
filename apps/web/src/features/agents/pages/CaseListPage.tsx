@@ -6,7 +6,17 @@ import {
   MessagesSquare,
   Plus,
   ScanSearch,
+  PhoneCall,
   Shuffle,
+  FileArchive,
+  Radar,
+  Inbox,
+  FileWarning,
+  ListChecks,
+  UserSearch,
+  ScanEye,
+  Megaphone,
+  ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -132,6 +142,16 @@ function Tools() {
   const tools = [
     { to: '/case/new', icon: MessagesSquare, key: 'chat' },
     { to: '/case/robustness', icon: Shuffle, key: 'lab' },
+    { to: '/case/caller', icon: PhoneCall, key: 'caller' },
+    { to: '/case/verify-pack', icon: FileArchive, key: 'verifyPack' },
+    { to: '/case/lookalikes', icon: Radar, key: 'lookalikes' },
+    { to: '/case/sms-triage', icon: Inbox, key: 'sms' },
+    { to: '/case/office', icon: FileWarning, key: 'office' },
+    { to: '/case/recovery', icon: ListChecks, key: 'recovery' },
+    { to: '/case/profile', icon: UserSearch, key: 'profile' },
+    { to: '/case/ai-label', icon: ScanEye, key: 'aiLabel' },
+    { to: '/case/alerts', icon: Megaphone, key: 'alerts' },
+    { to: '/case/checkup', icon: ShieldCheck, key: 'checkup' },
   ] as const;
   return (
     <section className="mt-10" aria-labelledby="case-tools">

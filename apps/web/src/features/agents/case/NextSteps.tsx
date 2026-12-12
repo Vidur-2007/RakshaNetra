@@ -12,7 +12,7 @@ import {
   type MoneyLost,
   type ResponseFacts,
 } from '@akshi/agents';
-import type { CaseFile, Finding, FindingLevel } from '@akshi/contracts';
+import type { CaseFile, Finding, FindingLevel, Lang } from '@akshi/contracts';
 import {
   CircleCheck,
   Circle,
@@ -30,6 +30,7 @@ import { Switch } from '@/components/ui/switch';
 import { safeLocalStorage } from '@/lib/safeStorage';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import { LangPicker } from './ui';
 import { findingText, whatsappHref } from './view';
 
 // ───────────── money lost, kept per case on this device ─────────────
@@ -212,7 +213,10 @@ const LEVEL_ORDER: Record<FindingLevel, number> = { critical: 0, warning: 1, not
 
 export function NextSteps({ c }: { c: CaseFile }) {
   const { t, i18n } = useTranslation('agents');
-  const lang = useAppStore((s) => s.lang);
+  const appLang = useAppStore((s) => s.lang);
+  // the drafts can be written in another language than the app, e.g. for a family member
+  const [draftLang, setDraftLang] = useState<Lang | null>(null);
+  const lang = draftLang ?? appLang;
   const [lost, setLostState] = useState<LostState>(() => readLost(c.id));
   const setLost = (next: LostState) => {
     setLostState(next);
@@ -295,6 +299,14 @@ export function NextSteps({ c }: { c: CaseFile }) {
         )}
       </div>
 
+      <div data-testid="draft-lang">
+        <LangPicker
+          label={t('next.draftLang')}
+          value={lang}
+          onChange={(l) => setDraftLang(l === appLang ? null : l)}
+        />
+      </div>
+
       <ol className="flex flex-col gap-3">
         {order.map((action) => {
           step++;
@@ -336,7 +348,7 @@ export function NextSteps({ c }: { c: CaseFile }) {
               </li>
             );
           const draft = drafts.find((d) => d.id === action);
-          return draft ? <DraftCard key={action} draft={draft} step={step} /> : null;
+          return draft ? <DraftCard key={`${action}:${lang}`} draft={draft} step={step} /> : null;
         })}
       </ol>
       <p className="text-sm text-text-2">{t('next.human')}</p>

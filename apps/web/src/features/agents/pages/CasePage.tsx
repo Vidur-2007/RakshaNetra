@@ -1,4 +1,4 @@
-import type { CaseFile } from '@akshi/contracts';
+import type { CaseFile, Lang } from '@akshi/contracts';
 import {
   ArrowLeft,
   Waypoints,
@@ -27,9 +27,9 @@ import { EvidenceList } from '../case/EvidenceList';
 import { NextSteps } from '../case/NextSteps';
 import { PrintReport } from '../case/PrintReport';
 import { useCase } from '../case/runs';
-import { campaignCaseIds, needsResponse } from '@akshi/agents';
+import { campaignCaseIds, needsResponse, templateSummary } from '@akshi/agents';
 import { Timeline } from '../case/Timeline';
-import { Chip, PageTitle, SampleBadge, Section } from '../case/ui';
+import { Chip, LangPicker, PageTitle, SampleBadge, Section } from '../case/ui';
 import { useScans } from '../case/useScans';
 import { WhyScore } from '../case/WhyScore';
 import { asResult, caseStage, formatTime, type CaseStage } from '../case/view';
@@ -66,6 +66,8 @@ function Verdict({
   category: AnalysisResult['category'];
 }) {
   const { t } = useTranslation('agents');
+  const lang = useAppStore((s) => s.lang);
+  const [summaryLang, setSummaryLang] = useState<Lang | null>(null);
   if (stage !== 'decided') {
     const Icon = WAITING_ICON[stage];
     const busy = stage === 'checking';
@@ -82,10 +84,19 @@ function Verdict({
       </div>
     );
   }
+  // another language: the summary is written again from the findings, with the template
+  const summary = summaryLang ? templateSummary(c, summaryLang) : c.summary;
   return (
     <>
-      <VerdictHeader result={asResult(c, c.summary || t('writingSummary'), category)} />
-      {c.aiSummaryUsed && (
+      <VerdictHeader result={asResult(c, summary || t('writingSummary'), category)} />
+      <div className="mt-3" data-testid="summary-lang">
+        <LangPicker
+          label={t('summaryLang')}
+          value={summaryLang ?? lang}
+          onChange={(l) => setSummaryLang(l === lang ? null : l)}
+        />
+      </div>
+      {c.aiSummaryUsed && !summaryLang && (
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-text-2">
           <Chip color="var(--ai)">
             <Sparkles className="size-3.5 text-ai" aria-hidden />
