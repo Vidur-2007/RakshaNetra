@@ -13,6 +13,7 @@ const EmailAuthPage = lazy(() => import('./pages/EmailAuthPage'));
 const ApkPage = lazy(() => import('./pages/ApkPage'));
 const RobustnessPage = lazy(() => import('./pages/RobustnessPage'));
 const CallerPage = lazy(() => import('./pages/CallerPage'));
+const VerifyPackPage = lazy(() => import('./pages/VerifyPackPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
       // labels are Laptop B's. A child of /case because the frozen ROUTE_PATHS lists /case only.
       { path: 'robustness', element: createElement(RobustnessPage) },
       { path: 'caller', element: createElement(CallerPage) },
+      { path: 'verify-pack', element: createElement(VerifyPackPage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },

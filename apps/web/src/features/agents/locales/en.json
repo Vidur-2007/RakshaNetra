@@ -542,7 +542,9 @@
     "lab": "Robustness lab",
     "labHint": "Disguise a message 30 ways and see how many disguises the checks still catch.",
     "caller": "Check a caller or SMS sender",
-    "callerHint": "A number or an SMS header such as VM-SBIBNK-S: does it fit who the message claims to be?"
+    "callerHint": "A number or an SMS header such as VM-SBIBNK-S: does it fit who the message claims to be?",
+    "verifyPack": "Verify an evidence pack",
+    "verifyPackHint": "Open a pack you downloaded from a case and check that no file has changed since."
   },
   "lab": {
     "title": "Robustness lab",
@@ -613,5 +615,38 @@
       "foreign": "Foreign number",
       "other": "Landline or other number"
     }
+  },
+  "pack": {
+    "download": "Download evidence pack",
+    "hint": "A ZIP with the original files, their SHA-256 hashes and how to check them. Made on this device.",
+    "failed": "The evidence pack could not be made. Try again."
+  },
+  "verifyPack": {
+    "title": "Verify an evidence pack",
+    "intro": "Choose an evidence pack (.zip) downloaded from a case. Every file is hashed again and compared with the hash recorded when it was added.",
+    "choose": "Choose an evidence pack",
+    "privacy": "Checked on this device. Nothing is uploaded.",
+    "running": "Checking {{name}}…",
+    "failed": "This file could not be checked. Try again.",
+    "ok": "Every file matches the hash recorded when it was added.",
+    "changed": "Something in this pack has changed since it was made.",
+    "made": "Case {{id}}, pack made {{date}}",
+    "caseDisagrees": "The hashes in case.json and manifest.json do not agree: one of them was edited.",
+    "unlisted": "Files that the pack does not list: {{files}}",
+    "recorded": "Recorded",
+    "now": "now",
+    "check": {
+      "match": "Matches",
+      "mismatch": "Changed",
+      "missing": "Missing",
+      "not_included": "Not included"
+    },
+    "error": {
+      "not_zip": "{{name}} is not a ZIP file.",
+      "too_big": "{{name}} is too large to check here.",
+      "no_manifest": "{{name}} has no manifest.json, so it is not an evidence pack from a case.",
+      "bad_manifest": "The manifest.json in {{name}} cannot be read."
+    },
+    "note": "A match shows the file has not changed since it was added to the case. It does not show who made the file or whether what it says is true."
   }
 }

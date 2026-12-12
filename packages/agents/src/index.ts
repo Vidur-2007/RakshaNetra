@@ -57,6 +57,10 @@ export {
 } from './robust/variants';
 export type { LabRun, Strength, Technique, Variant } from './robust/variants';
 
+/** Evidence pack (ZIP with fflate): built and verified on the device, loaded only when used. */
+export const loadPack = () => import('./pack');
+export type { FileCheck, Manifest, ManifestFile, PackCheck } from './pack';
+
 /** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
 export const loadChat = () => import('./chat');
 export type { ChatFormat, ChatMessage, DateOrder, ParsedChat } from './chat';
