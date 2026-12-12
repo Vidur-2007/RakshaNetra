@@ -19,7 +19,8 @@ export type PatternId =
   | 'scam.loan_harassment'
   | 'scam.crypto_payment'
   | 'scam.group_invite'
-  | 'scam.bank_details_change';
+  | 'scam.bank_details_change'
+  | 'scam.loan_app';
 
 /**
  * The message step's score is at least this when the pattern is found (SPEC_A §3.4 thresholds:
@@ -33,6 +34,8 @@ export const PATTERN_FLOOR: Readonly<Record<PatternId, number>> = {
   'scam.crypto_payment': 55,
   'scam.group_invite': 55,
   'scam.bank_details_change': 55,
+  /** suspicious, not scam: real lenders advertise too; the warning needs a risky sign as well */
+  'scam.loan_app': 45,
 };
 
 // ───────────── concepts ─────────────
@@ -543,6 +546,64 @@ const CRYPTO_ASK = [
   'usdt পাঠান',
   'ক্রিপ্টোতে',
 ];
+/** An offer of a quick loan: what fake loan apps lead with. */
+const LOAN_OFFER = [
+  'instant loan',
+  'instant cash loan',
+  'quick loan',
+  'loan approved',
+  'loan sanctioned',
+  'pre-approved loan',
+  'pre approved loan',
+  'preapproved loan',
+  'loan in 5 minutes',
+  'loan in 10 minutes',
+  'loan in minutes',
+  'get a loan',
+  'get loan',
+  'loan app',
+  'turant loan',
+  'loan milega',
+  'तुरंत लोन',
+  'इंस्टेंट लोन',
+  'लोन मंजूर',
+  'लोन स्वीकृत',
+  'తక్షణ రుణం',
+  'ఇన్‌స్టంట్ లోన్',
+  'లోన్ మంజూరు',
+  'তাৎক্ষণিক ঋণ',
+  'ইনস্ট্যান্ট লোন',
+  'লোন মঞ্জুর',
+];
+/** What makes a loan offer risky: no credit check, no papers, or a fee first. */
+const LOAN_RISKY = [
+  'no cibil',
+  'without cibil',
+  'low cibil',
+  'bad cibil',
+  'any cibil',
+  'no credit check',
+  'no documents',
+  'no document',
+  'without documents',
+  'zero documents',
+  'no paperwork',
+  'processing fee',
+  'file charge',
+  'file charges',
+  'advance fee',
+  'registration fee',
+  'pay first',
+  'बिना सिबिल',
+  'बिना दस्तावेज',
+  'बिना कागज',
+  'प्रोसेसिंग फीस',
+  'సిబిల్ లేకుండా',
+  'పత్రాలు లేకుండా',
+  'প্রসেসিং ফি',
+  'সিবিল ছাড়া',
+  'কাগজ ছাড়া',
+];
 /** A plain ask for payment, to pair with a wallet address. */
 const PAY_ASK = [
   'pay',
@@ -609,7 +670,17 @@ function concept(phrases: readonly string[]): RegExp {
   return new RegExp(parts.join('|'), 'giu');
 }
 
+/** An Android app file, or a link to one, sent in a message. */
+const APK_RE = /(?<![\p{L}\p{N}])apk(?![\p{L}\p{N}])/iu;
+/** Advice against loan apps ("never download instant loan apps"), not an offer. */
+const LOAN_WARNING_RE =
+  /\b(?:never|don'?t|do not|avoid|beware of)\b[^.!?\n]{0,30}\b(?:instant|quick|loan)\b/iu;
+/** A link or a download ask, to pair with a plain loan offer. */
+const DOWNLOAD_RE = /https?:\/\/|\bwww\.|\b(?:download|install|play store)\b|डाउनलोड|డౌన్‌లోడ్|ডাউনলোড/iu;
+
 const RE = {
+  loanOffer: concept(LOAN_OFFER),
+  loanRisky: concept(LOAN_RISKY),
   muleDirect: concept(MULE_DIRECT),
   receiveForward: concept(RECEIVE_FORWARD),
   commission: concept(COMMISSION),
@@ -649,7 +720,7 @@ export interface PatternFacts {
 
 export interface PatternHit {
   id: PatternId;
-  /** family pattern without a money request: shown as a notice, no score floor */
+  /** family pattern without a money request, or a loan offer with no risky sign: a notice, no floor */
   withMoney: boolean;
   /** crypto pattern: the wallet addresses in the message */
   wallets?: string[];
@@ -691,6 +762,16 @@ export function findPatterns(raw: string, facts: Partial<PatternFacts> = {}): Pa
     has(RE.cryptoAsk, text, true) ||
     (wallets.length > 0 && (has(RE.crypto, text) || has(RE.payAsk, text, true)));
   if (crypto) out.push({ id: 'scam.crypto_payment', withMoney: true, wallets });
+
+  // a recovery threat is the loan-harassment pattern; this is the offer that comes before it
+  if (
+    !out.some((h) => h.id === 'scam.loan_harassment') &&
+    !LOAN_WARNING_RE.test(text) &&
+    has(RE.loanOffer, text, true)
+  ) {
+    const risky = has(RE.loanRisky, text) || APK_RE.test(raw);
+    if (risky || DOWNLOAD_RE.test(raw)) out.push({ id: 'scam.loan_app', withMoney: risky });
+  }
 
   return out;
 }
@@ -761,6 +842,25 @@ function toFinding(hit: PatternHit, evidenceIds: string[]): Finding {
           'Before you pay, call the company or person on a number you already have (not one in this message) and confirm the new account. Fraudsters send fake "new bank details" for invoices, rent and fees.',
         evidenceIds,
       };
+    case 'scam.loan_app': {
+      const check =
+        "Check that the app is on RBI's list of digital lending apps (linked from rbi.org.in) and that the lender is a bank or NBFC registered with RBI. Install apps only from the Play Store or App Store, never an APK from a link.";
+      return hit.withMoney
+        ? {
+            id: hit.id,
+            level: 'warning',
+            title: 'A quick-loan offer with a fee first, no credit check or an app file',
+            detail: `Fake loan apps promise money without a CIBIL check or documents, ask for a "processing fee" first, then copy your contacts and photos to harass you. ${check}`,
+            evidenceIds,
+          }
+        : {
+            id: hit.id,
+            level: 'notice',
+            title: 'A loan offer with an app or a link',
+            detail: check,
+            evidenceIds,
+          };
+    }
     case 'scam.crypto_payment': {
       const w = hit.wallets ?? [];
       return {

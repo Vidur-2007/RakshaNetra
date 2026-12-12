@@ -6,6 +6,15 @@ import { triageRow } from '../src/sms';
 
 const OFF = { expandLinks: false, domainAge: false, layers: { indicators: false } } as const;
 const idsOf = (text: string) => findPatterns(text).map((h) => h.id);
+const emptyEntities = {
+  urls: [],
+  upiIds: [],
+  phones: [],
+  amounts: [],
+  emails: [],
+  apkMentions: [],
+  brands: [],
+};
 
 const FOUND: [PatternId, string][] = [
   ['scam.money_mule', 'Earn ₹20,000 a month! Rent your bank account to us and we pay commission.'],
@@ -184,5 +193,39 @@ describe('group invites and changed bank details', () => {
   it('both are warnings with a floor of 55', () => {
     expect(patternFloor([{ id: 'scam.group_invite', level: 'warning' }])).toBe(55);
     expect(patternFloor([{ id: 'scam.bank_details_change', level: 'warning' }])).toBe(55);
+  });
+});
+
+describe('loan apps (feature 20)', () => {
+  const hit = (text: string) => findPatterns(text).find((h) => h.id === 'scam.loan_app');
+
+  it.each([
+    'Instant loan of ₹50,000, no CIBIL check, no documents! Download now: https://loan.example/app',
+    'Loan approved ₹1,00,000. Pay processing fee ₹1,999 to release the amount.',
+    'Turant loan milega, install apk from the link',
+    'तुरंत लोन पाएं, बिना सिबिल, अभी डाउनलोड करें',
+  ])('warns on %s', (text) => {
+    expect(hit(text)?.withMoney).toBe(true);
+    expect(patternFindings({ text, signals: [], entities: emptyEntities })[0]?.level).toBe(
+      'warning',
+    );
+  });
+
+  it('a plain loan offer with a link is a notice, with no floor', () => {
+    const text = 'Pre-approved loan for you. Apply on our app: https://bank.example/loan';
+    expect(hit(text)?.withMoney).toBe(false);
+    expect(patternFloor([{ id: 'scam.loan_app', level: 'notice' }])).toBeNull();
+  });
+
+  it.each([
+    'Your loan EMI of ₹4,200 is due on 5 March.',
+    'Never download an instant loan app from a link sent by a stranger.',
+    'Loan overdue! Pay today or we will send your photos to all your contacts.',
+  ])('stays quiet on %s', (text) => {
+    expect(hit(text)).toBeUndefined();
+  });
+
+  it('the warning has a floor of 45 (suspicious, not scam)', () => {
+    expect(patternFloor([{ id: 'scam.loan_app', level: 'warning' }])).toBe(45);
   });
 });
