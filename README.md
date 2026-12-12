@@ -8,7 +8,7 @@
 
 **SnowCode 2026 · Problem 3: Cybersecurity & Deepfakes**
 
-[**Live site**](https://rakshanetra-mu.vercel.app) · [**How the AI works**](#4-how-the-ai-works) · [**Measured results**](#5-measured-results) · [**Screenshots**](#8-screenshots) · [**Run it**](#9-run-it-locally) · [**Demo walkthrough**](#10-demo-walkthrough) · [**Master spec**](docs/SPEC.md)
+[**Live site**](https://raksha--netra.vercel.app) · [**How the AI works**](#4-how-the-ai-works) · [**Measured results**](#5-measured-results) · [**Screenshots**](#8-screenshots) · [**Run it**](#9-run-it-locally) · [**Demo walkthrough**](#10-demo-walkthrough) · [**Master spec**](docs/SPEC.md)
 
 ![TypeScript](https://img.shields.io/badge/Code-TypeScript%20strict-3178C6?logo=typescript&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/Agents-LangGraph.js-1C3C3C)
@@ -35,7 +35,7 @@ _The landing page. The 3D shield loads after the first paint, and never on low-e
 > |     | Deliverable                       | Where                                                                                                                                                                          |
 > | --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 > | 💻  | **Source code**                   | This repository: [github.com/Vidur-2007/RakshaNetra](https://github.com/Vidur-2007/RakshaNetra), tag [`submission`](https://github.com/Vidur-2007/RakshaNetra/tree/submission) |
-> | 🌐  | **Live site**                     | **[rakshanetra-mu.vercel.app](https://rakshanetra-mu.vercel.app)**                                                                                                             |
+> | 🌐  | **Live site**                     | **[raksha--netra.vercel.app](https://raksha--netra.vercel.app)**                                                                                                               |
 > | 🎬  | **Demo video**                    | _To be added_                                                                                                                                                                  |
 > | 📚  | **Specifications and build logs** | [`docs/SPEC.md`](docs/SPEC.md), one spec per laptop, and the progress logs in [`docs/progress/`](docs/progress)                                                                |
 
@@ -591,7 +591,7 @@ Everything below is free and open source, or used on a free tier.
 
 ## 8. Screenshots
 
-All screenshots are of the merged production build (`vite preview` with the local API), 12 Dec 2026. The case inputs are synthetic.
+All screenshots are of the merged production build (`vite preview` with the local API), 12 and 13 Dec 2026. The case inputs are synthetic. The app has a day and a night theme; it follows the phone's setting, and the moon switch in the header changes it.
 
 ### Intake and the Case File
 
@@ -626,6 +626,24 @@ All screenshots are of the merged production build (`vite preview` with the loca
     <td align="center" width="25%"><img src="docs/readme/mobile-case.jpg" alt="The sample case on a phone: Scam 100" width="200" /><br /><b>The sample case</b></td>
     <td align="center" width="25%"><img src="docs/readme/mobile-case-hi.jpg" alt="The same case in Hindi" width="200" /><br /><b>The same case in Hindi</b></td>
     <td align="center" width="25%"><img src="docs/readme/mobile-check-hi.jpg" alt="Check anything, in Hindi" width="200" /><br /><b><code>/check</code> in Hindi</b></td>
+  </tr>
+</table>
+
+### Night theme
+
+|                                                                                                                                                                    |                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Landing page in the night theme: "Check it before it costs you." over the wireframe shield](docs/readme/dark-landing.jpg) **Landing**                            | ![The sample digital-arrest case in the night theme: Scam 100, critical risk, the summary and what you can do](docs/readme/dark-case.jpg) **The sample case: Scam 100** |
+| ![Payment screenshot report in the night theme: Problems found, the 11-digit reference fails](docs/readme/dark-payment.jpg) **Payment screenshot: Problems found** | ![Media Lab in the night theme: Some concerns, no metadata, parts of the image compress differently](docs/readme/dark-media.jpg) **Media Lab: the edited-photo sample** |
+
+![3D scam network in the night theme, framing the sample case's cluster](docs/readme/dark-graph.jpg)
+
+**3D scam network: the sample case's cluster, glowing on the night background.**
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/readme/dark-mobile-check.jpg" alt="Check anything on a phone, in the night theme" width="240" /><br /><b><code>/check</code> on a phone</b></td>
+    <td align="center" width="50%"><img src="docs/readme/dark-mobile-case.jpg" alt="The sample case on a phone, in the night theme: Scam 100" width="240" /><br /><b>The sample case on a phone</b></td>
   </tr>
 </table>
 
