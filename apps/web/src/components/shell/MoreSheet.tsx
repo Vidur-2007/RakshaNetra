@@ -5,7 +5,10 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { ElderToggle } from './ElderToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
-import { LEARN, MODULES, NETWORK, SETTINGS, TOUR, type NavItem } from './nav';
+import { HOME, LEARN, MODULES, PRIMARY, SETTINGS, TOUR, type NavItem } from './nav';
+
+/** Main destinations that have no tab of their own on the phone bar. */
+const TABBED: ReadonlySet<string> = new Set(['check', 'case', 'rehearsal']);
 
 function SheetLink({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
   const { t } = useTranslation();
@@ -35,7 +38,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Mobile "More" sheet: Modules, Learn, Network, Settings, language, Elder mode. */
+/** Mobile "More" sheet: Media Lab, Voice, Network, then Modules, Learn, Settings, language, Elder mode. */
 export function MoreSheet({
   open,
   onOpenChange,
@@ -52,6 +55,11 @@ export function MoreSheet({
           <SheetTitle>{t('shell.moreTitle')}</SheetTitle>
           <SheetDescription className="sr-only">{t('app.tagline')}</SheetDescription>
         </div>
+        <Section title={t('shell.primary')}>
+          {PRIMARY.filter((item) => !TABBED.has(item.key)).map((item) => (
+            <SheetLink key={item.to} item={item} onNavigate={close} />
+          ))}
+        </Section>
         <Section title={t('nav.modules')}>
           {MODULES.map((m) => (
             <SheetLink key={m.to} item={m} onNavigate={close} />
@@ -63,7 +71,7 @@ export function MoreSheet({
           ))}
         </Section>
         <Section title={t('nav.more')}>
-          <SheetLink item={NETWORK} onNavigate={close} />
+          <SheetLink item={HOME} onNavigate={close} />
           <SheetLink item={SETTINGS} onNavigate={close} />
           <SheetLink item={TOUR} onNavigate={close} />
         </Section>

@@ -1,4 +1,5 @@
 import { ChevronDown, MessageCircleQuestion, Search } from 'lucide-react';
+import { m } from 'motion/react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
@@ -8,13 +9,12 @@ import { ElderToggle } from './ElderToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import {
-  DASHBOARD,
   isLearnPath,
   isModulesPath,
   LEARN,
   MODULES,
-  NETWORK,
-  SCAN,
+  navLabelKey,
+  PRIMARY,
   type NavItem,
 } from './nav';
 import { isMac, usePalette } from './paletteStore';
@@ -29,12 +29,29 @@ function TopLink({ item }: { item: NavItem }) {
   return (
     <NavLink
       to={item.to}
-      end={item.to === '/scan'}
+      title={t(`nav.${item.key}`)}
       className={({ isActive }) =>
-        cn(linkBase, isActive ? 'bg-overlay/8 text-text' : 'text-text/75 hover:text-text')
+        cn(
+          linkBase,
+          'relative px-2 whitespace-nowrap xl:px-3.5',
+          isActive ? 'text-text' : 'text-text/75 hover:text-text',
+        )
       }
     >
-      {t(`nav.${item.key}`)}
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            // one highlight that slides between links (reduced motion: it simply appears)
+            <m.span
+              layoutId="topbar-active"
+              className="absolute inset-0 -z-10 rounded-full bg-overlay/8 shadow-[inset_0_-1px_0_var(--frost-line)]"
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              aria-hidden
+            />
+          )}
+          {t(navLabelKey(item, true))}
+        </>
+      )}
     </NavLink>
   );
 }
@@ -47,7 +64,7 @@ function MenuFallback({ label, active }: { label: string; active: boolean }) {
   return (
     <button
       type="button"
-      className={cn(linkBase, active ? 'bg-overlay/8 text-text' : 'text-text-2')}
+      className={cn(linkBase, 'px-2 whitespace-nowrap xl:px-3.5', active ? 'bg-overlay/8 text-text' : 'text-text-2')}
       aria-haspopup="menu"
     >
       {label}
@@ -65,8 +82,9 @@ function LazyTopMenu(props: { label: string; items: NavItem[]; active: boolean }
 }
 
 /**
- * Desktop top bar (≥ lg), laid out like the design's nav: links on the left, the serif wordmark in
- * the middle, tools and SOS on the right.
+ * Desktop top bar (≥ lg): the mark (and the wordmark from 1536 px) on the left, the main destinations
+ * in the middle (Check, Cases, Media Lab, Voice, Rehearsal, Network, then the Learn and Modules
+ * menus, SPEC_B_EXPERIENCE.md §2.4), tools and SOS on the right.
  */
 export function TopBar() {
   const { t } = useTranslation();
@@ -74,25 +92,28 @@ export function TopBar() {
   const openPalette = usePalette((s) => s.setOpen);
   const [askOpen, setAskOpen] = useState(false);
   const [askLoaded, setAskLoaded] = useState(false);
-  // below 1280px these two make room for the centred wordmark: search stays on Ctrl/Cmd+K and
-  // Ask in the Learn menu
+  // below 1536px these two make room for the destinations: search stays on Ctrl/Cmd+K and Ask
+  // in the Learn menu
   const iconBtn =
-    'hidden xl:inline-flex size-10 elder:size-tap items-center justify-center rounded-full text-text/75 transition-colors hover:bg-overlay/6 hover:text-text outline-none focus-visible:outline-2 focus-visible:outline-brand';
+    'hidden 2xl:inline-flex size-10 elder:size-tap items-center justify-center rounded-full text-text/75 transition-colors hover:bg-overlay/6 hover:text-text outline-none focus-visible:outline-2 focus-visible:outline-brand';
   return (
     <header
       data-shell-header
       className="sticky top-0 z-40 hidden border-b border-glass-border bg-bg/85 backdrop-blur-xl lg:block"
     >
-      <div className="mx-auto grid h-topbar max-w-[110rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6">
-        <nav aria-label={t('nav.main')} className="flex min-w-0 items-center gap-0.5">
-          <TopLink item={SCAN} />
-          <LazyTopMenu label={t('nav.modules')} items={MODULES} active={isModulesPath(pathname)} />
-          <TopLink item={DASHBOARD} />
-          <TopLink item={NETWORK} />
+      <div className="mx-auto flex h-topbar max-w-[110rem] items-center gap-2 px-4 xl:gap-4 xl:px-6">
+        <Logo wordmarkClassName="hidden 2xl:inline" />
+        <nav
+          aria-label={t('nav.main')}
+          className="isolate flex min-w-0 flex-1 items-center justify-center gap-0.5"
+        >
+          {PRIMARY.map((item) => (
+            <TopLink key={item.to} item={item} />
+          ))}
           <LazyTopMenu label={t('nav.learn')} items={LEARN} active={isLearnPath(pathname)} />
+          <LazyTopMenu label={t('nav.modules')} items={MODULES} active={isModulesPath(pathname)} />
         </nav>
-        <Logo />
-        <div className="flex min-w-0 items-center justify-end gap-1.5">
+        <div className="flex shrink-0 items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => openPalette(true)}
