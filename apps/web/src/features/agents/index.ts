@@ -21,6 +21,7 @@ const RecoveryPage = lazy(() => import('./pages/RecoveryPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const CheckupPage = lazy(() => import('./pages/CheckupPage'));
 const AiLabelPage = lazy(() => import('./pages/AiLabelPage'));
+const AlertsPage = lazy(() => import('./pages/AlertsPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -39,6 +40,7 @@ export const routes: RouteObject[] = [
       { path: 'profile', element: createElement(ProfilePage) },
       { path: 'checkup', element: createElement(CheckupPage) },
       { path: 'ai-label', element: createElement(AiLabelPage) },
+      { path: 'alerts', element: createElement(AlertsPage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },

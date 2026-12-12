@@ -559,7 +559,9 @@
     "checkup": "Security checkup",
     "checkupHint": "Eight protections against the most common scams, and how to turn each one on.",
     "aiLabel": "Does this image say it was made with AI?",
-    "aiLabelHint": "Read the labels and prompts AI tools leave inside PNG, JPEG and WebP files."
+    "aiLabelHint": "Read the labels and prompts AI tools leave inside PNG, JPEG and WebP files.",
+    "alerts": "Official alerts",
+    "alertsHint": "The latest RBI and SEBI warnings about fraud, and where official warnings are published."
   },
   "lab": {
     "title": "Robustness lab",
@@ -922,5 +924,47 @@
     },
     "note": "A label can be removed or added, so it is a warning sign, not proof either way. To look at the picture itself (editing traces and the on-device AI-image model), use the image check.",
     "mediaLink": "Open the image check"
+  },
+  "alerts": {
+    "title": "Official alerts",
+    "intro": "Recent RBI and SEBI press releases about fraud, cautions and unregistered entities, with the titles as the regulators wrote them, and the official places to check for more.",
+    "loading": "Reading the RBI and SEBI press releases…",
+    "offline": "You are offline. The latest alerts need the internet; the official sites are listed below.",
+    "failed": "The press releases could not be read just now. Try again, or open the official sites below.",
+    "none": "None of the latest RBI or SEBI press releases is about fraud or cautions.",
+    "partly": "Could not read {{sources}} this time, so its alerts are missing.",
+    "refresh": "Check again",
+    "source": {
+      "rbi": "Reserve Bank of India",
+      "sebi": "SEBI"
+    },
+    "note": "Releases are picked by words such as fraud, caution and unregistered in the title, so a warning worded differently can be missed. Each title opens the regulator's own page.",
+    "channelsTitle": "Where official warnings are published",
+    "channel": {
+      "cybercrime": {
+        "name": "cybercrime.gov.in and 1930",
+        "desc": "Report cyber fraud online, or call 1930, the national helpline."
+      },
+      "cert_in": {
+        "name": "CERT-In",
+        "desc": "India's national agency for computer security incidents: advisories about new attacks."
+      },
+      "rbi": {
+        "name": "RBI press releases",
+        "desc": "Cautions about fraud, unauthorised forex platforms and lenders."
+      },
+      "sebi": {
+        "name": "SEBI",
+        "desc": "Cautions to investors and the lists of registered advisers and brokers."
+      },
+      "pib": {
+        "name": "PIB Fact Check",
+        "desc": "Checks viral claims about the government. You can also send them a message on WhatsApp at +91 8799711259."
+      },
+      "i4c": {
+        "name": "Indian Cybercrime Coordination Centre (I4C)",
+        "desc": "The Ministry of Home Affairs centre that runs cybercrime.gov.in and 1930."
+      }
+    }
   }
 }

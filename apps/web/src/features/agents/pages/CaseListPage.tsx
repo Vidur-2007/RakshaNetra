@@ -15,6 +15,7 @@ import {
   ListChecks,
   UserSearch,
   ScanEye,
+  Megaphone,
   ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -149,6 +150,7 @@ function Tools() {
     { to: '/case/recovery', icon: ListChecks, key: 'recovery' },
     { to: '/case/profile', icon: UserSearch, key: 'profile' },
     { to: '/case/ai-label', icon: ScanEye, key: 'aiLabel' },
+    { to: '/case/alerts', icon: Megaphone, key: 'alerts' },
     { to: '/case/checkup', icon: ShieldCheck, key: 'checkup' },
   ] as const;
   return (

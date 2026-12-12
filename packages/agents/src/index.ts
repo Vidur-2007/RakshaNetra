@@ -79,6 +79,7 @@ export * from './patterns';
 export * from './recovery';
 export * from './profile';
 export * from './checkup';
+export * from './alerts';
 
 /** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
 export const loadChat = () => import('./chat');
