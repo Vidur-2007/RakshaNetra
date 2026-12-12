@@ -148,7 +148,7 @@ export function AgentsSection() {
   const { animate } = useMotionPrefs();
   return (
     <section aria-labelledby="landing-agents" className="landing-band py-20 sm:py-28">
-      <div className={cn(wrap, 'grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16')}>
+      <div className={cn(wrap, 'grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16')}>
         <div className="lg:sticky lg:top-24 lg:self-start">
           <SectionHead
             id="landing-agents"
@@ -158,7 +158,7 @@ export function AgentsSection() {
           />
           <m.div {...reveal(1)} className="mt-6 rounded-3xl border border-risk-scam/40 bg-surface p-5">
             <p className="text-xs font-medium tracking-wide text-text-2 uppercase">{t('landing.agents.result')}</p>
-            <p className="mt-1 flex items-baseline gap-3">
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
               <span className="text-2xl font-semibold text-risk-scam">{tb('verdict.scam')}</span>
               <span className="font-mono text-lg text-text-2">
                 <NumberTicker value={SAMPLE_CASE_RISK} startOnView />
@@ -223,7 +223,7 @@ export function RehearsalTeaser() {
   const { t } = useTranslation('experience');
   const reveal = useReveal();
   return (
-    <section aria-labelledby="landing-rehearsal" className={cn(wrap, 'grid items-center gap-10 py-20 sm:py-28 md:grid-cols-2')}>
+    <section aria-labelledby="landing-rehearsal" className={cn(wrap, 'grid grid-cols-1 items-center gap-10 py-20 sm:py-28 md:grid-cols-2')}>
       <div>
         <SectionHead id="landing-rehearsal" title={t('landing.rehearsal.title')} sub={t('landing.rehearsal.sub')} />
         <m.div {...reveal(1)} className="mt-6">
@@ -288,7 +288,7 @@ export function NetworkPreview() {
   const at = (id: string) => PREVIEW_NODES.find((n) => n.id === id)!;
   return (
     <section aria-labelledby="landing-network" className="landing-band py-20 sm:py-28">
-      <div className={cn(wrap, 'grid items-center gap-10 md:grid-cols-2')}>
+      <div className={cn(wrap, 'grid grid-cols-1 items-center gap-10 md:grid-cols-2')}>
         <div className="md:order-2">
           <SectionHead id="landing-network" eyebrow={<SampleBadge />} title={t('landing.network.title')} sub={t('landing.network.sub')} />
           <m.div {...reveal(1)} className="mt-6">

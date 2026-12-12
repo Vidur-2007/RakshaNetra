@@ -133,7 +133,7 @@ export default function GraphPage() {
           <p className="mt-3 text-base text-text-2 sm:text-lg">{t('graph.sub')}</p>
         </div>
         {net && (
-          <dl className="flex gap-6 font-mono text-sm">
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
             {(
               [
                 ['nodes', shown.nodes.length],
@@ -254,10 +254,10 @@ export default function GraphPage() {
       </div>
 
       {net && (
-        <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div>
             <h2 className="text-sm font-semibold tracking-wide text-text-2 uppercase">{t('graph.top')}</h2>
-            <ol className="mt-2 grid gap-1.5 sm:grid-cols-2">
+            <ol className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {top.map((n) => {
                 const Icon = TYPE_ICON[n.type];
                 return (
@@ -279,7 +279,7 @@ export default function GraphPage() {
           </div>
           <div>
             <h2 className="text-sm font-semibold tracking-wide text-text-2 uppercase">{t('graph.legend')}</h2>
-            <ul className="mt-2 grid grid-cols-2 gap-1.5 text-sm">
+            <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-1.5 text-sm">
               {NODE_TYPES.map((type) => {
                 const Icon = TYPE_ICON[type];
                 return (

@@ -986,6 +986,9 @@ html[data-theme='night'] .hero .bg-day {
   color: #a39c90;
 }
 .deck-moment .dfoot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: #f1ebe0;
   text-decoration: underline;
   text-underline-offset: 3px;

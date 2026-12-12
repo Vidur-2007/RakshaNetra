@@ -120,9 +120,9 @@ export function LandingHero() {
 
       <div className="mx-auto w-full max-w-5xl px-5 py-14 text-center sm:px-6">
         <m.div {...rise(0)} className="flex flex-col items-center gap-2">
-          <p className="flex items-center gap-2.5">
+          <p className="flex min-w-0 flex-wrap items-center gap-2.5">
             <LogoMark className="size-10" />
-            <span className="font-serif text-2xl tracking-tight sm:text-3xl">{BRAND.name}</span>
+            <span className="min-w-0 font-serif text-2xl tracking-tight [overflow-wrap:anywhere] sm:text-3xl">{BRAND.name}</span>
           </p>
           <p className="flex flex-wrap justify-center gap-x-3 text-sm text-text-2" aria-label={t('landing.nativeLabel')}>
             {NATIVE.map(([lang, name]) => (

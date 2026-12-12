@@ -173,7 +173,7 @@ function SessionView({ id }: { id: string }) {
                 autoComplete="off"
                 placeholder={t('rehearsal.placeholder')}
                 disabled={pending}
-                className="min-h-tap flex-1 rounded-full border border-glass-border bg-surface px-4 text-base outline-none focus-visible:outline-2 focus-visible:outline-brand"
+                className="min-h-tap min-w-0 flex-1 rounded-full border border-glass-border bg-surface px-4 text-base outline-none focus-visible:outline-2 focus-visible:outline-brand"
               />
               <Button type="submit" size="icon" aria-label={t('rehearsal.send')} disabled={pending || !draft.trim()}>
                 <SendHorizontal aria-hidden />
