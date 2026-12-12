@@ -30,7 +30,7 @@ export function ReasonList({ signals }: { signals: Signal[] }) {
         const delay = REVEAL_MS.reasons + i * REVEAL_MS.reasonGap;
         return (
           <m.li
-            key={s.id}
+            key={`${s.id}-${i}`}
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={tr(delay, 0.35)}

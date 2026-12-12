@@ -16,8 +16,8 @@ export function SignalPopoverBody({ signals }: { signals: Signal[] }) {
   const { t } = useTranslation();
   return (
     <ul className="flex flex-col gap-3">
-      {signals.map((s) => (
-        <li key={s.id} className="flex gap-2.5">
+      {signals.map((s, i) => (
+        <li key={`${s.id}-${i}`} className="flex gap-2.5">
           <span
             className="mt-1.5 size-2 shrink-0 rounded-full"
             style={{ background: TONE_COLOR[toneFor(s)] }}
