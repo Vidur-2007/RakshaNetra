@@ -30,7 +30,9 @@ describe('lookalikeDomains', () => {
   });
 
   it('turns Cyrillic look-alikes into punycode', () => {
-    const cy = lookalikeDomains('sbi.co.in', 200).filter((v) => /[^\x00-\x7f]/.test(v.display));
+    const cy = lookalikeDomains('sbi.co.in', 200).filter((v) =>
+      [...v.display].some((ch) => ch.charCodeAt(0) > 0x7f),
+    );
     expect(cy.length).toBeGreaterThan(0);
     for (const v of cy) {
       expect(v.kind).toBe('homoglyph');

@@ -1,5 +1,22 @@
 # Progress log: Laptop A
 
+## Phase 6+ additions (12 Dec 2026, 14:45 to 15:45)
+
+Seven items, all done, each committed and pushed on `feat/a-agents` (a9242f8, 3c57654, a131c9c, 64bc229, 0ec2de1 with its fix 25830a4, d0a35e6, 6a0305d). Freeze checklist at 15:45: `npm run typecheck`, `npm run lint`, `npm test` (150 files, 1,450 tests) and `npm run build -w @akshi/web` pass. `git diff bootstrap` is empty for every frozen file, every `package.json` and `package-lock.json`; every file changed on this branch is in Laptop A's paths. The entry chunks hold no LangGraph, fflate, MiniSearch, three, transformers or c2pa; the SMS page and its sample are separate chunks. hi, te and bn have every key that en has in `features/agents/locales`. Not walked in a browser this time (see Known issues).
+
+These checks are warning signs, not proof. Each finding shows a small "Why" link to its source.
+
+| Feature                     | Where                                                              | How to see it                                                                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Caller and SMS sender check | `/case/caller` (Tools on `/case`), and inside every case           | The sample: a promotional header (`AX-SBIBNK-P`) about KYC that asks you to call a mobile number and share an OTP. In a case, the same findings appear under the Message step.                                              |
+| SEBI @valid check           | inside every case (Message step)                                   | Check "Guaranteed returns, pay to tips.brk@va1idhdfc": warning "not a SEBI @valid handle" with a link to SEBI Check. A real-looking `abc.brk@validhdfc` gives an info finding that still says to confirm on SEBI Check.     |
+| Evidence pack               | `/case/:id` → "Download evidence pack"; `/case/verify-pack`        | Download a pack from the sample case, open it on `/case/verify-pack`: every file matches. Change one byte in a file inside the ZIP and open it again: that file shows "changed".                                            |
+| Look-alike websites         | `/case/lookalikes` (Tools on `/case`)                              | Needs `npm run dev:api`. Type `paytm.com` → "Find look-alikes": names that exist now, youngest first, each with "Check this link". Offline: the list of names to watch for.                                                 |
+| Shop QR sticker guard       | `/payment?tab=shop`                                                | Save the shop's QR picture once, then check the counter sticker: a different UPI ID shows both, side by side.                                                                                                               |
+| Agent trace                 | `/case/:id`, "Trace" under each step                               | Run any new case: each step lists its tool calls with masked input (≤ 80 characters), time and outcome. Stored at `trace:<caseId>` in safeStorage, not in the CaseFile.                                                     |
+| Summary and drafts language | `/case/:id`, language chips over the summary and over "Next steps" | Switch to हिंदी: the summary (template) and the drafts change language; the app language stays the same.                                                                                                                     |
+| SMS inbox triage            | `/case/sms-triage` (Tools on `/case`)                              | "Try a sample inbox": 10 received messages checked on the device, the riskiest first, filters for Scam / Suspicious and for sender or payee warnings, "Open as a case". Real file: Android app "SMS Backup & Restore", XML. |
+
 ## Afternoon additions (12 Dec 2026, 13:45 to 14:20)
 
 Six items after Phase 5, all done, each committed and pushed on `feat/a-agents`. On 12 Dec 2026 at 14:15: `npm run typecheck`, `npm run lint`, `npm test` (135 files, 1,346 tests) and `npm run build -w @akshi/web` pass. `git diff bootstrap` is empty for every frozen file, every `package.json` and `package-lock.json`; every changed file is in Laptop A's paths. The entry chunk holds no LangGraph, fflate, MiniSearch or three. Walked on `vite preview` at 360 px and 1280 px (English, night theme): sample case, sample chat, lab; no sideways scrolling; the only console errors were `/api` 502s because no API server was running.
@@ -45,6 +62,16 @@ Underscore gap fixed (14:35): the engine's matching view (`packages/engine/src/r
 | Embedding API          | `POST /api/embed`                                 | Used by similar scams with the AI second opinion on; 503 without `GEMINI_API_KEY` and `GEMINI_EMBED_MODEL`.                                                         |
 
 ## Done
+
+### Phase 6+ additions (12 Dec 2026)
+
+1. **Caller and SMS sender check.** `packages/agents/src/india/`: `classifyNumber` (1600/1601 service series, 140 telemarketing, mobile, toll free, foreign with country code), `numbersIn` (skips amounts and dates), `parseHeader` (`VM-SBIBNK-S`: operator, circle, entity, suffix P/S/T/G), `headerBrands` (the engine's `BRANDS` tokens). `callerFindings` gives `india.bank_from_mobile`, `india.foreign_number`, `india.telemarketing_otp`, `india.service_number` (info), `india.promo_header_sensitive`, `india.header_brand_mismatch`. The message agent adds them; the score is unchanged. Page `pages/CallerPage.tsx`. 25 agent tests, 3 web tests.
+2. **SEBI @valid check.** `india/valid.ts`: `readHandle` (valid, look-alike such as `@va1id` or `@valld`, other, invalid; case and spaces ignored), categories `brk` and `mf`. On an investment or task pitch, a payee that is not `@valid…` gives `india.investment_not_valid_handle` (warning), a `@valid` one gives `india.valid_handle` (info) with SEBI Check. 11 tests.
+3. **Evidence pack.** `packages/agents/src/pack/` (loaded with `import()`): `buildEvidencePack` writes `case.json`, `evidence/<sha8>-<name>`, `manifest.json` (format `evidence-pack-v1`, SHA-256 per file) and `README.txt` in English plus the person's language (certutil and shasum commands, 1930 and cybercrime.gov.in). Only originals whose hash matches go in. `verifyEvidencePack` reports match, changed, missing, not included, extra files and a case.json that disagrees with the manifest. 200 MB cap. 7 agent tests (round trip, changed file, missing file, extra file), 3 web tests.
+4. **Look-alike websites.** Generator in `packages/engine/src/links/lookalikes.ts` (≤ 60 deterministic names: omission, repetition, swap, keyboard, homoglyph with Cyrillic as punycode, hyphen, TLD, affix; round robin across kinds). `GET /api/intel/lookalikes?domain=` (`api/intel/lookalikes.ts`, `api/_lib/a/lookalikes.ts`): rate bucket `intel`, `checkTarget` and the registrable domain, DoH A/AAAA with 8 at a time inside 7 s (`partial` when time ran out), RDAP age for the first 10 that exist, cache 15 min. Page `pages/LookalikesPage.tsx`. 6 engine tests, 14 API tests (fake DoH and RDAP), 3 web tests.
+5. **Shop QR sticker guard.** `packages/agents/src/payment/sticker.ts` (`readShopQr`, `compareSticker`: same, different UPI ID, different name). Tab on `/payment` (`payment/ShopQrGuard.tsx`): the saved QR lives in safeStorage (`agents.shopQr`); pictures are decoded with the kit's `decodeImageFile`, loaded with `import()`. 6 agent tests, 4 web tests.
+6. **Agent trace and language switch.** `packages/agents/src/trace.ts`: `traceTools` wraps the toolbox per agent and records tool, masked input summary (≤ 80 characters), duration and outcome; `runCase(..., { trace })`. `case/trace.ts` stores it at `trace:<caseId>`; `Timeline.tsx` shows a collapsible "Trace" per step. `LangPicker` over the summary (`templateSummary` in that language; the AI tag hides) and over "Next steps" (drafts in en, hi, te, bn). 4 agent tests, 4 web tests.
+7. **SMS inbox triage (stretch).** `packages/agents/src/sms/`: `parseSmsBackup` (received messages only, newest first, at most 2,000, 30 MB cap; entities decoded), `triageRow` (engine offline plus items 1 and 2 with the address as sender), `topRows` (top 20 with filters), `caseText`. Page `pages/SmsTriagePage.tsx` checks at most 1,000 messages in batches of 20; "Open as a case" hands the message to `/case/new`. Sample: `packages/agents/fixtures/sms-backup-sample.ts` (11 made-up messages, one sent). 5 agent tests, 3 web tests.
 
 ### Afternoon additions (12 Dec 2026)
 
@@ -155,12 +182,24 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## Deferred
 
+- Phase 6+: the evidence pack, the trace and the SMS triage are not in the print report. The trace is not in "Export as JSON" (it lives beside the case).
+- Phase 6+: the SMS triage reads only "SMS Backup & Restore" XML (no MMS, no iPhone export) and checks at most 1,000 received messages.
+- Phase 6+: the caller check does not look numbers up anywhere (no Sanchar Saathi or DND lookup); it reads the number's shape only.
+
 - Afternoon: the optional LLM polish of the response drafts was not built; the drafts are templates only.
 - Afternoon: the print report does not include the score waterfall, the drafts or the chat timeline.
 - Nothing from Phase 5. Not done in §8 extras: a link from the email page into a case (the email page stands alone), and .aab files (not installable, so not checked).
 - Playwright on Edge was not run in the bootstrap (the project exists: `--project=desktop-edge`).
 
 ## Known issues
+
+- Phase 6+ sources: the TRAI press release PDF (`PR_No.135of2025.pdf`) could not be read as text here, so the wording about 1600/1601 for banks and 140 for telemarketing comes from the brief, not from the PDF. Open it once before the demo. A TRAI press release list entry "TRAI extends use of the 1601-series … Phase-II" (PR No. 164 of 2026) was seen but not opened.
+- Phase 6+: no TRAI page on the SMS header suffixes (P, S, T, G) was found, so the "Why" link for header findings goes to a Zoho help page. Replace it if a TRAI or DLT page turns up.
+- Phase 6+: SEBI PR No. 64/2025 gives the category `.brk` for brokers (the brief said `bkr`); the code uses `brk` and `mf`.
+- Phase 6+: the look-alike hunter was tested with a fake DoH and RDAP only; no live run was made today. DoH answers can be slow; a run that hits the 7 s limit says "partial".
+- Phase 6+: the trace lives in safeStorage (localStorage), so it is lost with site data and is not on another device; very long cases keep the last 300 entries.
+- Phase 6+: the hi, te and bn strings for the caller check, evidence pack and its README, look-alikes, shop QR, trace, language picker and SMS triage were written by AI and need a native reader.
+- Phase 6+: the new pages were checked by tests and the build only; they were not walked at 360 px or in the day theme in a browser this time.
 
 - The response drafts, the chat strings, the lab strings and the score strings in hi, te and bn were written by AI and need a native reader (`_review: pending` covers them).
 - The Chakshu address used is `https://sancharsaathi.gov.in/sfc/`, and the 1930 complaint links to `https://cybercrime.gov.in/`. Both were written from memory, not opened today; open them once before the demo.
@@ -201,6 +240,16 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 - The APK strings and the email strings in hi, te and bn were written by AI and need a native reader (`_review: pending`).
 
 ## Decisions
+
+Phase 6+:
+
+- No new engine SIGNAL ids (contracts are frozen): the India checks are agent findings with free-form ids (`india.*`) and do not change the score.
+- The look-alike generator lives in `packages/engine`, because the API's build cannot import `@akshi/agents`; agents re-exports it and mirrors the response schema.
+- The trace is stored beside the case (`trace:<caseId>`), not in the CaseFile, so the contract and saved cases are unchanged.
+- The summary in another language is the template summary, never a second AI call; the AI tag hides when it is shown.
+- The SMS sample has no real phone numbers; the bank message says "the number on the back of your card".
+- An evidence pack is stored without compression, so `certutil` and `shasum` hashes of the unpacked files match the manifest.
+- New pages are group-less child routes of `case` and are linked only from the Tools section on `/case`.
 
 Afternoon:
 
@@ -292,6 +341,10 @@ Phase 0:
 ## Requests
 
 After the merge (for whoever does Phase 7):
+
+- B: add nav labels for the new A tools after the merge: `/case/caller`, `/case/verify-pack`, `/case/lookalikes`, `/case/sms-triage` (and `/case/robustness`); add these paths to `ROUTE_PATHS` in `routes.tsx` if they should be top-level.
+- B: `/check` can send one SMS backup (.xml) to `/case/sms-triage`, and a phone number or sender header to `/case/caller`.
+- Final merge: `npm run dev:api` or Vercel is needed for `/api/intel/lookalikes` (no keys needed; DoH and RDAP are free).
 
 - B: add `/case/robustness` to `ROUTE_PATHS` in `routes.tsx` (and a `nav.*` label if it should be in a menu); then the route can be flattened in `features/agents/index.ts`.
 - B: `/check` can send a WhatsApp export (.txt or .zip) to `/case/new?h=<id>` as a file; the planner recognises it.
