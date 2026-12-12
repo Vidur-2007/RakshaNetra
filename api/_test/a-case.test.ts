@@ -9,7 +9,7 @@ import {
   SummaryOutputSchema,
 } from '../_lib/a/case-summary.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { __setProviders, POST } from '../case/summary.js';
+import { __setProviders, POST } from '../_routes/case/summary.js';
 
 const fake = (name: 'groq' | 'gemini', impl: AiProvider['generate']): AiProvider => ({
   name,

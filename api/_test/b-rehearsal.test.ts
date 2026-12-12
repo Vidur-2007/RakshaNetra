@@ -23,7 +23,7 @@ import {
   runRehearsal,
 } from '../_lib/b/rehearsal.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { POST, __setProviders } from '../rehearsal.js';
+import { POST, __setProviders } from '../_routes/rehearsal.js';
 
 const fake = (name: 'groq' | 'gemini', impl: AiProvider['generate']): AiProvider => ({
   name,

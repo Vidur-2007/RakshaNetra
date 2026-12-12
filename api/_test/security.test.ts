@@ -7,14 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanOutput, type AiProvider } from '../_lib/ai.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
 import { claimsSafe, unsupportedClaim } from '../_lib/truth.js';
-import { POST as analyzeApi } from '../analyze.js';
-import { POST as aiAnalyze, __setProviders as setAiProviders } from '../ai/analyze.js';
-import { POST as aiVision, __setVisionProvider } from '../ai/vision.js';
-import { POST as ask, __setProviders as setAskProviders } from '../ask.js';
-import { GET as domainAge } from '../domain-age.js';
-import { GET as expand } from '../expand.js';
-import { GET as health } from '../health.js';
-import { GET as getReports, POST as postReport, __setRedisFetch } from '../reports.js';
+import { POST as analyzeApi } from '../_routes/analyze.js';
+import { POST as aiAnalyze, __setProviders as setAiProviders } from '../_routes/ai/analyze.js';
+import { POST as aiVision, __setVisionProvider } from '../_routes/ai/vision.js';
+import { POST as ask, __setProviders as setAskProviders } from '../_routes/ask.js';
+import { GET as domainAge } from '../_routes/domain-age.js';
+import { GET as expand } from '../_routes/expand.js';
+import { GET as health } from '../_routes/health.js';
+import { GET as getReports, POST as postReport, __setRedisFetch } from '../_routes/reports.js';
 
 const MARK = 'zqxmarker'; // appears in every user-supplied value below
 const IP = '203.0.113.77';
@@ -247,14 +247,14 @@ describe('same origin only', () => {
     for (const r of responses)
       for (const h of r.headers.keys()) expect(h.startsWith('access-control-')).toBe(false);
     const modules = await Promise.all([
-      import('../health.js'),
-      import('../ai/analyze.js'),
-      import('../ai/vision.js'),
-      import('../ask.js'),
-      import('../expand.js'),
-      import('../domain-age.js'),
-      import('../reports.js'),
-      import('../analyze.js'),
+      import('../_routes/health.js'),
+      import('../_routes/ai/analyze.js'),
+      import('../_routes/ai/vision.js'),
+      import('../_routes/ask.js'),
+      import('../_routes/expand.js'),
+      import('../_routes/domain-age.js'),
+      import('../_routes/reports.js'),
+      import('../_routes/analyze.js'),
     ]);
     for (const m of modules) expect('OPTIONS' in m).toBe(false);
   });

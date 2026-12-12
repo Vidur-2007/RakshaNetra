@@ -3,9 +3,9 @@
 // searches by words only. Logs status and timing, never the text.
 import { EmbedRequestSchema, EmbedResponseSchema } from '@akshi/contracts';
 import { maskPII } from '@akshi/engine';
-import { EMBED_TIMEOUT_MS, embedderFromEnv, type Embedder } from './_lib/a/embed.js';
-import { apiError, json, logEvent, readJson } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
+import { EMBED_TIMEOUT_MS, embedderFromEnv, type Embedder } from '../_lib/a/embed.js';
+import { apiError, json, logEvent, readJson } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
 
 /** Tests only: replace the model. */
 let override: { model: string; embed: Embedder } | null = null;

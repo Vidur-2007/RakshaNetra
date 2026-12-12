@@ -9,7 +9,7 @@ import {
   targetDomain,
 } from '../_lib/a/lookalikes.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { GET, __setDeps } from '../intel/lookalikes.js';
+import { GET, __setDeps } from '../_routes/intel/lookalikes.js';
 
 const NOW = Date.parse('2026-12-12T12:00:00Z');
 const ok = (body: unknown) => Promise.resolve(Response.json(body));

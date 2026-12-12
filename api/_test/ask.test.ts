@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AiProvider } from '../_lib/ai.js';
 import { AskOutputSchema, buildAskPrompt, runAsk } from '../_lib/ask.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { POST, __setProviders } from '../ask.js';
+import { POST, __setProviders } from '../_routes/ask.js';
 
 const fake = (name: 'groq' | 'gemini', impl: AiProvider['generate']): AiProvider => ({
   name,

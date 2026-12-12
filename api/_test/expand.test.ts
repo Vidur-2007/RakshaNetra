@@ -13,7 +13,7 @@ import {
   type HopFetch,
   type LookupFn,
 } from '../_lib/ssrf.js';
-import { GET } from '../expand.js';
+import { GET } from '../_routes/expand.js';
 
 const publicDns: LookupFn = async () => [{ address: '93.184.216.34', family: 4 }];
 const dnsMap =

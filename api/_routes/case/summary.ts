@@ -2,10 +2,10 @@
 // Rewrites masked finding titles as a short summary. Any failure is a 503, and the app then uses
 // its own template. Logs the provider, status and timings only.
 import { CaseSummaryRequestSchema } from '@akshi/contracts';
-import { runCaseSummary } from '../_lib/a/case-summary.js';
-import { providersFromEnv, type AiProvider } from '../_lib/ai.js';
-import { apiError, json, logEvent, readJson } from '../_lib/http.js';
-import { limited } from '../_lib/ratelimit.js';
+import { runCaseSummary } from '../../_lib/a/case-summary.js';
+import { providersFromEnv, type AiProvider } from '../../_lib/ai.js';
+import { apiError, json, logEvent, readJson } from '../../_lib/http.js';
+import { limited } from '../../_lib/ratelimit.js';
 
 /** Tests only: replace the env-based providers. */
 let providerOverride: AiProvider[] | null = null;

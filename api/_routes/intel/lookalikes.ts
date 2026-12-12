@@ -1,11 +1,11 @@
 // GET /api/intel/lookalikes?domain= — look-alike domain hunter.
 // Up to 60 look-alikes of a registrable domain, which of them exist in DNS (dns.google, 8 at a
 // time, 7-second budget) and the RDAP age of the first 10 live ones. No site is visited.
-import type { ApiFetch } from '../_lib/a/http.js';
-import { BadTargetError, huntLookalikes, targetDomain } from '../_lib/a/lookalikes.js';
-import { apiError, json, logEvent } from '../_lib/http.js';
-import { limited } from '../_lib/ratelimit.js';
-import type { RdapFetch } from '../_lib/rdap.js';
+import type { ApiFetch } from '../../_lib/a/http.js';
+import { BadTargetError, huntLookalikes, targetDomain } from '../../_lib/a/lookalikes.js';
+import { apiError, json, logEvent } from '../../_lib/http.js';
+import { limited } from '../../_lib/ratelimit.js';
+import type { RdapFetch } from '../../_lib/rdap.js';
 
 /** Tests only: replace the network and the time budget. */
 let depsOverride: {

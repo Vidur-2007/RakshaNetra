@@ -1,15 +1,15 @@
 // POST /api/transcribe — SPEC.md §8.2, SPEC_C_MEDIA.md §4.2. Raw audio body, ?lang= optional.
 // Never logs the audio or the transcript — only route, status, bytes and timings.
 import { TranscribeResponseSchema } from '@akshi/contracts';
-import { apiError, json, logEvent } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
+import { apiError, json, logEvent } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
 import {
   isAllowedContentType,
   TRANSCRIBE_MAX_BYTES,
   TranscribeTimeoutError,
   TranscribeUpstreamError,
   transcribeWithGroq,
-} from './_lib/c/transcribe.js';
+} from '../_lib/c/transcribe.js';
 
 export async function POST(request: Request): Promise<Response> {
   const t0 = Date.now();

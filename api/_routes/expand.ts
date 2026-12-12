@@ -1,8 +1,8 @@
 // GET /api/expand?url= — SPEC.md §6.6, SPEC_A_ENGINE.md §12.2.
 // Redirect chain only (never page content), SSRF-guarded on every hop, cached 10 minutes.
-import { apiError, json, logEvent } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
-import { checkTarget, expandUrl, SsrfError } from './_lib/ssrf.js';
+import { apiError, json, logEvent } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
+import { checkTarget, expandUrl, SsrfError } from '../_lib/ssrf.js';
 
 export async function GET(request: Request): Promise<Response> {
   const t0 = Date.now();

@@ -4,7 +4,7 @@
  */
 import { AnalysisResultSchema } from '@akshi/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { POST as analyzeApi } from '../analyze.js';
+import { POST as analyzeApi } from '../_routes/analyze.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
 
 const req = (body: unknown, raw = false) =>

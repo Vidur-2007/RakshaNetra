@@ -1,8 +1,8 @@
 // GET /api/alerts: recent RBI and SEBI press releases about fraud, cautions and unregistered
 // entities, from their RSS feeds. Shares the link-check rate limit (the limit list is frozen).
-import { loadAlerts } from './_lib/a/alerts.js';
-import { apiError, json, logEvent } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
+import { loadAlerts } from '../_lib/a/alerts.js';
+import { apiError, json, logEvent } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
 
 export async function GET(request: Request): Promise<Response> {
   const t0 = Date.now();

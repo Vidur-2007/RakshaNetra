@@ -1,10 +1,10 @@
 // GET /api/intel/url?url= — docs/SPEC_A_AGENTS.md §4.1.
 // What is known about a link: redirects, age, Google Safe Browsing, certificates, DNS, page facts.
 // Logs the status and timings only, never the link.
-import { lookupLink, type IntelDeps, type IntelResult } from '../_lib/a/intel.js';
-import { apiError, json, logEvent } from '../_lib/http.js';
-import { limited } from '../_lib/ratelimit.js';
-import { SsrfError } from '../_lib/ssrf.js';
+import { lookupLink, type IntelDeps, type IntelResult } from '../../_lib/a/intel.js';
+import { apiError, json, logEvent } from '../../_lib/http.js';
+import { limited } from '../../_lib/ratelimit.js';
+import { SsrfError } from '../../_lib/ssrf.js';
 
 /** Tests only: replace the network. */
 let depsOverride: IntelDeps | null = null;

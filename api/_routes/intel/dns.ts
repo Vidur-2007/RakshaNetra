@@ -2,11 +2,11 @@
 // SPF, DMARC and MX of a registrable domain, for the email header check. A field that could not be
 // looked up is null, the same as a record that does not exist.
 import { IntelDnsResponseSchema } from '@akshi/contracts';
-import { lookupMailDns } from '../_lib/a/dns.js';
-import type { ApiFetch } from '../_lib/a/http.js';
-import { apiError, json, logEvent } from '../_lib/http.js';
-import { limited } from '../_lib/ratelimit.js';
-import { registrableDomain } from '../_lib/rdap.js';
+import { lookupMailDns } from '../../_lib/a/dns.js';
+import type { ApiFetch } from '../../_lib/a/http.js';
+import { apiError, json, logEvent } from '../../_lib/http.js';
+import { limited } from '../../_lib/ratelimit.js';
+import { registrableDomain } from '../../_lib/rdap.js';
 
 /** Tests only: replace the network. */
 let fetchOverride: ApiFetch | null = null;

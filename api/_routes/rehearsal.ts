@@ -2,11 +2,11 @@
 // The model plays the scammer of one scenario; masked turns only; Groq → Gemini fallback;
 // 30 requests a minute per IP. The web app runs its scripted "Offline practice" on any error.
 import { RehearsalRequestSchema } from '@akshi/contracts';
-import type { AiProvider } from './_lib/ai.js';
-import { rehearsalProviders } from './_lib/b/providers.js';
-import { MAX_TURN_CHARS, runRehearsal } from './_lib/b/rehearsal.js';
-import { apiError, json, logEvent, readJson } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
+import type { AiProvider } from '../_lib/ai.js';
+import { rehearsalProviders } from '../_lib/b/providers.js';
+import { MAX_TURN_CHARS, runRehearsal } from '../_lib/b/rehearsal.js';
+import { apiError, json, logEvent, readJson } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
 
 /** Tests only: replace the env-based providers. */
 let providerOverride: AiProvider[] | null = null;

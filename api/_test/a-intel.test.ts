@@ -10,8 +10,8 @@ import { lookupPage, MAX_PAGE_BYTES, type PageFetch } from '../_lib/a/page.js';
 import { lookupSafeBrowsing } from '../_lib/a/safe-browsing.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
 import { USER_AGENT, type HopFetch, type LookupFn } from '../_lib/ssrf.js';
-import { GET as getDns, __setFetch } from '../intel/dns.js';
-import { GET as getUrl, __setDeps } from '../intel/url.js';
+import { GET as getDns, __setFetch } from '../_routes/intel/dns.js';
+import { GET as getUrl, __setDeps } from '../_routes/intel/url.js';
 
 const NOW = Date.parse('2026-12-11T12:00:00Z');
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();

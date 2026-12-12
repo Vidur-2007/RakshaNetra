@@ -2,7 +2,7 @@
 // Reports which AI providers are configured (key and model set), never the values.
 import type { HealthResponse } from '@akshi/contracts';
 import { ENGINE_VERSION } from '@akshi/engine';
-import { json } from './_lib/http.js';
+import { json } from '../_lib/http.js';
 
 export async function GET(_request: Request): Promise<Response> {
   const env = process.env;

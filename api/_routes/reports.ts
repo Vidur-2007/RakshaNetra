@@ -14,9 +14,9 @@ import {
   type ScamCategory,
 } from '@akshi/contracts';
 import { parse } from 'tldts';
-import { apiError, clientIp, json, logEvent, readJson } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
-import { redisConfig, redisPipeline, type RedisFetch } from './_lib/redis.js';
+import { apiError, clientIp, json, logEvent, readJson } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
+import { redisConfig, redisPipeline, type RedisFetch } from '../_lib/redis.js';
 
 export const SHOW_FROM = 3;
 export const DAILY_LIMIT = 10;

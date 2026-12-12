@@ -9,7 +9,7 @@ import {
   transcribeWithGroq,
 } from '../_lib/c/transcribe.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { POST as transcribe } from '../transcribe.js';
+import { POST as transcribe } from '../_routes/transcribe.js';
 
 const WAV_BYTES = new Uint8Array([0x52, 0x49, 0x46, 0x46]); // "RIFF", enough for these tests
 

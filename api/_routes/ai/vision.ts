@@ -2,14 +2,14 @@
 // Gemini (GEMINI_API_KEY + GEMINI_VISION_MODEL) transcribes the screenshot; 20/min/IP; the image
 // and the text are never logged.
 import { AiVisionRequestSchema, type AiVisionResponse } from '@akshi/contracts';
-import { apiError, json, logEvent, readJson } from '../_lib/http.js';
-import { limited } from '../_lib/ratelimit.js';
+import { apiError, json, logEvent, readJson } from '../../_lib/http.js';
+import { limited } from '../../_lib/ratelimit.js';
 import {
   parseImage,
   transcribe,
   visionProviderFromEnv,
   type VisionProvider,
-} from '../_lib/vision.js';
+} from '../../_lib/vision.js';
 
 /** Tests only. */
 let override: VisionProvider | null | undefined;

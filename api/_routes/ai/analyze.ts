@@ -1,9 +1,9 @@
 // POST /api/ai/analyze — SPEC.md §6.6, SPEC_A_ENGINE.md §12.1.
 // Groq first, Gemini fallback, 8 s each; validated JSON out. Never logs maskedText or output text.
 import { AiAnalyzeRequestSchema } from '@akshi/contracts';
-import { providersFromEnv, runAi, type AiProvider } from '../_lib/ai.js';
-import { apiError, json, logEvent, readJson } from '../_lib/http.js';
-import { limited } from '../_lib/ratelimit.js';
+import { providersFromEnv, runAi, type AiProvider } from '../../_lib/ai.js';
+import { apiError, json, logEvent, readJson } from '../../_lib/http.js';
+import { limited } from '../../_lib/ratelimit.js';
 
 /** Tests only: replace the env-based providers. */
 let providerOverride: AiProvider[] | null = null;

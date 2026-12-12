@@ -10,7 +10,7 @@ import {
   type CaseAskRequest,
 } from '../_lib/a/case-ask.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { __setProviders, POST } from '../case/ask.js';
+import { __setProviders, POST } from '../_routes/case/ask.js';
 
 const fake = (name: 'groq' | 'gemini', impl: AiProvider['generate']): AiProvider => ({
   name,

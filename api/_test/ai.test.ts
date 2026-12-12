@@ -13,7 +13,7 @@ import {
   type AiProvider,
 } from '../_lib/ai.js';
 import { resetRateLimits } from '../_lib/ratelimit.js';
-import { POST, __setProviders } from '../ai/analyze.js';
+import { POST, __setProviders } from '../_routes/ai/analyze.js';
 
 const REQ: AiAnalyzeRequest = {
   maskedText:

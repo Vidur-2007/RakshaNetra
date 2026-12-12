@@ -1,0 +1,14 @@
+# Same exclusions as .gitignore: never upload local secrets or build output
+node_modules/
+dist/
+.env*
+!.env.example
+ml/.venv/
+ml/__pycache__/
+__pycache__/
+coverage/
+playwright-report/
+test-results/
+eval/out/
+*.tsbuildinfo
+.tsbuild/

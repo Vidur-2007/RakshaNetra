@@ -1,6 +1,6 @@
 /**
  * Local API server (SPEC.md §10): serves the Vercel Functions in api/ on port 3001.
- * Maps /api/<path> → api/<path>.ts and calls the exported GET/POST/... Web handler,
+ * Maps /api/<path> → api/_routes/<path>.ts and calls the exported GET/POST/... Web handler,
  * converting node:http requests to Request and Responses back.
  * Run: npm run dev:api   (Vite on Laptop B proxies /api here)
  */
@@ -9,7 +9,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PORT = Number(process.env.PORT ?? 3001);
-const API_DIR = fileURLToPath(new URL('../api/', import.meta.url));
+const API_DIR = fileURLToPath(new URL('../api/_routes/', import.meta.url));
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -86,4 +86,4 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`[dev-api] serving api/ on http://localhost:${PORT}/api`));
+server.listen(PORT, () => console.log(`[dev-api] serving api/_routes on http://localhost:${PORT}/api`));

@@ -13,3 +13,6 @@ test-results/
 .DS_Store
 Thumbs.db
 .tsbuild/
+
+.vercel
+.env*

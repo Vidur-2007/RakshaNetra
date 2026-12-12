@@ -3,10 +3,10 @@
 // Groq → Gemini fallback, 20/min/IP. The engine falls back to its offline answer on any error.
 import { AskRequestSchema } from '@akshi/contracts';
 import { FAQ } from '@akshi/content';
-import { providersFromEnv, type AiProvider } from './_lib/ai.js';
-import { runAsk } from './_lib/ask.js';
-import { apiError, json, logEvent, readJson } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
+import { providersFromEnv, type AiProvider } from '../_lib/ai.js';
+import { runAsk } from '../_lib/ask.js';
+import { apiError, json, logEvent, readJson } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
 
 /** Tests only: replace the env-based providers. */
 let providerOverride: AiProvider[] | null = null;

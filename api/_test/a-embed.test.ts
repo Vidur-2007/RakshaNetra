@@ -3,7 +3,7 @@ import { EmbedResponseSchema } from '@akshi/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { embedderFromEnv, type Embedder } from '../_lib/a/embed.js';
 import { LIMITS, resetRateLimits } from '../_lib/ratelimit.js';
-import { __setEmbedder, POST } from '../embed.js';
+import { __setEmbedder, POST } from '../_routes/embed.js';
 
 const post = (body: unknown, ip = '8.8.4.4') =>
   POST(

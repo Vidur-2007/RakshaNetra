@@ -5,8 +5,8 @@ import { DomainAgeSchema, HealthResponseSchema } from '@akshi/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lookupDomainAge, registrableDomain } from '../_lib/rdap.js';
 import { checkRate, LIMITS, resetRateLimits } from '../_lib/ratelimit.js';
-import { GET as domainAge } from '../domain-age.js';
-import { GET as health } from '../health.js';
+import { GET as domainAge } from '../_routes/domain-age.js';
+import { GET as health } from '../_routes/health.js';
 
 const NOW = Date.parse('2026-11-14T00:00:00Z');
 const rdapBody = {

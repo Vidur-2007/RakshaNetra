@@ -8,8 +8,8 @@
 import { LangSchema, type AnalyzeRequest, type InputKind } from '@akshi/contracts';
 import { analyze, attackStory, detectInputKind, manipulationTactics } from '@akshi/engine';
 import { z } from 'zod';
-import { apiError, json, logEvent, readJson } from './_lib/http.js';
-import { limited } from './_lib/ratelimit.js';
+import { apiError, json, logEvent, readJson } from '../_lib/http.js';
+import { limited } from '../_lib/ratelimit.js';
 
 export const MAX_TEXT = 20_000;
 const TEXT_KINDS = ['message', 'chat', 'email', 'url', 'upi_id', 'phone', 'qr'] as const;

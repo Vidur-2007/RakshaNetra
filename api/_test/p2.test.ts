@@ -10,13 +10,13 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRateLimits } from '../_lib/ratelimit.js';
 import { parseImage, visionPrompt } from '../_lib/vision.js';
-import { POST as vision, __setVisionProvider } from '../ai/vision.js';
+import { POST as vision, __setVisionProvider } from '../_routes/ai/vision.js';
 import {
   GET as getReports,
   POST as postReport,
   __setRedisFetch,
   normaliseValue,
-} from '../reports.js';
+} from '../_routes/reports.js';
 
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
