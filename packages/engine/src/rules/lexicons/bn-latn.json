@@ -1,0 +1,272 @@
+{
+  "lang": "bn",
+  "scripts": [
+    "latn"
+  ],
+  "_review": "pending: written by AI, needs a native reader",
+  "signals": {
+    "URGENCY": {
+      "phrases": [
+        "ekhuni korun",
+        "ekhoni korun",
+        "ajkei korun",
+        "aajkei",
+        "taratari korun",
+        "deri korben na",
+        "24 ghontar moddhe"
+      ],
+      "regex": []
+    },
+    "THREAT_BLOCK": {
+      "phrases": [
+        "account block hoye jabe",
+        "block hoye jabe",
+        "bondho hoye jabe",
+        "account bondho hoye jabe",
+        "block kore deoa hobe",
+        "line kete deoa hobe",
+        "current kete deoa hobe",
+        "sim bondho hoye jabe"
+      ],
+      "regex": []
+    },
+    "THREAT_LEGAL": {
+      "phrases": [
+        "arrest kora hobe",
+        "greftar kora hobe",
+        "arrest korbo",
+        "case kora hobe",
+        "fir kora hobe",
+        "jail e jete hobe",
+        "police apnar barite",
+        "warrant beriyeche"
+      ],
+      "regex": []
+    },
+    "AUTHORITY_CLAIM": {
+      "phrases": [
+        "police station theke",
+        "cyber crime theke",
+        "cbi theke",
+        "customs theke",
+        "rbi theke",
+        "officer bolchi",
+        "inspector bolchi",
+        "trai theke"
+      ],
+      "regex": []
+    },
+    "SECRECY": {
+      "phrases": [
+        "kauke bolben na",
+        "kawke bolben na",
+        "kaukei bolben na",
+        "gopon rakhun",
+        "family ke bolben na",
+        "barir lok ke bolben na",
+        "bank ke bolben na",
+        "karo sathe kotha bolben na"
+      ],
+      "regex": []
+    },
+    "STAY_ON_CALL": {
+      "phrases": [
+        "call katben na",
+        "phone katben na",
+        "call cut korben na",
+        "video call e thakun",
+        "camera on rakhun",
+        "line e thakun",
+        "call disconnect korben na"
+      ],
+      "regex": []
+    },
+    "ASKS_OTP": {
+      "phrases": [
+        "otp bolun",
+        "otp ta bolun",
+        "otp pathan",
+        "otp ta pathan",
+        "otp share korun",
+        "je otp esheche",
+        "code ta bolun"
+      ],
+      "regex": [
+        "\\botp\\b[^.!?]{0,15}\\b(?:bolun|pathan|share korun)\\b"
+      ]
+    },
+    "ASKS_PIN": {
+      "phrases": [
+        "pin ta din",
+        "pin dhukan",
+        "upi pin din",
+        "pin bolun",
+        "atm pin bolun",
+        "pin number bolun",
+        "pin enter korun"
+      ],
+      "regex": []
+    },
+    "ASKS_CVV_PASSWORD": {
+      "phrases": [
+        "cvv bolun",
+        "card number bolun",
+        "card er details bolun",
+        "password bolun",
+        "password pathan",
+        "expiry date bolun"
+      ],
+      "regex": []
+    },
+    "ASKS_REMOTE_APP": {
+      "phrases": [
+        "anydesk download korun",
+        "anydesk install korun",
+        "teamviewer install korun",
+        "screen share korun",
+        "screen dekhan",
+        "quick support install korun"
+      ],
+      "regex": []
+    },
+    "APK_LINK": {
+      "phrases": [
+        "ei app download korun",
+        "ei app install korun",
+        "ei apk install korun",
+        "apk download korun",
+        "ei link theke app",
+        "ei file install korun"
+      ],
+      "regex": []
+    },
+    "RECEIVE_WITH_PIN": {
+      "phrases": [
+        "taka pete pin",
+        "taka paowar jonno pin",
+        "pin dile taka",
+        "pin dilei taka",
+        "refund er jonno pin",
+        "pin diye taka nin",
+        "request accept korle taka"
+      ],
+      "regex": []
+    },
+    "COLLECT_REQUEST": {
+      "phrases": [
+        "request pathiyechi",
+        "request accept korun",
+        "request approve korun",
+        "collect request pathiyechi",
+        "payment request pathiyechi",
+        "request ta accept korun"
+      ],
+      "regex": []
+    },
+    "QR_TO_RECEIVE": {
+      "phrases": [
+        "qr scan kore taka",
+        "scan korle taka",
+        "scan kore refund",
+        "scan kore pin",
+        "taka pete scan",
+        "scan korun taka asbe"
+      ],
+      "regex": []
+    },
+    "ADVANCE_FEE": {
+      "phrases": [
+        "processing fee din",
+        "registration fee dite hobe",
+        "fee dite hobe",
+        "aage taka din",
+        "agrim taka",
+        "customs fee dite hobe",
+        "token amount din"
+      ],
+      "regex": []
+    },
+    "PRIZE_LOTTERY": {
+      "phrases": [
+        "apni jitechen",
+        "lottery jitechen",
+        "puroskar jitechen",
+        "lucky draw te jitechen",
+        "prize jitechen",
+        "cash prize jitechen"
+      ],
+      "regex": []
+    },
+    "TOO_GOOD_RETURNS": {
+      "phrases": [
+        "taka double",
+        "double labh",
+        "guarantee labh",
+        "roj labh",
+        "dainik labh",
+        "kono risk nei",
+        "loss nei",
+        "nishchit labh"
+      ],
+      "regex": []
+    },
+    "TASK_JOB_PAYMENT": {
+      "phrases": [
+        "barite bose income",
+        "barite boshe income",
+        "barite bose rojgar",
+        "part time kaj",
+        "video like korle taka",
+        "like korle taka",
+        "task complete korle",
+        "telegram e join korun"
+      ],
+      "regex": []
+    },
+    "WRONG_TRANSFER_RETURN": {
+      "phrases": [
+        "bhul kore pathiyechi",
+        "bhule pathiyechi",
+        "bhul kore apnar account e",
+        "taka ferot pathan",
+        "ferot pathan",
+        "ferot din",
+        "bhul number e"
+      ],
+      "regex": []
+    },
+    "CUSTOMER_CARE_NUMBER": {
+      "phrases": [
+        "ei number e call korun",
+        "ei number e phone korun",
+        "customer care e call korun",
+        "helpline e call korun",
+        "ei number e jogajog korun"
+      ],
+      "regex": []
+    },
+    "BANK_IMPERSONATION": {
+      "phrases": [
+        "kyc update korun",
+        "kyc complete korun",
+        "pan card update korun",
+        "aadhaar link korun",
+        "kyc pending ache",
+        "bank account update korun"
+      ],
+      "regex": []
+    },
+    "SAFETY_ADVICE": {
+      "phrases": [
+        "karo sathe share korben na",
+        "kauke share korben na",
+        "kokhono share korben na",
+        "bank kokhono chay na",
+        "bank kokhono jiggesh kore na"
+      ],
+      "regex": [
+        "\\b(?:otp|pin)\\b(?:(?!bolun|pathan|share korun)[^.!?,]){0,30}\\b(?:karo sathe|kauke|kokhono)\\b[^.!?]{0,15}\\b(?:share korben na|bolben na|deben na)\\b"
+      ]
+    }
+  }
+}
