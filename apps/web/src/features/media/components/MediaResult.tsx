@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import { AlertTriangle, Cpu, Info, Radio, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
@@ -7,6 +7,7 @@ import type { Box } from '@akshi/media';
 import { boxStyle } from '@/components/analysis/ScreenshotOverlay';
 import { REVEAL_MS, useReveal, useRevealTransition } from '@/components/analysis/reveal';
 import { Button } from '@/components/ui/button';
+import { PixelCanvas } from './PixelCanvas';
 
 const AUTH_COLOR: Record<AuthenticityLevel, string> = {
   no_concerns_found: 'var(--risk-safe)',
@@ -32,32 +33,6 @@ const LEVEL_ICON: Record<FindingLevel, typeof Info> = {
   warning: AlertTriangle,
   critical: ShieldAlert,
 };
-
-/** Draws a raw RGBA buffer onto a canvas, sized to its own pixels. */
-function PixelCanvas({
-  data,
-  width,
-  height,
-  className,
-  style,
-}: {
-  data: Uint8ClampedArray;
-  width: number;
-  height: number;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx?.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
-  }, [data, width, height]);
-  return <canvas ref={ref} className={className} style={style} />;
-}
 
 export interface MediaResultProps {
   report: MediaReport;

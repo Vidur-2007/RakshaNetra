@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Upload } from 'lucide-react';
 import {
   analyzeImage,
@@ -10,12 +10,13 @@ import {
   type Box,
 } from '@akshi/media';
 import type { MediaReport } from '@akshi/contracts';
-import { createHandoff, takeHandoff } from '@/features/handoff';
+import { createHandoff } from '@/features/handoff';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { nodeToPng, shareOrDownload } from '@/lib/share';
 import { MediaResult } from '../components/MediaResult';
 import { hasModelConsent, setModelConsent } from '../lib/modelConsent';
 import { saveMediaEvidenceBlob, saveMediaReport } from '../lib/store';
+import { useHandoffFile } from '../lib/useHandoffFile';
 import { Switch } from '@/components/ui/switch';
 
 const MODEL_SIZE_MB = 37; // q8 download, SPEC_C_MEDIA.md §3.5; see docs/progress/c.md, Decisions
@@ -28,21 +29,6 @@ type Result = {
   spectrum: { image: Uint8ClampedArray; size: number } | null;
   boxes: Box[];
 };
-
-/** Takes a handoff's files exactly once, even under StrictMode's double effect run (SPEC §7.4). */
-function useHandoffFile(): File | null {
-  const [params] = useSearchParams();
-  const taken = useRef(false);
-  const [file, setFile] = useState<File | null>(null);
-  useEffect(() => {
-    if (taken.current) return;
-    taken.current = true;
-    const h = takeHandoff(params.get('h'));
-    const f = h?.files?.[0];
-    if (f) setFile(f);
-  }, [params]);
-  return file;
-}
 
 export default function MediaLabPage() {
   const { t } = useTranslation('media');
