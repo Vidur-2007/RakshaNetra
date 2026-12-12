@@ -1,10 +1,24 @@
-// STUB — owned by Laptop C, replaced on feat/c-media
 /**
  * @akshi/media — public API (docs/SPEC.md §7.2). Names and signatures are frozen; bodies are not.
  * Load exifr, c2pa-web and transformers.js with dynamic import() only.
+ *
+ * MEDIA_IMPLEMENTATION stays 'stub' until analyzeVoice also works (Phase 3), even though
+ * analyzeImage below is real (SPEC_C_MEDIA.md §9 phase plan; docs/progress/c.md).
  */
 import type { Lang, MediaReport, MediaSignal, VoiceReport } from '@akshi/contracts';
 import { evidenceFromBlob } from './evidence';
+import { aggregateLevel } from './image/aggregate';
+import { getC2paSignals } from './image/c2pa';
+import { decodeImage, readPixels } from './image/decode';
+import { runEla } from './image/ela';
+import { readExifSignals } from './image/exif';
+import { detectFormat } from './image/format';
+import {
+  centerCropGray,
+  fft2dMagnitudeShifted,
+  frequencySignal,
+  periodicPeakMetric,
+} from './image/frequency';
 
 export interface MediaProgress {
   stage: string;
@@ -25,6 +39,14 @@ export interface Box {
 
 // typed as the union, so code that compares it compiles with either value
 export const MEDIA_IMPLEMENTATION = 'stub' as 'stub' | 'real';
+
+function report(opts: MediaOptions | undefined, stage: string, pct: number) {
+  try {
+    opts?.onProgress?.({ stage, pct });
+  } catch {
+    // a throwing progress callback must never break the analysis
+  }
+}
 
 async function notChecked(file: Blob, kind: 'image' | 'video'): Promise<MediaReport> {
   return {
@@ -47,8 +69,76 @@ async function notChecked(file: Blob, kind: 'image' | 'video'): Promise<MediaRep
   };
 }
 
-export function analyzeImage(file: Blob, _opts?: MediaOptions): Promise<MediaReport> {
-  return notChecked(file, 'image');
+/** EXIF signals plus the derived format and screenshot-likely flag, shared by every image entry point. */
+async function exifSignalsOf(file: Blob, dims: { originalWidth: number; originalHeight: number }) {
+  const result = await readExifSignals(file, dims);
+  const format = detectFormat(file.type);
+  const screenshotLikely = result.signals.some((s) => s.id === 'SCREENSHOT_LIKELY');
+  return { ...result, format, screenshotLikely };
+}
+
+function frequencySignalOf(pixels: Uint8ClampedArray, width: number, height: number): MediaSignal | null {
+  const gray = centerCropGray(pixels, width, height);
+  if (!gray) return null;
+  const magnitude = fft2dMagnitudeShifted(gray, Math.sqrt(gray.length));
+  const metric = periodicPeakMetric(magnitude, Math.sqrt(gray.length));
+  return frequencySignal(metric);
+}
+
+export async function analyzeImage(file: Blob, opts?: MediaOptions): Promise<MediaReport> {
+  const start = performance.now();
+  const evidence = await evidenceFromBlob(file, 'image');
+
+  const decoded = await decodeImage(file);
+  report(opts, 'decode', 10);
+  if (!decoded || opts?.signal?.aborted) {
+    const base = await notChecked(file, 'image');
+    return { ...base, evidence, latencyMs: performance.now() - start };
+  }
+
+  const pixels = readPixels(decoded);
+  if (!pixels) {
+    const base = await notChecked(file, 'image');
+    return { ...base, evidence, latencyMs: performance.now() - start };
+  }
+
+  const exifResult = await exifSignalsOf(file, decoded);
+  report(opts, 'metadata', 30);
+
+  const [c2paResult, elaResult] = await Promise.all([getC2paSignals(file), runEla(decoded, pixels, exifResult.format, exifResult.screenshotLikely)]);
+  report(opts, 'c2pa', 55);
+  report(opts, 'ela', 75);
+
+  const freqSignal = frequencySignalOf(pixels, decoded.width, decoded.height);
+  report(opts, 'frequency', 90);
+
+  const signals: MediaSignal[] = [
+    ...exifResult.signals,
+    ...c2paResult.signals,
+    ...(elaResult.signal ? [elaResult.signal] : []),
+    ...(freqSignal ? [freqSignal] : []),
+  ];
+  const level = aggregateLevel(signals, true);
+  report(opts, 'done', 100);
+
+  return {
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    evidence,
+    kind: 'image',
+    available: true,
+    width: decoded.width,
+    height: decoded.height,
+    durationSec: null,
+    exif: exifResult.exif,
+    c2pa: c2paResult.c2pa,
+    aiScore: null,
+    aiModel: null,
+    frames: [],
+    signals,
+    level,
+    latencyMs: performance.now() - start,
+  };
 }
 
 export function analyzeVideo(file: Blob, _opts?: MediaOptions): Promise<MediaReport> {
@@ -77,14 +167,43 @@ export async function analyzeVoice(
 }
 
 /** Metadata and error-level analysis only, no model, under 1.5 s. */
-export function quickImageSignals(
-  _file: Blob,
+export async function quickImageSignals(
+  file: Blob,
   _opts?: { signal?: AbortSignal },
 ): Promise<MediaSignal[]> {
-  return Promise.resolve([]);
+  const decoded = await decodeImage(file);
+  if (!decoded) return [];
+  const pixels = readPixels(decoded);
+  if (!pixels) return [];
+  const exifResult = await exifSignalsOf(file, decoded);
+  const elaResult = await runEla(decoded, pixels, exifResult.format, exifResult.screenshotLikely);
+  return [...exifResult.signals, ...(elaResult.signal ? [elaResult.signal] : [])];
 }
 
 /** Hotspot boxes from error-level analysis; [] when it does not apply. */
-export function elaHotspots(_file: Blob, _opts?: { signal?: AbortSignal }): Promise<Box[]> {
-  return Promise.resolve([]);
+export async function elaHotspots(file: Blob, _opts?: { signal?: AbortSignal }): Promise<Box[]> {
+  const decoded = await decodeImage(file);
+  if (!decoded) return [];
+  const pixels = readPixels(decoded);
+  if (!pixels) return [];
+  const exifResult = await exifSignalsOf(file, decoded);
+  const elaResult = await runEla(decoded, pixels, exifResult.format, exifResult.screenshotLikely);
+  return elaResult.hotspotBoxes;
+}
+
+/**
+ * Dev-only: the ELA diff heatmap for visual inspection (Phase 1 verification harness,
+ * docs/progress/c.md). Not part of the frozen SPEC.md §7.2 contract; the real Media Lab (Phase 2)
+ * will render this from inside `analyzeImage`'s own pipeline instead of a separate call.
+ */
+export async function debugElaHeatmap(
+  file: Blob,
+): Promise<{ heatmap: Uint8ClampedArray; width: number; height: number } | null> {
+  const decoded = await decodeImage(file);
+  if (!decoded) return null;
+  const pixels = readPixels(decoded);
+  if (!pixels) return null;
+  const elaResult = await runEla(decoded, pixels, detectFormat(file.type), false);
+  if (!elaResult.heatmap) return null;
+  return { heatmap: elaResult.heatmap, width: decoded.width, height: decoded.height };
 }

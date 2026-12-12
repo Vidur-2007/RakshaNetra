@@ -7,8 +7,11 @@ import type { FeatureNavItem } from '../types';
 const Placeholder = lazy(() => import('./pages/Placeholder'));
 const soon = (navKey: string) => createElement(Placeholder, { navKey });
 
+// Phase 1 verification harness (docs/progress/c.md); replaced by the real Media Lab in Phase 2.
+const MediaDevHarness = lazy(() => import('./pages/MediaDevHarness'));
+
 export const routes: RouteObject[] = [
-  { path: 'media', element: soon('media') },
+  { path: 'media', element: createElement(MediaDevHarness) },
   { path: 'media/:id', element: soon('media') },
   { path: 'voice', element: soon('voice') },
   { path: 'voice/:id', element: soon('voice') },
