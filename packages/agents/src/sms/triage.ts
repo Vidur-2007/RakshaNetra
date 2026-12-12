@@ -1,6 +1,7 @@
 /** SMS inbox triage: each received SMS scored by the engine plus the sender checks, top 20 kept. */
 import type { AnalysisResult, Finding, Verdict } from '@akshi/contracts';
 import { callerFindings, factsFrom } from '../india';
+import { sebiFindings } from '../india/sebi';
 import { investmentHandleFindings } from '../india/valid';
 import { patternFindings, patternFloor } from '../patterns';
 import { SCAM_AT, SUSPICIOUS_AT } from '../reconcile';
@@ -43,7 +44,7 @@ export function triageRow(
           ? 'suspicious'
           : r.verdict,
     category: r.category,
-    findings: [...patterns, ...callerFindings(facts), ...investmentHandleFindings(r)].filter(
+    findings: [...patterns, ...callerFindings(facts), ...investmentHandleFindings(r), ...sebiFindings(r)].filter(
       (f) => f.level !== 'info',
     ),
   };

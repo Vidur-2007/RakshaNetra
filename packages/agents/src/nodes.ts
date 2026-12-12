@@ -6,7 +6,7 @@
 import type { AnalysisResult, CaseFile, Finding } from '@akshi/contracts';
 import { maskPII } from '@akshi/engine';
 import { campaignFinding, campaignMatches } from './campaign';
-import { callerFindings, factsFrom, investmentHandleFindings } from './india';
+import { callerFindings, factsFrom, investmentHandleFindings, sebiFindings } from './india';
 import { patternFindings, patternFloor } from './patterns';
 import { urlKey } from './classify';
 import {
@@ -131,6 +131,7 @@ export async function message(ctx: RunContext): Promise<string[]> {
         // India-specific warning signs about the sender; they explain, the score stays the engine's
         ...callerFindings(factsFrom(result), [evidenceId]),
         ...investmentHandleFindings(result, [evidenceId]),
+        ...sebiFindings(result, [evidenceId]),
         // money mules, family on a new number, sextortion, loan threats: no engine signal exists
         ...patternFindings(result, [evidenceId]),
       ]),
