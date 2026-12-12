@@ -46,6 +46,18 @@
 - **Tests:** 81 new (1,091 total): API (schema, 400s, 413, 503, rate limit, masking reaches the model, prompt guard against fake tags, every §5.2 rule in the prompt, training pause, rule-check give-in and escape, 12-turn end, tactic filtering, distress without a model call, Groq → Gemini on bad output and 429, 503 and 504, REHEARSAL_TACTICS equal the engine's TACTICS), rule tables in four languages, pressure and scorecard; session logic (scripted run to completion, code → gave in with the pause, refusal, distress, hang up, live answers); pages (offline run to the debrief with scorecard and save, live run masks the phone number before sending and ends on a code, hang up and Practise again, saved and missing sessions).
 - Checked in Chromium with the API returning 503 (no key here): the offline practice plays to the debrief at 360 px in Hindi and 1280 px in English, no horizontal scroll, no page errors. Page chunks 1.9 KB and 3.4 KB gzip; core bundle unchanged.
 
+### Phase 4: landing as a scroll story (12 Dec)
+
+- **Hero** (`features/experience/landing/LandingHero.tsx`): the mark and the BRAND name, the native-script names from `BRAND.nativeNames` (each with its `lang`), an Instrument Serif headline with an italic word ("Check it *before* it costs you."), subhead, "Check something" (magnetic, → `/check`), "See a case unfold" (→ `/case`, where A's sample case button is) and the 60-second tour link. Larger line height for hi, te and bn.
+- **3D shield** (`ShieldScene.tsx`, React Three Fiber, no drei): extruded shield edges, a ring and a turning crystal in thin lines, frost particles drifting up (700 on high tier, 300 on mid). It turns slowly, leans toward the cursor and tilts back and away as you scroll; the camera moves back on narrow screens so the shield sits behind the headline. Colours come from `--brand` and `--frost`, so night and day both work. It stops drawing frames once the hero is off screen.
+- **Loading** (`sceneLoader.ts`): a static SVG poster of the same shield first; the scene loads by dynamic `import()` after first paint and `requestIdleCallback`, only when the motion prefs allow 3D (not low tier, reduced motion or Elder mode) and WebGL exists; it fades in over the poster. The canvas is `aria-hidden`, with an sr-only text alternative.
+- **Sections** (`landing/sections.tsx`), in the §4 order: one place for anything suspicious (9 input cards → `/check`, tilt on high tier); agents that show their work (the sample case's steps light up as they scroll into view, verdict card with a number ticker, Sample data); practise before it happens (two-line chat → `/rehearsal`); the network (static SVG preview that draws itself, legend, Sample data → `/graph`); the kit's `ScamDeck` with its help links; honest by design (on device, masked text, no false all-clear, AI explains and rules decide); SOS strip → `/sos`. Each reveal has a reduced-motion path (no movement).
+- **Kit pieces:** `ScamDeck` and `CosmicIntro` (once per session) stay. `HeroXray`, `ShieldMoment` and `IntroLoader` are no longer on the landing; the files stay for later use. The live check that was in the hero is now `/check`, one click away.
+- **Performance:** `three` is its own chunk (188 KB gzip) and R3F lives in the `ShieldScene` chunk (57 KB gzip). Neither is in `index.html`, the entry chunk or the landing chunk except as a dynamic import, and both are in the PWA `globIgnores`. The case steps on the landing are a small copy (a test keeps them in step with the 21 KB fixture), so the fixture stays out of the landing chunk. Landing chunk 12.9 KB gzip; core bundle unchanged and within budget.
+- **Strings** `landing.*` in en, hi, te, bn.
+- **Tests:** 9 new (1,099 total): renders without WebGL with all sections in order and no scene import; with WebGL the 3D module is imported only after idle, never on first render; not on low tier; every CTA and input card links right; two Sample data labels; agent steps equal the fixture; preview edges join real nodes; every landing key exists in four languages. The kit's landing flow tests were rewritten for the new page (hero → `/check` → real scan; scam deck, help links, tour link, no "safe"); `routes.test` expects the new headline.
+- Checked in Chromium (SwiftShader WebGL): night and day at 360, 768 and 1280 px, no horizontal scroll, no console errors, the scene loads after idle; with reduced motion only the poster shows and no 3D file is requested.
+
 ## In progress
 
 Plan for Phases 1–6 (times are hours from 00:00):
@@ -53,7 +65,7 @@ Plan for Phases 1–6 (times are hours from 00:00):
 1. ~~**Phase 1, 01–04: rebrand, navigation, frost, motion.**~~ Done (see above). Replace user-visible "Akshi" in the four base locales, `packages/content` (FAQ in four languages, as A asked), components, `index.html` (`transformIndexHtml` from BRAND) and the PWA manifest; refine `Logo.tsx`; regenerate `public/icons` with Playwright. Shell: primary items Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn menu, SOS; Modules menu with registry items; mobile bar Check, Cases, Rehearsal, More. `--frost` token in both themes. `features/experience/ui/`: route transition, MagneticButton, NumberTicker, TiltCard, all tier- and reduced-motion-aware. Fix the duplicate-key bug in `ReasonList` and `HighlightedText` (index in key).
 2. ~~**Phase 2, 04–07: unified intake `/check`.**~~ Done (see above). Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
 3. ~~**Phase 3, 07–11: rehearsal.**~~ Done (see above). `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
-4. **Phase 4, 11–14.5: Three.js landing.** Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
+4. ~~**Phase 4, 11–14.5: Three.js landing.**~~ Done (see above). Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
 5. **Phase 5, 14.5–17.5: 3D network `/graph`.** graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
 6. **Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**
 
@@ -74,11 +86,13 @@ Risks:
 
 ## Known issues
 
-- Landing at 360 px: the hero footer ("Replay intro", "Take the 60-second tour") overlaps the sample phone. Kit layout; the landing is rebuilt in Phase 4.
-- Landing hero still says "Scam shield for UPI users" and talks about SMS only; new copy comes with the Phase 4 landing.
 - `MagneticButton`, `TiltCard` and `NumberTicker` are built and tested but not used on a page yet; Phases 2–4 use them.
 
 ## Decisions
+
+- Vite `manualChunks` groups only `three` itself. Grouping R3F's own dependencies (`react-reconciler`, `its-fine`, `suspend-react`) with it made the entry chunk preload the whole 3D chunk, so they stay with `ShieldScene`.
+- "See a case unfold" goes to `/case`: A's sample case opens from a button there (`openSampleCase`), and that code is not on this branch. After the merge it can open the sample case directly.
+- The "Replay intro" button went with the old hero; the particle intro still plays once per session, and `?intro=1` replays it.
 
 - Rehearsal persona briefs live on the server (`api/_lib/b/personas.ts`), not in the web `scenarios.ts` as §5.1 suggests: the client sends only a scenario id, so nobody can rewrite what the model is told. User-facing text, tells and the script stay in `scenarios.ts`.
 - A session opens with the scenario's first scripted line, so it starts at once; the model answers from the user's first reply on.
@@ -93,6 +107,8 @@ Risks:
 - Local setup: the workspace folder was an unversioned copy of the first commit (1d6580b) with no local changes, so it was turned into the clone in place rather than cloning beside it.
 
 ## Requests
+
+- A: a route or query that opens the sample case directly (for example `/case?sample=1`) would let the landing's "See a case unfold" skip the extra click.
 
 - A: `providersFromEnv` fixes temperature at 0.2. The rehearsal needs about 0.7 (SPEC_B §5.2), so `api/_lib/b/providers.ts` builds the same two providers with its own settings. A `temperature` option on `providersFromEnv` would let me drop that copy after the merge.
 
