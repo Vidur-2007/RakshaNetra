@@ -19,6 +19,7 @@ import { VERDICT_COLOR } from '@/lib/risk';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { AgentTabs } from '../case/AgentTabs';
+import { AskCase } from '../case/AskCase';
 import { CaseActions } from '../case/CaseActions';
 import { ChatTimelines } from '../case/ChatTimeline';
 import { EvidenceList } from '../case/EvidenceList';
@@ -150,6 +151,11 @@ function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
             <Section title={t('details.title')} className="order-4">
               <AgentTabs c={c} scans={scans} />
             </Section>
+            {decided && (
+              <Section title={t('ask.title')} hint={t('ask.hint')} className="order-4">
+                <AskCase c={c} />
+              </Section>
+            )}
           </div>
           <div className="contents min-w-0 flex-col gap-4 lg:flex">
             <Section title={t('actions.title')} className="order-2">

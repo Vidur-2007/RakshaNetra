@@ -41,6 +41,10 @@ export type {
 export const loadSimilar = () => import('./similar');
 export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './similar';
 
+/** The FAQ search for "Ask the case" offline, with MiniSearch, loads only when it is used. */
+export const loadFaqSearch = () => import('./ask/faq');
+export type { FaqHit } from './ask/faq';
+
 /** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
 export const loadChat = () => import('./chat');
 export type { ChatFormat, ChatMessage, DateOrder, ParsedChat } from './chat';

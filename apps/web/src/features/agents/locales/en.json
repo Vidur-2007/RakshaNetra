@@ -516,5 +516,19 @@
     "jump": "Show the turning point",
     "risk": "Risk {{score}}",
     "limited": "Only the first {{max}} messages are checked here."
+  },
+  "ask": {
+    "title": "Ask about this case",
+    "hint": "Answers use only what the checks found, and show which findings they rest on.",
+    "label": "Your question about this case",
+    "placeholder": "For example: why is the link a problem?",
+    "send": "Ask",
+    "thinking": "Looking at the findings…",
+    "fromAi": "AI answer from the findings",
+    "basedOn": "Based on these findings",
+    "fromGuide": "From our guide, on this device",
+    "noAnswer": "No answer found for this. Ask about one of the findings, or open the SOS page if you lost money.",
+    "privacyAi": "Your question and the list of findings are sent with personal details hidden. The result above never changes.",
+    "privacyOff": "The AI second opinion is off, so answers come from our guide on this device."
   }
 }
