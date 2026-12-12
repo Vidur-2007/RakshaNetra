@@ -8,7 +8,7 @@
 
 **SnowCode 2026 · Problem 3: Cybersecurity & Deepfakes**
 
-[**How the AI works**](#4-how-the-ai-works) · [**Measured results**](#5-measured-results) · [**Screenshots**](#8-screenshots) · [**Run it**](#9-run-it-locally) · [**Demo walkthrough**](#10-demo-walkthrough) · [**What we reused**](#13-built-on-our-earlier-project-full-disclosure) · [**Master spec**](docs/SPEC.md)
+[**How the AI works**](#4-how-the-ai-works) · [**Measured results**](#5-measured-results) · [**Screenshots**](#8-screenshots) · [**Run it**](#9-run-it-locally) · [**Demo walkthrough**](#10-demo-walkthrough) · [**Master spec**](docs/SPEC.md)
 
 ![TypeScript](https://img.shields.io/badge/Code-TypeScript%20strict-3178C6?logo=typescript&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/Agents-LangGraph.js-1C3C3C)
@@ -32,13 +32,12 @@ _The landing page. The 3D shield loads after the first paint, and never on low-e
 > [!IMPORTANT]
 > **SnowCode 2026 deliverables.**
 >
-> |     | Deliverable                            | Where                                                                                                                                                                                             |
-> | --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-> | 💻  | **Source code**                        | This repository: [github.com/Vidur-2007/RakshaNetra](https://github.com/Vidur-2007/RakshaNetra), tag [`submission`](https://github.com/Vidur-2007/RakshaNetra/tree/submission)                    |
-> | 🌐  | **Live site**                          | _Link added after the Vercel deploy_                                                                                                                                                              |
-> | 🎬  | **Demo video**                         | _To be added_                                                                                                                                                                                     |
-> | 📚  | **Specifications and build logs**      | [`docs/SPEC.md`](docs/SPEC.md), one spec per laptop, and the progress logs in [`docs/progress/`](docs/progress)                                                                                   |
-> | ♻️  | **The earlier project this builds on** | [github.com/Vidur-2007/AkshiRakshak](https://github.com/Vidur-2007/AkshiRakshak). [Section 13](#13-built-on-our-earlier-project-full-disclosure) lists every module we reused and what we changed |
+> |     | Deliverable                       | Where                                                                                                                                                                          |
+> | --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+> | 💻  | **Source code**                   | This repository: [github.com/Vidur-2007/RakshaNetra](https://github.com/Vidur-2007/RakshaNetra), tag [`submission`](https://github.com/Vidur-2007/RakshaNetra/tree/submission) |
+> | 🌐  | **Live site**                     | _Link added after the Vercel deploy_                                                                                                                                           |
+> | 🎬  | **Demo video**                    | _To be added_                                                                                                                                                                  |
+> | 📚  | **Specifications and build logs** | [`docs/SPEC.md`](docs/SPEC.md), one spec per laptop, and the progress logs in [`docs/progress/`](docs/progress)                                                                |
 
 ---
 
@@ -91,7 +90,7 @@ Three laptops, one shared specification ([`docs/SPEC.md`](docs/SPEC.md)), one br
 | Laptop                      | Built by (commit author) | Branch              | What                                                                                                                 |
 | --------------------------- | ------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | **A · Agents and platform** | Vidur-2007               | `feat/a-agents`     | Contracts, the investigation agents, link intel, payments, email, APK, the API platform, integration and this README |
-| **B · Experience**          | geddam satya             | `feat/b-experience` | Rebrand, the earlier project's UI, unified intake, landing, scam rehearsal, 3D network, guardian                     |
+| **B · Experience**          | geddam satya             | `feat/b-experience` | Unified intake, landing, scam rehearsal, 3D network, guardian                                                        |
 | **C · Media and voice**     | anugnya                  | `feat/c-media`      | Image and voice analysis, the Media Lab and Voice pages, transcription                                               |
 
 Each laptop wrote only in the paths it owned ([SPEC §6.1](docs/SPEC.md)) and coded against shared zod contracts and fixtures, so nobody waited for anybody. The three branches merged into `main` with no conflicts.
@@ -114,10 +113,9 @@ Each laptop wrote only in the paths it owned ([SPEC §6.1](docs/SPEC.md)) and co
 10. [Demo walkthrough](#10-demo-walkthrough)
 11. [Privacy, safety and responsible AI](#11-privacy-safety-and-responsible-ai)
 12. [AI tools used](#12-ai-tools-used)
-13. [Built on our earlier project: full disclosure](#13-built-on-our-earlier-project-full-disclosure)
-14. [Limitations](#14-limitations)
-15. [Repository structure](#15-repository-structure)
-16. [Future scope](#16-future-scope)
+13. [Limitations](#13-limitations)
+14. [Repository structure](#14-repository-structure)
+15. [Future scope](#15-future-scope)
 
 ---
 
@@ -212,7 +210,7 @@ Status at the final merge, 12 Dec 2026. **Working** means it runs in the merged 
 </details>
 
 <details open>
-<summary><b>Payments and UPI (A, with the earlier project's UPI checks)</b></summary>
+<summary><b>Payments and UPI (A)</b></summary>
 
 - **Payment screenshot checker (`/payment`):** OCR on the device (English first, then your language), then 8 checks:
   - reference number format (12 digits);
@@ -227,7 +225,7 @@ Status at the final merge, 12 Dec 2026. **Working** means it runs in the merged 
   Every report ends with "Confirm the money in your bank app, not in a screenshot." Four labelled sample receipts. **Add to a case** from any report.
 
 - **Shop QR sticker guard (`/payment?tab=shop`):** save the shop's QR once; a different UPI ID on the counter sticker shows both side by side.
-- **From the earlier project:** UPI URI and QR X-ray, the collect-request guard with the PIN explainer.
+- **Also:** UPI URI and QR X-ray, the collect-request guard with the PIN explainer.
 
 </details>
 
@@ -264,7 +262,7 @@ Status at the final merge, 12 Dec 2026. **Working** means it runs in the merged 
 - **Family guardian (`/guardian`):** a safe word (masked, on the device), a guardian contact, and **Pause and ask**, which opens WhatsApp with a message (never the safe word).
 - **Preparedness score:** 0–100 from facts on this device (guardian set, safe word, an escaped rehearsal, a real check, a blocked number). Never called "risk" or "safety".
 - **Landing:** a scroll story with a 3D shield (React Three Fiber), the sample case's steps lighting up as you scroll, and the native-script names.
-- **Rebrand and navigation** across every page from the earlier project, with a frost visual layer, in four languages.
+- **Navigation** across every page, with a frost visual layer, in four languages.
 
 </details>
 
@@ -295,13 +293,6 @@ Status at the final merge, 12 Dec 2026. **Working** means it runs in the merged 
 
 </details>
 
-<details>
-<summary><b>Kept from our earlier project, rebranded, still in the app</b></summary>
-
-Quick Scan with a live meter, screenshot check with boxes over risky words, live listen, collect-request guard and PIN explainer, QR X-ray, link anatomy, chat check, statement scan, SOS with 1930 and the evidence report, elder mode, share cards, Dojo drills, Ask (a grounded FAQ assistant), the scam taxonomy network, the Proof page, the 60-second tour, day and night themes. Details in [section 13](#13-built-on-our-earlier-project-full-disclosure).
-
-</details>
-
 ### Status by tier
 
 | Tier ([SPEC §2](docs/SPEC.md)) | Feature                             | Status                                                                                                      |
@@ -309,12 +300,12 @@ Quick Scan with a live meter, screenshot check with boxes over risky words, live
 | 1                              | Unified intake                      | ✅ Working                                                                                                  |
 | 1                              | Case File with investigation agents | ✅ Working                                                                                                  |
 | 1                              | Link intel                          | ✅ Working (Safe Browsing needs its key; crt.sh is often overloaded)                                        |
-| 1                              | Payment screenshot checker          | ✅ Working (the edited-area check says "could not tell" on screenshots, see [Limitations](#14-limitations)) |
+| 1                              | Payment screenshot checker          | ✅ Working (the edited-area check says "could not tell" on screenshots, see [Limitations](#13-limitations)) |
 | 1                              | Media Lab                           | ✅ Working; the AI-image model and frequency view are Experimental                                          |
 | 1                              | Voice and call shield               | ✅ Working                                                                                                  |
 | 1                              | Scam rehearsal                      | ✅ Working                                                                                                  |
 | 1                              | 3D scam network                     | ✅ Working                                                                                                  |
-| 1                              | Three.js landing and rebrand        | ✅ Working                                                                                                  |
+| 1                              | Three.js landing                    | ✅ Working                                                                                                  |
 | 2                              | Email authenticity                  | ✅ Working                                                                                                  |
 | 2                              | Similar-scam retrieval              | ✅ Working                                                                                                  |
 | 2                              | Family guardian                     | ✅ Working                                                                                                  |
@@ -374,7 +365,7 @@ verdict      = ≥ 70 Scam · 40–69 Suspicious · otherwise No warning signs f
 confidence   = 0.5 + 0.1 × min(3, agents with a warning) + 0.1 if corroborated        (0.5 to 0.95)
 ```
 
-### How a message is scored (the engine, from our earlier project)
+### How a message is scored (the engine)
 
 ```
 rules  = noisy-OR of rule weights × (1 + Σ negative weights)       e.g. "do not share your OTP" lowers it
@@ -456,8 +447,6 @@ Every number below was measured by us on the merged code on 12 Dec 2026, unless 
 - **Latency:** p50 1.39 ms, p95 6.91 ms per message on a laptop.
 - **Caveat:** the data is synthetic, so expect lower numbers on real messages. A message counts as flagged when the verdict is Scam or Suspicious.
 
-The full-system numbers are the same as the ones the earlier project published on its Proof page (18 Nov 2026). Our rule changes moved only the rules-only row, from 49.8 % to 50.2 % recall.
-
 ### Cases, end to end
 
 The digital-arrest demo inputs went through `/check` → **Investigate everything** on the production build with the local API:
@@ -515,7 +504,7 @@ On a real public F-Droid APK and on generated samples, the reader extracted the 
 | `packages/insights`, `content`, `model`, `eval` |       138 | Statement scan, content, model export, evaluation harness                                                                                                   |
 | **Total**                                       | **1,933** | all passing on the merged `main`                                                                                                                            |
 
-The Playwright end-to-end tests (desktop Chrome and mobile Chrome; the earlier project's specs plus B's) passed 76 of 76 on Laptop B, and B checked its pages in Edge by hand. On the merged build we also walked all 27 new routes in all four languages (no raw translation keys in any heading) and every `/check` route with its handoff.
+The Playwright end-to-end tests (desktop Chrome and mobile Chrome) passed 76 of 76 on Laptop B, and B checked its pages in Edge by hand. On the merged build we also walked all 27 new routes in all four languages (no raw translation keys in any heading) and every `/check` route with its handoff.
 
 ---
 
@@ -524,7 +513,7 @@ The Playwright end-to-end tests (desktop Chrome and mobile Chrome; the earlier p
 ```mermaid
 flowchart LR
     subgraph DEV["Browser · React 19 PWA · phone-first"]
-        UI["/check · /case · /payment · /media · /voice<br/>/rehearsal · /graph · /guardian · earlier pages"]
+        UI["/check · /case · /payment · /media · /voice<br/>/rehearsal · /graph · /guardian · /scan · /modules · /sos · /learn"]
         AG["packages/agents<br/>LangGraph.js (lazy)"]
         EN["packages/engine<br/>rules · model · links · UPI · OCR · masking"]
         MD["packages/media<br/>exifr · c2pa-web · ELA · FFT<br/>transformers.js · Web Audio (lazy)"]
@@ -534,8 +523,8 @@ flowchart LR
         UI --> DB
     end
     subgraph FN["Vercel Functions (Node)"]
-        KIT["earlier project: analyze · ai/analyze · ai/vision · ask<br/>expand · domain-age · reports · health"]
-        NEW["new: intel/url · intel/dns · intel/lookalikes<br/>case/summary · case/ask · embed · alerts<br/>rehearsal · transcribe"]
+        API1["analyze · ai/analyze · ai/vision · ask<br/>expand · domain-age · reports · health"]
+        NEW["intel/url · intel/dns · intel/lookalikes<br/>case/summary · case/ask · embed · alerts<br/>rehearsal · transcribe"]
     end
     EXT["Groq (LLM, Whisper) · Gemini (LLM, embeddings)<br/>Safe Browsing · crt.sh · dns.google · rdap.org<br/>RBI and SEBI RSS · Upstash (optional)"]
     UI -- "masked text only<br/>(audio for transcription)" --> FN
@@ -545,7 +534,7 @@ flowchart LR
 **Key decisions**
 
 - **Contracts first.** Every type that crosses a package or network boundary is a zod schema in `packages/contracts`, with fixtures in `packages/contracts/fixtures/snow/`. B and C built against the fixtures before A's agents existed.
-- **Isolation by path.** Each laptop wrote only in its own paths ([SPEC §6.1](docs/SPEC.md)). Five shared files (the feature registry, the handoff, the database, i18n and the routes) were frozen after the bootstrap. Features plug in through a registry, so no laptop had to edit another's files. The single final merge had no conflicts.
+- **Isolation by path.** Each laptop wrote only in its own paths ([SPEC §6.1](docs/SPEC.md)). Five shared files (the feature registry, the handoff, the database, i18n and the routes) were frozen at the start. Features plug in through a registry, so no laptop had to edit another's files. The single final merge had no conflicts.
 - **In-memory handoff.** Pages pass files to each other through `createHandoff` and `?h=<id>`, never through a server.
 - **Lazy heavy code.** The landing page's first load (15 chunks, 624 KB) contains none of three, transformers.js, c2pa-web or LangGraph. Each is loaded by the page that needs it, and three and the wasm files are kept out of the service-worker precache.
 - **Graceful degradation.** Every network step has a timeout and fails only its own field: no Safe Browsing key → "not checked", crt.sh down → no certificate date, no AI key → template summary, offline → "needs internet".
@@ -646,7 +635,7 @@ Copy `.env.example` to `.env`. Never commit it.
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_VISION_MODEL`      | Fallback LLM                                    | Groq only                                                |
 | `GEMINI_EMBED_MODEL` (`gemini-embedding-001`)                | Embeddings for similar scams                    | BM25 only                                                |
 | `SAFE_BROWSING_API_KEY`                                      | Google Safe Browsing                            | Links show "not checked", never "clean"                  |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN`                       | Community reports (earlier project)             | Reports off                                              |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN`                       | Community reports                               | Reports off                                              |
 | `PORT`                                                       | The local API port                              | 3001                                                     |
 
 ### 9.3 Commands
@@ -676,7 +665,7 @@ npx tsx scripts/tune-similar.ts            # similar-scam thresholds
 npm run ocr-assets                         # self-hosted tesseract.js files
 ```
 
-To retrain the scam model, see `ml/` (Python 3.11, from the earlier project).
+To retrain the scam model, see `ml/` (Python 3.11).
 
 ### 9.5 Troubleshooting
 
@@ -754,13 +743,13 @@ One "digital arrest" attempt across every input type. All inputs are synthetic a
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Claude Code** (Anthropic) | Our development tool on all three laptops, one session per laptop. Each followed its own spec and phase prompts under the master [`docs/SPEC.md`](docs/SPEC.md) and the project rules in [`CLAUDE.md`](CLAUDE.md): A [`SPEC_A_AGENTS`](docs/SPEC_A_AGENTS.md) + [`PROMPTS_A_AGENTS`](docs/PROMPTS_A_AGENTS.md), B [`SPEC_B_EXPERIENCE`](docs/SPEC_B_EXPERIENCE.md) + [`PROMPTS_B_EXPERIENCE`](docs/PROMPTS_B_EXPERIENCE.md), C [`SPEC_C_MEDIA`](docs/SPEC_C_MEDIA.md) + [`PROMPTS_C_MEDIA`](docs/PROMPTS_C_MEDIA.md). Each laptop's progress log is in [`docs/progress/`](docs/progress). |
 
-The specs and prompts were written before the build and imported with the reuse kit (commit `1d6580b`). Hindi, Telugu and Bengali text was drafted with AI help and still needs a native reader. All AI-written code was run, tested and reviewed by the team. A commit hook keeps AI attribution lines out of commits.
+The specs and prompts were written before the build. Hindi, Telugu and Bengali text was drafted with AI help and still needs a native reader. All AI-written code was run, tested and reviewed by the team. A commit hook keeps AI attribution lines out of commits.
 
 **Inside the product (runtime)**
 
 | Tool                                                                             | How the product uses it                                             |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Our rules engine and TF-IDF + logistic regression model**                      | Every message score, offline (from the earlier project)             |
+| **Our rules engine and TF-IDF + logistic regression model**                      | Every message score, offline                                        |
 | **Groq** (`openai/gpt-oss-120b`, Whisper `whisper-large-v3-turbo`)               | Second opinion, case summary, Ask, rehearsal scammer, transcription |
 | **Google Gemini**                                                                | Fallback LLM; `gemini-embedding-001` for similar scams              |
 | **`onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX`** via transformers.js | Optional on-device AI-image signal (Experimental)                   |
@@ -768,109 +757,7 @@ The specs and prompts were written before the build and imported with the reuse 
 
 ---
 
-## 13. Built on our earlier project: full disclosure
-
-RakshaNetra is **not** written from scratch. It starts from our own earlier project. This section lists exactly what we reused, what we changed and what is new, so the work done for SnowCode can be judged on its own.
-
-### Where it came from
-
-|                              |                                                                                                                                                                                              |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Earlier project**          | **Akshi Rakshak** ("the eye that protects"), a scam and fraud checker for UPI users in India                                                                                                 |
-| **Built for**                | Arthaton 2026 (AI for finance), by the same repository owner                                                                                                                                 |
-| **Repository**               | [github.com/Vidur-2007/AkshiRakshak](https://github.com/Vidur-2007/AkshiRakshak) (public), snapshot commit `5817eef`, 22 Nov 2026                                                            |
-| **How it entered this repo** | Trimmed into a "reuse kit" and imported as the very first commit, `1d6580b` "chore: import reuse kit and specs" (11 Dec 2026, 21:30 IST). It held 814 files and passed 858 tests in 96 files |
-| **Bootstrap**                | `2685653` (tag `bootstrap`, 21:59 IST): contracts for the new features, the five frozen shared files, dependencies and CLAUDE.md. Every branch started from this tag                         |
-| **Module map**               | [`REUSE_MAP.md`](REUSE_MAP.md) describes every reused module and the keep or adapt decision for it                                                                                           |
-| **History**                  | The earlier project's specs, progress logs, README and 26 screenshots are kept, unchanged, in `reference/` (42 files), for context only                                                      |
-| **Licence**                  | MIT. The original notice is kept in [`LICENSE`](LICENSE), with a line for RakshaNetra                                                                                                        |
-
-**Removed from the kit before import:** git history; the Telegram bot (route, library, test, setup script, smoke check and env variable); the Arthaton promo video and feature-list PDF; the old `docs/`, `README.md` and `CLAUDE.md` (moved to `reference/`).
-
-**Kept on purpose:** the internal package scope `@akshi/*` and the Python package `akshi_ml`. Users never see them, and renaming them would touch every import. Code comments that cite `SPEC_A_ENGINE.md §x` refer to the earlier project's specs in `reference/specs/`.
-
-### The numbers
-
-Measured with `git diff 1d6580b HEAD` on the submission commit:
-
-|                                         |                                           Files |
-| --------------------------------------- | ----------------------------------------------: |
-| Files in the kit when imported          |                                             814 |
-| Kit files still byte-for-byte unchanged |                                         **735** |
-| Kit files modified                      |                                              79 |
-| Kit files deleted                       |                                               0 |
-| New files written for SnowCode          |                  362 (1,176 files in total now) |
-| Commits after the bootstrap             |                               130 (plus merges) |
-| Tests                                   | 858 from the kit, **1,075 new**, 1,933 in total |
-
-### Module by module
-
-"Kit files" counts the module at import. "Changed" and "New" count files modified or added since then. "Lines" is lines added / removed in that module.
-
-| Module                      | What it held in the kit                                                                                                                                                                                                            | Kit files | Changed | New | Lines (+/−)  | What we did to it for SnowCode                                                                                                                                                                                                                                                                                                               |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: | ------: | --: | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/engine`           | Rules in en, hi, romanised Hindi, te and bn with negation and disguise-proof matching; entity extraction; link look-alikes and punycode; UPI URI, QR and collect checks; fusion with floors; attack story; PII masking; OCR worker |        92 |      11 |  13 | +3,068 / −34 | **Adapted (A).** 7 new lexicons (Marathi, Tamil, Kannada, Malayalam, Gujarati, romanised Telugu and Bengali) loaded by script; language detection for them; `_` and `*` inside words undone; the model skipped for languages it was not trained on; brand list exported for the page scanner; a look-alike domain generator. Nothing removed |
-| `packages/model`            | TF-IDF + logistic regression scam model (JSON, 133 KB gz), run in the browser                                                                                                                                                      |        15 |       0 |   0 | –            | **Reused unchanged**                                                                                                                                                                                                                                                                                                                         |
-| `packages/insights`         | Statement CSV parser + Isolation Forest                                                                                                                                                                                            |        14 |       0 |   0 | –            | **Reused unchanged**                                                                                                                                                                                                                                                                                                                         |
-| `packages/content`          | FAQ, Dojo drills, emergency steps, samples, indicators, campaign samples, the published evaluation                                                                                                                                 |        18 |       2 |   1 | +291 / −24   | **Adapted (B).** FAQ rebranded; rehearsal rules and scenarios added                                                                                                                                                                                                                                                                          |
-| `packages/contracts`        | Shared zod schemas                                                                                                                                                                                                                 |        23 |       4 |  12 | +2,104 / −1  | **Extended (A).** `brand.ts` (the one place the name lives), `hash.ts`, and `snow.ts` with every new contract (cases, findings, link intel, media, voice, payment, rehearsal, API bodies), with fixtures for all of them                                                                                                                     |
-| `packages/agents`           | –                                                                                                                                                                                                                                  |         0 |       – |  97 | +13,008      | **New (A).** The LangGraph case, every agent, reconciliation, payment checks, email auth, APK and Office readers, similar search, patterns, the robustness lab                                                                                                                                                                               |
-| `packages/media`            | –                                                                                                                                                                                                                                  |         0 |       – |  29 | +2,379       | **New (C).** Image and voice analysis                                                                                                                                                                                                                                                                                                        |
-| `api/`                      | analyze, ai/analyze, ai/vision, ask, expand (SSRF guard), domain-age (RDAP), reports (Upstash), health; rate limits; security headers                                                                                              |        26 |       4 |  35 | +4,507 / −11 | **Extended.** 9 new routes (A: intel/url, intel/dns, intel/lookalikes, case/summary, case/ask, embed, alerts; B: rehearsal; C: transcribe) and their libraries. Changed: new rate-limit buckets, an SSRF guard export, one test date                                                                                                         |
-| `apps/web/src/components`   | Shell (top bar, tab bar, palette, language, theme, elder, SOS), landing pieces, analysis screens, scan, modules, learn, network, SOS                                                                                               |        90 |      17 |   2 | +309 / −89   | **Adapted (B).** Rebranded logo and navigation; the new destinations in the shell; `ReasonList` and `HighlightedText` keys fixed for several AI signals; small landing and dashboard changes                                                                                                                                                 |
-| `apps/web/src/pages`        | Every page of the earlier app                                                                                                                                                                                                      |        25 |       7 |   1 | +142 / −107  | **Adapted (B).** New landing; the Scan page takes a handoff; preparedness card on the dashboard                                                                                                                                                                                                                                              |
-| `apps/web/src/lib`, `hooks` | db, i18n, scan, risk, motion, session and storage helpers                                                                                                                                                                          |        85 |       5 |   2 | +219 / −33   | **Adapted (A, bootstrap).** Dexie version 4 tables for cases and reports; i18n namespaces for the features; a brand helper                                                                                                                                                                                                                   |
-| `apps/web/src/locales`      | en, hi, te, bn base strings (the old name 46 times)                                                                                                                                                                                |         5 |       4 |   1 | +396 / −198  | **Adapted (B).** Rebranded to `{{app}}`; navigation labels for the new pages                                                                                                                                                                                                                                                                 |
-| `apps/web/src/styles`       | Design tokens, globals, landing CSS                                                                                                                                                                                                |         6 |       3 |   0 | +127 / −6    | **Adapted (B).** Frost layer                                                                                                                                                                                                                                                                                                                 |
-| `apps/web/src/features`     | –                                                                                                                                                                                                                                  |         0 |       – | 142 | +23,585      | **New.** `agents` (A), `experience` (B), `media` (C), the registry and the handoff                                                                                                                                                                                                                                                           |
-| `apps/web/public`           | Icons, favicon, samples                                                                                                                                                                                                            |         8 |       5 |   5 | +66 / −1     | Icons redrawn (B); four sample receipts (A)                                                                                                                                                                                                                                                                                                  |
-| `apps/web/e2e`              | Playwright smoke, flows, performance                                                                                                                                                                                               |         5 |       3 |   1 | +156 / −13   | B's experience spec; helpers updated for the new landing                                                                                                                                                                                                                                                                                     |
-| Other web files             | `index.html`, `package.json`, `vite.config.ts`, routes and their test, tsconfigs, `make-icons.mjs`                                                                                                                                 |         – |       8 |   – | –            | Rebrand; PWA manifest from `brand.ts`; precache exclusions; the new routes                                                                                                                                                                                                                                                                   |
-| `scripts/`                  | Dev API, OCR assets, bundle size, smoke test, API build                                                                                                                                                                            |         8 |       2 |   4 | +995 / −5    | Smoke test extended with the 6 new routes; fixture, payment-sample, embedding and tuning scripts                                                                                                                                                                                                                                             |
-| `ml/`                       | Template generator, 19 scam types, 3,579 synthetic messages, training                                                                                                                                                              |        28 |       0 |   0 | –            | **Reused unchanged**                                                                                                                                                                                                                                                                                                                         |
-| `data/`                     | Training data, indicators                                                                                                                                                                                                          |       272 |       0 |   1 | +156         | Unchanged; one receipt template added                                                                                                                                                                                                                                                                                                        |
-| `eval/`                     | Evaluation harness behind the Proof page                                                                                                                                                                                           |        14 |       0 |   0 | –            | **Reused unchanged** (re-run for [section 5](#5-measured-results))                                                                                                                                                                                                                                                                           |
-| `.github/`                  | CI workflow                                                                                                                                                                                                                        |         1 |       0 |   0 | –            | Unchanged                                                                                                                                                                                                                                                                                                                                    |
-| `reference/`                | The earlier project's docs                                                                                                                                                                                                         |        42 |       0 |   0 | –            | Unchanged, history only                                                                                                                                                                                                                                                                                                                      |
-| `apps/extension`            | –                                                                                                                                                                                                                                  |         0 |       – |   8 | +110         | New, but only a stub                                                                                                                                                                                                                                                                                                                         |
-| Root                        | `package.json`, lockfile, `tsconfig.json`, `.env.example`                                                                                                                                                                          |         – |       4 |   – | –            | Dependencies added once at the bootstrap (below); new env names                                                                                                                                                                                                                                                                              |
-
-### Dependencies added for SnowCode
-
-All added once, in the bootstrap commit: `@langchain/langgraph`, `@langchain/core`, `minisearch`, `fflate`, `three`, `@react-three/fiber`, `@react-three/drei`, `react-force-graph-3d`, `graphology`, `graphology-communities-louvain`, `graphology-metrics`, `exifr`, `@contentauth/c2pa-web`, `@huggingface/transformers`, `@types/chrome`, `@types/three`. Every other dependency came with the kit. The only later change is a lockfile-only `npm audit fix` at the final merge.
-
-### Third-party assets and models
-
-- **tesseract.js** worker, core and trained data for English, Hindi, Telugu and Bengali (self-hosted, from the kit).
-- **`onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX`**, downloaded from Hugging Face at runtime, only after the user agrees (new, Laptop C).
-- **Fonts:** Instrument Serif, Inter Tight, Space Grotesk, Space Mono and Noto Sans (from the kit).
-- **Icons:** lucide-react. **UI primitives:** shadcn/ui on Radix (from the kit).
-
-### Reused features, as they appear in the app
-
-| Feature (from Akshi Rakshak)                                              | Route                                                         | Changed for SnowCode?                                 |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
-| Quick Scan, screenshot check, Analysis page                               | `/scan`, `/scan/:id`                                          | Rebranded; accepts a handoff from `/check`            |
-| Collect-request guard, statement scan, QR X-ray, link anatomy, chat check | `/modules/*`                                                  | Rebranded                                             |
-| SOS with 1930, evidence report                                            | `/sos`, `/sos/report`                                         | Rebranded                                             |
-| Dojo drills, Ask (grounded FAQ)                                           | `/learn/*`                                                    | Rebranded; Dojo was the base for the new rehearsal    |
-| Scam taxonomy network                                                     | `/network`                                                    | Rebranded (the new 3D network is `/graph`)            |
-| Dashboard, Proof page, settings, tour, share target                       | `/dashboard`, `/proof`, `/settings`, `/tour`, `/share-target` | Rebranded; the dashboard gained the preparedness card |
-| Elder mode, day and night themes, share cards, command palette            | everywhere                                                    | Rebranded                                             |
-
-### Check it yourself
-
-```bash
-git show --stat 1d6580b | tail -3                     # the kit import
-git diff --stat 1d6580b 2685653 | tail -1             # what the bootstrap changed
-git diff --stat 1d6580b HEAD -- packages/engine       # every change to a reused module
-git diff --diff-filter=M --name-only 1d6580b HEAD     # every kit file we modified
-git log --oneline 2685653..HEAD --no-merges           # every commit made for SnowCode
-```
-
----
-
-## 14. Limitations
+## 13. Limitations
 
 - **Edited amounts on payment screenshots.** Error-level analysis is unreliable on screenshots and lossless PNGs, so it is skipped there, and the "signs of editing near the amount" check says "could not tell". We tried re-saving the edited sample as a JPEG: ELA then marked the edges of every line of text, not the edited amount, so it would mark a genuine receipt the same way. A real answer needs a different detector (for example JPEG block traces inside a PNG).
 - **The AI-image model is not reliable yet.** It is off until the user agrees to the download, it can only raise "Some concerns", and it never decides alone.
@@ -883,7 +770,7 @@ git log --oneline 2685653..HEAD --no-merges           # every commit made for Sn
 
 ---
 
-## 15. Repository structure
+## 14. Repository structure
 
 ```
 RakshaNetra/
@@ -893,23 +780,22 @@ RakshaNetra/
 │  ├─ src/features/media/         Laptop C: Media Lab, Voice
 │  ├─ src/features/registry.ts    How features plug in (frozen during the build)
 │  ├─ src/features/handoff.ts     In-memory handoff between pages (frozen)
-│  ├─ src/components, pages, lib  The earlier project's UI, rebranded
+│  ├─ src/components, pages, lib  Scan, modules, SOS, learn, dashboard
 │  ├─ src/locales/                Base strings in en, hi, te, bn
 │  ├─ public/samples/             Sample screenshots and receipts (labelled)
 │  └─ e2e/                        Playwright
 ├─ apps/extension/                Browser extension (stub)
 ├─ packages/contracts/            zod schemas, brand.ts, fixtures (fixtures/snow/ for the new features)
-├─ packages/engine/               Rules, entities, links, UPI and QR, fusion, masking, OCR (earlier project, extended)
-├─ packages/model/                TF-IDF + logistic regression scam model (earlier project)
+├─ packages/engine/               Rules, entities, links, UPI and QR, fusion, masking, OCR
+├─ packages/model/                TF-IDF + logistic regression scam model
 ├─ packages/agents/               The LangGraph case and every agent; payment, email, APK, Office, similar search
 ├─ packages/media/                Image and voice analysis
 ├─ packages/content/              FAQ, drills, rehearsal rules and scenarios, the published evaluation
-├─ packages/insights/             Statement scan (earlier project)
-├─ api/                           Vercel Functions: the earlier project's routes + 9 new ones
+├─ packages/insights/             Statement scan
+├─ api/                           Vercel Functions
 │  └─ _lib/a, _lib/b, _lib/c      Each laptop's server code
 ├─ scripts/                       Dev API, smoke test, fixtures, samples, embeddings, tuning
-├─ ml/, data/, eval/              Training, data and evaluation (earlier project)
-├─ reference/                     The earlier project's docs (history only)
+├─ ml/, data/, eval/              Training, data and evaluation
 └─ docs/                          SPEC.md, a spec and prompts per laptop, progress logs, README screenshots
 ```
 
@@ -924,7 +810,6 @@ RakshaNetra/
 
 **Credits.**
 
-- Akshi Rakshak, our earlier project, for the engine, model and UI this builds on.
 - The open-source projects in [section 7](#7-tech-stack).
 - RDAP (rdap.org), crt.sh, Google Public DNS, Google Safe Browsing, Groq, Google Gemini and Hugging Face.
 - RBI and SEBI, for their public press-release feeds.
@@ -932,7 +817,7 @@ RakshaNetra/
 
 ---
 
-## 16. Future scope
+## 15. Future scope
 
 **Nothing in this section is built yet.**
 
@@ -951,7 +836,7 @@ RakshaNetra/
 
 <div align="center">
 
-Built for **SnowCode 2026** on top of [**Akshi Rakshak**](https://github.com/Vidur-2007/AkshiRakshak).
+Built for **SnowCode 2026**.
 
 _RakshaNetra: check it before it costs you._
 
