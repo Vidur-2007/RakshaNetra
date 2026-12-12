@@ -530,5 +530,9 @@
     "noAnswer": "No answer found for this. Ask about one of the findings, or open the SOS page if you lost money.",
     "privacyAi": "Your question and the list of findings are sent with personal details hidden. The result above never changes.",
     "privacyOff": "The AI second opinion is off, so answers come from our guide on this device."
+  },
+  "campaign": {
+    "chip": "Same campaign as case #{{id}}",
+    "hint": "These earlier cases on this device share a phone number, UPI ID or website with this one."
   }
 }

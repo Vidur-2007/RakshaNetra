@@ -5,6 +5,7 @@
  */
 import type { AnalysisResult, CaseFile, Finding } from '@akshi/contracts';
 import { maskPII } from '@akshi/engine';
+import { campaignFinding, campaignMatches } from './campaign';
 import { urlKey } from './classify';
 import {
   addSource,
@@ -45,6 +46,7 @@ import { anythingChecked, templateSummary, withOurAdvice } from './summary';
 export const MAX_LINKS = 5;
 export const LINK_BUDGET_MS = 6000;
 const SIMILAR_BUDGET_MS = 4000;
+const EARLIER_BUDGET_MS = 2000;
 const SUMMARY_BUDGET_MS = 12_000;
 /** CaseSummaryRequest allows 40 findings */
 const MAX_SUMMARY_FINDINGS = 40;
@@ -292,9 +294,14 @@ export async function intel(ctx: RunContext): Promise<void> {
   const corpus = work.corpus.join('\n').trim();
   if (!corpus) return skip(ctx, 'intel');
   await runAgent(ctx, 'intel', async () => {
-    const similar = await within(tools.similar(corpus), SIMILAR_BUDGET_MS, []);
+    const [similar, stored] = await Promise.all([
+      within(tools.similar(corpus), SIMILAR_BUDGET_MS, []),
+      tools.earlierCases ? within(tools.earlierCases(), EARLIER_BUDGET_MS, []) : [],
+    ]);
+    const selfId = ctx.store.current().id;
+    const earlierCases = [...(input.earlierCases ?? []), ...stored].filter((c) => c.id !== selfId);
     const earlier = new Set(
-      (input.earlierCases ?? [])
+      earlierCases
         .filter((c) => c.verdict === 'scam' && !c.sample)
         .flatMap((c) => [...c.entities.phones, ...c.entities.upiIds, ...c.entities.domains]),
     );
@@ -320,6 +327,12 @@ export async function intel(ctx: RunContext): Promise<void> {
         detail: seen.join(', '),
         evidenceIds: evidenceOf(seen),
       });
+    }
+    const campaign = campaignMatches(work.entitySources.keys(), earlierCases, selfId);
+    if (campaign.length) {
+      findings.push(
+        campaignFinding(campaign, evidenceOf([...new Set(campaign.flatMap((m) => m.shared))])),
+      );
     }
     const notes = findings.map((f) => `${f.title}.`);
     if (similar.length) notes.push(`Similar to ${plural(similar.length, 'sample scam')}.`);

@@ -12,6 +12,7 @@ import type {
   VoiceReport,
 } from '@akshi/contracts';
 import type { Box, MediaOptions } from '@akshi/media';
+import type { EarlierCase } from './types';
 
 /**
  * Everything the agents can do, passed in by the web layer (docs/SPEC_A_AGENTS.md §3.1), so this
@@ -40,5 +41,7 @@ export interface Toolbox {
   similar(text: string): Promise<CaseFile['similar']>;
   /** null offline */
   summarize(req: CaseSummaryRequest): Promise<CaseSummaryResponse | null>;
+  /** the person's earlier cases on this device, for the Intel agent; [] if unavailable */
+  earlierCases?(): Promise<readonly EarlierCase[]>;
   now(): Date;
 }

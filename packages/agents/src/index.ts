@@ -12,6 +12,8 @@ export type { Toolbox } from './toolbox';
 export type { CaseInput, EarlierCase } from './types';
 export { reconcile, SCAM_AT, SUSPICIOUS_AT } from './reconcile';
 export { explainReconcile } from './explain';
+export { campaignCaseIds, campaignMatches, SAME_CAMPAIGN } from './campaign';
+export type { CampaignMatch } from './campaign';
 export type { AgentRisk, CheckingAgent, ScoreExplanation, ScoreStep, ScoreStepId } from './explain';
 export { anythingChecked, templateSummary } from './summary';
 export * from './email';
