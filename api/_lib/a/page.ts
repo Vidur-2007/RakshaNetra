@@ -16,7 +16,7 @@ import {
 } from '../ssrf.js';
 import { scanHtml } from './html.js';
 
-import { pageTricks, type PageTrick } from './tricks.js';
+import { borrowedBrands, pageTricks, type PageTrick } from './tricks.js';
 
 export const PAGE_TIMEOUT_MS = 4_000;
 export const MAX_PAGE_BYTES = 512 * 1024;
@@ -24,7 +24,8 @@ const MAX_BRANDS = 10;
 
 export type PageFeatures = NonNullable<LinkIntel['page']>;
 /** What the scan reads: the contract's page fields, plus the tricks (shown as findings only). */
-export type PageScan = PageFeatures & { tricks: PageTrick[] };
+/** `borrowed`: banks and government sites whose servers supply this page's logos (see tricks.ts) */
+export type PageScan = PageFeatures & { tricks: PageTrick[]; borrowed: string[] };
 
 export interface PageResponse {
   status: number;
@@ -112,6 +113,7 @@ export function pageFeatures(html: string, pageUrl: URL): PageScan {
       .slice(0, MAX_BRANDS)
       .map((b) => b.name),
     tricks: pageTricks(html),
+    borrowed: borrowedBrands(html, pageUrl),
   };
 }
 
@@ -122,6 +124,7 @@ const NOT_READ: PageScan = {
   externalFormAction: false,
   brandMentions: [],
   tricks: [],
+  borrowed: [],
 };
 
 /**

@@ -9,6 +9,8 @@
  * - obfuscated_script: code that decodes and runs hidden code (eval(atob(…)) and the like).
  * - hidden_iframe: an invisible frame loading another site. Ads do this too: a notice only.
  */
+import { BRANDS, siteOf } from '@akshi/engine';
+
 export type PageTrick =
   'clickfix' | 'fake_alert' | 'notification_bait' | 'obfuscated_script' | 'hidden_iframe';
 
@@ -33,6 +35,49 @@ const IFRAME = /<iframe\b[^>]*>/gi;
 const HIDDEN =
   /\b(?:width|height)\s*=\s*["']?[01]["'\s>]|display\s*:\s*none|visibility\s*:\s*hidden|\bhidden\b/i;
 const EXTERNAL_SRC = /\bsrc\s*=\s*["']?(?:https?:)?\/\//i;
+
+// ───────────── borrowed brand assets ─────────────
+
+/** icon, image and stylesheet addresses: the parts of a copied page that still point home */
+const ASSET = /<(?:link\b[^>]*\brel\s*=\s*["']?[^"'>]*(?:icon|stylesheet)[^>]*|img\b[^>]*)>/gi;
+const ASSET_URL = /\b(?:href|src)\s*=\s*["']?([^"'\s>]+)/i;
+const BORROWED_KINDS: ReadonlySet<string> = new Set(['bank', 'govt']);
+const MAX_ASSETS = 300;
+
+/**
+ * Banks and government sites whose own servers supply icons, images or styles to this page, when
+ * the page is not on their site. Copied (cloned) login pages often keep loading the real logo.
+ * Names come from the brand registry, never from the page.
+ */
+export function borrowedBrands(html: string, pageUrl: URL): string[] {
+  const own = siteOf(pageUrl.hostname)?.registrableDomain;
+  // government and bank sites share emblems and logos with each other
+  if (!own || /\.(?:gov\.in|nic\.in|bank\.in)$/.test(own)) return [];
+  const out = new Set<string>();
+  let n = 0;
+  for (const tag of html.matchAll(ASSET)) {
+    if (++n > MAX_ASSETS) break;
+    const raw = ASSET_URL.exec(tag[0])?.[1];
+    if (!raw) continue;
+    let host: string;
+    try {
+      host = new URL(raw, pageUrl).hostname;
+    } catch {
+      continue;
+    }
+    const site = siteOf(host);
+    if (!site || site.registrableDomain === own) continue;
+    for (const b of BRANDS) {
+      if (!BORROWED_KINDS.has(b.kind)) continue;
+      const official =
+        b.domains.includes(site.registrableDomain) || (b.tlds ?? []).includes(site.tld);
+      const pageIsOfficial =
+        b.domains.includes(own) || (b.tlds ?? []).some((t) => own.endsWith(`.${t}`));
+      if (official && !pageIsOfficial) out.add(b.name);
+    }
+  }
+  return [...out].slice(0, 5);
+}
 
 /** Scripts and visible text together: the tricks need both (the code and the instructions). */
 export function pageTricks(html: string): PageTrick[] {

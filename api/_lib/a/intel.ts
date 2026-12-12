@@ -200,6 +200,21 @@ export function scoreLink(f: Facts): Pick<LinkIntel, 'findings' | 'riskScore'> {
     add(`link.page_${t}`, x.level, x.title, x.detail);
   }
 
+  const borrowed = f.page && 'borrowed' in f.page ? f.page.borrowed : [];
+  if (borrowed.length) {
+    const who = borrowed.join(', ');
+    const withPassword = !!f.page?.hasPasswordForm;
+    risk += withPassword ? 25 : 10;
+    add(
+      'link.page_borrowed_logo',
+      withPassword ? 'warning' : 'notice',
+      `Shows ${who} logos or images loaded from ${who}'s own website`,
+      withPassword
+        ? `This is not ${who}'s website, yet it loads their logo and asks for a password. Copied (cloned) login pages do this. Do not sign in here.`
+        : `This is not ${who}'s website. Copied (cloned) pages often keep loading the real logo. Check the address before you type anything.`,
+    );
+  }
+
   if (f.threats.length) {
     risk = Math.max(risk, SAFE_BROWSING_RISK);
     const kinds = f.threats.map((t) => THREAT_TEXT[t] ?? 'harmful content').join(', ');

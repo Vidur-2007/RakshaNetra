@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { ApiFetch } from '../_lib/a/http.js';
 import { lookupLink, type IntelDeps } from '../_lib/a/intel.js';
 import type { PageFetch } from '../_lib/a/page.js';
-import { pageTricks } from '../_lib/a/tricks.js';
+import { borrowedBrands, pageTricks } from '../_lib/a/tricks.js';
 import type { LookupFn } from '../_lib/ssrf.js';
 
 const COPY = 'navigator.clip' + 'board.writeText';
@@ -90,5 +90,32 @@ describe('in the link check', () => {
   it('an ordinary page gets no trick findings', async () => {
     const plain = await lookupLink('https://old-shop.example/', deps(PLAIN));
     expect(plain.intel.findings.filter((x) => x.id.startsWith('link.page_'))).toEqual([]);
+  });
+});
+
+describe('logos loaded from the real bank', () => {
+  const CLONE =
+    '<title>SBI login</title><link rel="icon" href="https://www.onlinesbi.sbi/favicon.ico">' +
+    '<img src="https://sbi.co.in/logo.png"><form><input type="password"></form>';
+  const page = (host: string) => new URL(`https://${host}/login`);
+
+  it('names the bank from the registry when another site loads its logo', () => {
+    expect(borrowedBrands(CLONE, page('sbi-kyc-update.example'))).toEqual(['SBI']);
+  });
+
+  it('is quiet on the bank itself, on government and bank hosts, and for ordinary images', () => {
+    expect(borrowedBrands(CLONE, page('www.onlinesbi.sbi'))).toEqual([]);
+    expect(borrowedBrands(CLONE, page('portal.example.gov.in'))).toEqual([]);
+    expect(borrowedBrands('<img src="https://cdn.example/a.png">', page('shop.example'))).toEqual(
+      [],
+    );
+  });
+
+  it('becomes a warning in the link check when the page asks for a password', async () => {
+    const r = await lookupLink('https://sbi-kyc-update.example/', deps(CLONE));
+    const f = r.intel.findings.find((x) => x.id === 'link.page_borrowed_logo');
+    expect(f?.level).toBe('warning');
+    expect(f?.title).toContain('SBI');
+    expect(Object.keys(r.intel.page ?? {})).not.toContain('borrowed');
   });
 });
