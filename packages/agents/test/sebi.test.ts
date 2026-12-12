@@ -6,7 +6,9 @@ const r = (text: string) => ({ text, category: null, signals: [] });
 
 describe('sebiNumbers', () => {
   it('reads each prefix as its registration type', () => {
-    expect(sebiNumbers('Regn INA000012345, RA ina 000067890 and broker INZ-000011111, PMS INP000022222')).toEqual([
+    expect(
+      sebiNumbers('Regn INA000012345, RA ina 000067890 and broker INZ-000011111, PMS INP000022222'),
+    ).toEqual([
       { number: 'INA000012345', kind: 'adviser' },
       { number: 'INA000067890', kind: 'adviser' },
       { number: 'INZ000011111', kind: 'broker' },

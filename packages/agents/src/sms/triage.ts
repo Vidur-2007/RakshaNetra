@@ -44,9 +44,12 @@ export function triageRow(
           ? 'suspicious'
           : r.verdict,
     category: r.category,
-    findings: [...patterns, ...callerFindings(facts), ...investmentHandleFindings(r), ...sebiFindings(r)].filter(
-      (f) => f.level !== 'info',
-    ),
+    findings: [
+      ...patterns,
+      ...callerFindings(facts),
+      ...investmentHandleFindings(r),
+      ...sebiFindings(r),
+    ].filter((f) => f.level !== 'info'),
   };
 }
 

@@ -676,7 +676,8 @@ const APK_RE = /(?<![\p{L}\p{N}])apk(?![\p{L}\p{N}])/iu;
 const LOAN_WARNING_RE =
   /\b(?:never|don'?t|do not|avoid|beware of)\b[^.!?\n]{0,30}\b(?:instant|quick|loan)\b/iu;
 /** A link or a download ask, to pair with a plain loan offer. */
-const DOWNLOAD_RE = /https?:\/\/|\bwww\.|\b(?:download|install|play store)\b|डाउनलोड|డౌన్‌లోడ్|ডাউনলোড/iu;
+const DOWNLOAD_RE =
+  /https?:\/\/|\bwww\.|\b(?:download|install|play store)\b|डाउनलोड|డౌన్‌లోడ్|ডাউনলোড/iu;
 
 const RE = {
   loanOffer: concept(LOAN_OFFER),
