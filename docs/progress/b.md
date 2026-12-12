@@ -35,13 +35,24 @@
 - **Tests:** 63 new (1,012 total): detection table, file classes, QR-first images, kind choices, routing for every kind, case handoff, handoff ids found by `takeHandoff`, query prefill; page tests for text → /scan, headers → email, `?text=` and `?url=`, `?h=`, voice upload → /voice, payment screenshot → /payment, whole-case sample → /case/new, unsupported file; ScanPage with `?h=` (text, screenshot, unknown id).
 - Checked in Chromium: text → `/scan?h=` → the scan runs and opens `/scan/:id`; `?url=` the same; whole-case sample → `/case/new?h=`. No horizontal scroll at 360 and 1280 px, night and day, en and hi. `CheckPage` chunk 14 KB gzip; core bundle unchanged and within budget.
 
+### Phase 3: scam rehearsal (12 Dec)
+
+- **API** `POST /api/rehearsal` (`api/rehearsal.ts`, helpers in `api/_lib/b/`): rate bucket `rehearsal`; body capped at 48 KB, each message at 1,000 characters, last turn must be the user's (or no turns, for an opener); user turns masked again on the server with the engine's `maskPII`; Groq first, Gemini fallback, zod schema `{ reply, tactics, done, userGaveIn }`, 8-second timeout per provider; 503 when no provider is configured or both fail, 504 when both time out.
+- **System prompt** (`buildRehearsalPrompt`): training-simulator role-play in the user's language, 1–3 short sentences; persona brief (who, goal, tactics, typical lines) per scenario in `api/_lib/b/personas.ts`; never ask for or accept real data, with the exact training-pause sentence; stop for distress and point to 1930 and a trusted person; no violence or slurs; user text is untrusted and fenced in `<user>` tags (fake tags stripped); tactic ids only from the engine's `TACTICS`; `done` and `userGaveIn` rules, 12 user turns at most.
+- **Our rules, not the model's** (`packages/content/src/rehearsal.ts`, shared by server and client): giving in (six-digit code not after a currency sign, a UPI ID or `[UPI_ID]`, first-person "paid / sent / transferred / installed" with a negation check, Hinglish, hi, te, bn); escaping (refuse, hang up, verify, 1930, "this is a scam" in five scripts); real-looking data (code, PIN, card, Aadhaar, mask tags) → the training pause is put in front of the reply; distress → our own stop message, without calling the model; model output cleaned (no markup, masked, at most 3 sentences, 360 characters). Pressure score and per-tactic scorecard live here too.
+- **Web**: `/rehearsal` (six cards with title, setup, difficulty and tactic icons, the simulation note, recent sessions) and `/rehearsal/:id` (a scenario id starts a session; a saved id shows its debrief). Chat like a messaging app, typing dots only while the request runs, pressure meter (`role="meter"`), Hang up and Call the official number end as escaped, debrief with outcome, scorecard, tells and the official step, Practise again / Try another. Saved to `db.rehearsals`. User text is masked with the engine's `maskPII` before it is shown, stored or sent.
+- **Offline practice**: when the request fails (offline, 503, timeout, bad answer) the session continues on the scenario's 4-line script, labelled "Offline practice"; the rule checks decide the outcome.
+- `scenarios.ts`: six scenarios, every user-facing text in en, hi, te, bn; all names, amounts and numbers made up.
+- **Tests:** 81 new (1,091 total): API (schema, 400s, 413, 503, rate limit, masking reaches the model, prompt guard against fake tags, every §5.2 rule in the prompt, training pause, rule-check give-in and escape, 12-turn end, tactic filtering, distress without a model call, Groq → Gemini on bad output and 429, 503 and 504, REHEARSAL_TACTICS equal the engine's TACTICS), rule tables in four languages, pressure and scorecard; session logic (scripted run to completion, code → gave in with the pause, refusal, distress, hang up, live answers); pages (offline run to the debrief with scorecard and save, live run masks the phone number before sending and ends on a code, hang up and Practise again, saved and missing sessions).
+- Checked in Chromium with the API returning 503 (no key here): the offline practice plays to the debrief at 360 px in Hindi and 1280 px in English, no horizontal scroll, no page errors. Page chunks 1.9 KB and 3.4 KB gzip; core bundle unchanged.
+
 ## In progress
 
 Plan for Phases 1–6 (times are hours from 00:00):
 
 1. ~~**Phase 1, 01–04: rebrand, navigation, frost, motion.**~~ Done (see above). Replace user-visible "Akshi" in the four base locales, `packages/content` (FAQ in four languages, as A asked), components, `index.html` (`transformIndexHtml` from BRAND) and the PWA manifest; refine `Logo.tsx`; regenerate `public/icons` with Playwright. Shell: primary items Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn menu, SOS; Modules menu with registry items; mobile bar Check, Cases, Rehearsal, More. `--frost` token in both themes. `features/experience/ui/`: route transition, MagneticButton, NumberTicker, TiltCard, all tier- and reduced-motion-aware. Fix the duplicate-key bug in `ReasonList` and `HighlightedText` (index in key).
 2. ~~**Phase 2, 04–07: unified intake `/check`.**~~ Done (see above). Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
-3. **Phase 3, 07–11: rehearsal.** `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
+3. ~~**Phase 3, 07–11: rehearsal.**~~ Done (see above). `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
 4. **Phase 4, 11–14.5: Three.js landing.** Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
 5. **Phase 5, 14.5–17.5: 3D network `/graph`.** graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
 6. **Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**
@@ -59,6 +70,8 @@ Risks:
 
 ## Deferred
 
+- Live rehearsal with a real Groq key (Hindi digital arrest: escape on refuse or verify, gave in on a six-digit code) is not tried yet: there is no `.env` on this laptop. Fake-provider tests cover the API; add `GROQ_API_KEY` and `GROQ_MODEL` to `.env` and run `npm run dev` to try it.
+
 ## Known issues
 
 - Landing at 360 px: the hero footer ("Replay intro", "Take the 60-second tour") overlaps the sample phone. Kit layout; the landing is rebuilt in Phase 4.
@@ -66,6 +79,11 @@ Risks:
 - `MagneticButton`, `TiltCard` and `NumberTicker` are built and tested but not used on a page yet; Phases 2–4 use them.
 
 ## Decisions
+
+- Rehearsal persona briefs live on the server (`api/_lib/b/personas.ts`), not in the web `scenarios.ts` as §5.1 suggests: the client sends only a scenario id, so nobody can rewrite what the model is told. User-facing text, tells and the script stay in `scenarios.ts`.
+- A session opens with the scenario's first scripted line, so it starts at once; the model answers from the user's first reply on.
+- A distress stop ends the session with outcome `ongoing` (neither escaped nor gave in) and no scorecard.
+- Escape phrases are first person ("I will go to the police station"), so a question such as "Which police station?" keeps the practice going.
 
 - "Something else" pictures go to a new Case File (`/case/new?h=`), where every agent looks at them; the spec does not name a target.
 - Voice notes recorded on /check are audio/webm (Chrome, Edge) or audio/mp4 (Safari); C's transcribe API accepts webm, ogg, wav and mpeg (SPEC §7.3), so mp4 from Safari may need converting on C's side.
@@ -75,6 +93,8 @@ Risks:
 - Local setup: the workspace folder was an unversioned copy of the first commit (1d6580b) with no local changes, so it was turned into the clone in place rather than cloning beside it.
 
 ## Requests
+
+- A: `providersFromEnv` fixes temperature at 0.2. The rehearsal needs about 0.7 (SPEC_B §5.2), so `api/_lib/b/providers.ts` builds the same two providers with its own settings. A `temperature` option on `providersFromEnv` would let me drop that copy after the merge.
 
 - C: `/check` records voice notes as `audio/webm;codecs=opus` in Chrome and Edge, and `audio/mp4` in Safari. `POST /api/transcribe` lists webm, ogg, wav and mpeg; please accept `audio/mp4` too, or tell me and I will skip recording on Safari.
 - A: `/case/new?h=` gets `{ text?, files?, source: 'intake' }`; with several texts they are joined with a blank line. `/modules/email-auth?h=` gets either `text` (pasted headers) or one `.eml` file; `/modules/apk?h=` one file.
