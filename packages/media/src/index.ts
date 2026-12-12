@@ -1,11 +1,12 @@
 /**
  * @akshi/media — public API (docs/SPEC.md §7.2). Names and signatures are frozen; bodies are not.
  * Load exifr, c2pa-web and transformers.js with dynamic import() only.
- *
- * MEDIA_IMPLEMENTATION stays 'stub' until analyzeVoice also works (Phase 3), even though
- * analyzeImage below is real (SPEC_C_MEDIA.md §9 phase plan; docs/progress/c.md).
  */
 import type { Lang, MediaReport, MediaSignal, VoiceReport } from '@akshi/contracts';
+import { analyzeVoiceReal } from './voice/analyze';
+import { decodeVoice } from './voice/decode';
+import { computeSpectrogram, type Spectrogram } from './voice/spectrogram';
+export type { Spectrogram } from './voice/spectrogram';
 import { evidenceFromBlob } from './evidence';
 import { aggregateLevel } from './image/aggregate';
 import { getC2paSignals } from './image/c2pa';
@@ -21,6 +22,11 @@ import {
   periodicPeakMetric,
 } from './image/frequency';
 import { aiImageScore, aiModelSignal } from './image/model';
+
+// Not frozen: a small, UI-facing convenience re-export (SPEC §6.4 keeps apps/web's own
+// `@akshi/engine` imports behind `lib/engine.ts`, which does not expose this; routing it through
+// our own package instead of touching that B-owned file).
+export { tacticText, type Tactic } from '@akshi/engine';
 
 export interface MediaProgress {
   stage: string;
@@ -40,7 +46,7 @@ export interface Box {
 }
 
 // typed as the union, so code that compares it compiles with either value
-export const MEDIA_IMPLEMENTATION = 'stub' as 'stub' | 'real';
+export const MEDIA_IMPLEMENTATION = 'real' as 'stub' | 'real';
 
 function report(opts: MediaOptions | undefined, stage: string, pct: number) {
   try {
@@ -160,25 +166,11 @@ export function analyzeVideo(file: Blob, _opts?: MediaOptions): Promise<MediaRep
   return notChecked(file, 'video');
 }
 
-export async function analyzeVoice(
+export function analyzeVoice(
   file: Blob,
-  _opts?: MediaOptions & { lang?: Lang; transcript?: string },
+  opts?: MediaOptions & { lang?: Lang; transcript?: string },
 ): Promise<VoiceReport> {
-  return {
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-    evidence: await evidenceFromBlob(file, 'audio'),
-    available: false,
-    durationSec: null,
-    transcript: '',
-    transcriptSource: 'none',
-    transcriptLang: null,
-    analysis: null,
-    flags: [],
-    tactics: [],
-    safeWordPrompt: false,
-    latencyMs: 0,
-  };
+  return analyzeVoiceReal(file, opts);
 }
 
 /** Metadata and error-level analysis only, no model, under 1.5 s. */
@@ -240,4 +232,15 @@ export async function frequencySpectrum(
   const size = Math.sqrt(gray.length);
   const magnitude = fft2dMagnitudeShifted(gray, size);
   return { image: logMagnitudeImage(magnitude, size), size };
+}
+
+/**
+ * The display-only spectrogram strip for the Voice page (SPEC_C_MEDIA.md §5.2). Not part of the
+ * frozen contract, for the same reason as `elaHeatmap`/`frequencySpectrum`. null when the clip
+ * cannot be decoded.
+ */
+export async function voiceSpectrogram(file: Blob): Promise<Spectrogram | null> {
+  const decoded = await decodeVoice(file);
+  if (!decoded) return null;
+  return computeSpectrogram(decoded.samples);
 }
