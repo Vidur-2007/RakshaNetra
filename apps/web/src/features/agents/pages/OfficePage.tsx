@@ -1,5 +1,5 @@
 /**
- * /case/office: is this Word, Excel or PowerPoint attachment rigged? Macros, remote templates, DDE
+ * /case/office: is this PDF, Word, Excel or PowerPoint attachment rigged or edited? Macros, code, DDE
  * fields, embedded programs and locked files, read on the device. The file is never opened or
  * run, and nothing from it is quoted.
  */
@@ -15,7 +15,7 @@ import { FindingList, Note, PageTitle, SampleBadge } from '../case/ui';
 
 /** The reader's MAX_OFFICE_BYTES, here so the page can say it before fflate loads. */
 const MAX_BYTES = 50 * 1024 * 1024;
-const ACCEPT = '.doc,.docx,.docm,.dot,.dotx,.dotm,.xls,.xlsx,.xlsm,.xlsb,.ppt,.pptx,.pptm';
+const ACCEPT = '.pdf,.doc,.docx,.docm,.dot,.dotx,.dotm,.xls,.xlsx,.xlsm,.xlsb,.ppt,.pptx,.pptm';
 
 type State =
   | { stage: 'idle' }

@@ -20,7 +20,7 @@ describe('Office attachment check', () => {
     const tools = await screen.findByRole('region', { name: 'Tools' }, { timeout: 10_000 });
     expect(
       within(tools)
-        .getByRole('link', { name: /Check a Word, Excel or PowerPoint file/ })
+        .getByRole('link', { name: /Check a PDF, Word, Excel or PowerPoint file/ })
         .getAttribute('href'),
     ).toBe('/case/office');
   });

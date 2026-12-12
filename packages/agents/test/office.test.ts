@@ -1,7 +1,7 @@
 /** Office attachment check: made-up files only, nothing is run. */
-import { zipSync } from 'fflate';
+import { zipSync, zlibSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { readOffice, sampleDocx } from '../src/office';
+import { readOffice, sampleDocx, samplePdf } from '../src/office';
 
 const ids = (data: Uint8Array) => {
   const r = readOffice(data);
@@ -80,7 +80,7 @@ describe('readOffice', () => {
   });
 
   it('other files are refused', () => {
-    expect(readOffice(enc('%PDF-1.7'))).toEqual({ ok: false, problem: 'not_office' });
+    expect(readOffice(enc('GIF89a'))).toEqual({ ok: false, problem: 'not_office' });
     expect(readOffice(zipSync({ 'a.txt': enc('hi') }))).toEqual({
       ok: false,
       problem: 'not_office',
@@ -89,5 +89,45 @@ describe('readOffice', () => {
       ok: false,
       problem: 'not_office',
     });
+  });
+});
+
+describe('PDF attachments', () => {
+  const pdfIds = (data: Uint8Array) => {
+    const r = readOffice(data);
+    if (!r.ok) throw new Error(r.problem);
+    expect(r).toMatchObject({ format: 'pdf', app: 'pdf' });
+    return r.findings.map((f) => f.id);
+  };
+
+  it('a plain PDF has no findings', () => {
+    expect(pdfIds(samplePdf())).toEqual([]);
+  });
+
+  it('finds code that runs on opening, later edits and editing tools', () => {
+    expect(pdfIds(samplePdf({ javascript: true }))).toEqual(['pdf.javascript']);
+    expect(pdfIds(samplePdf({ edited: true }))).toEqual(['pdf.edited']);
+    expect(pdfIds(samplePdf({ editor: 'Canva' }))).toEqual(['pdf.editor_tool']);
+    expect(pdfIds(samplePdf({ editor: 'Bank statement generator v2' }))).toEqual([]);
+  });
+
+  it('sees actions hidden in a compressed object stream', () => {
+    const hidden = zlibSync(
+      enc('<< /Type /Action /S /Launch /F (x) >> << /EmbeddedFiles 9 0 R >>'),
+    );
+    const head = enc(
+      '%PDF-1.7\n5 0 obj << /Type /ObjStm /Filter /FlateDecode /Length 9 >>\nstream\n',
+    );
+    const tail = enc('\nendstream endobj\ntrailer << >>\n%%EOF\n');
+    const data = new Uint8Array([...head, ...hidden, ...tail]);
+    expect(pdfIds(data)).toEqual(['pdf.launch', 'pdf.embedded_file']);
+  });
+
+  it('never quotes the file, and never calls it safe', () => {
+    const r = readOffice(samplePdf({ javascript: true, editor: 'Canva', edited: true }));
+    const text = JSON.stringify(r);
+    expect(text).not.toContain('app.alert');
+    expect(text).not.toContain('Canva');
+    expect(text).not.toMatch(/\bsafe\b/i);
   });
 });

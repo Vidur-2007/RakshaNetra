@@ -13,15 +13,18 @@
  */
 import type { Finding } from '@akshi/contracts';
 import { unzipSync, zipSync } from 'fflate';
+import { readPdf } from './pdf';
+
+export { readPdf, samplePdf, type PdfFindingId, type PdfRead } from './pdf';
 
 export const MAX_OFFICE_BYTES = 50 * 1024 * 1024;
 /** XML parts bigger than this are not decompressed */
 const MAX_PART_BYTES = 8 * 1024 * 1024;
 
-export type OfficeApp = 'word' | 'excel' | 'powerpoint' | 'unknown';
+export type OfficeApp = 'word' | 'excel' | 'powerpoint' | 'pdf' | 'unknown';
 export type OfficeProblem = 'too_big' | 'not_office';
 export type OfficeRead =
-  | { ok: true; format: 'ooxml' | 'ole'; app: OfficeApp; findings: Finding[] }
+  | { ok: true; format: 'ooxml' | 'ole' | 'pdf'; app: OfficeApp; findings: Finding[] }
   | { ok: false; problem: OfficeProblem };
 
 export type OfficeFindingId =
@@ -180,17 +183,19 @@ function readOoxml(data: Uint8Array): OfficeRead {
   };
 }
 
-/** Reads an Office file's structure. Never throws on bad input. */
+/** Reads an Office file's or a PDF's structure. Never throws on bad input. */
 export function readOffice(data: Uint8Array): OfficeRead {
   if (data.length > MAX_OFFICE_BYTES) return { ok: false, problem: 'too_big' };
   if (startsWith(data, OLE)) return readOle(data);
   if (startsWith(data, ZIP)) return readOoxml(data);
+  const pdf = readPdf(data);
+  if (pdf.ok) return { ok: true, format: 'pdf', app: 'pdf', findings: pdf.findings };
   return { ok: false, problem: 'not_office' };
 }
 
 /** File names this check accepts (the picker's accept list). */
 export const OFFICE_ACCEPT =
-  '.doc,.docx,.docm,.dot,.dotx,.dotm,.xls,.xlsx,.xlsm,.xlsb,.ppt,.pptx,.pptm,.rtf';
+  '.pdf,.doc,.docx,.docm,.dot,.dotx,.dotm,.xls,.xlsx,.xlsm,.xlsb,.ppt,.pptx,.pptm';
 
 // ───────────── samples (tests and the page's "Try a sample") ─────────────
 
