@@ -14,6 +14,7 @@ import {
   FileWarning,
   ListChecks,
   UserSearch,
+  ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -146,6 +147,7 @@ function Tools() {
     { to: '/case/office', icon: FileWarning, key: 'office' },
     { to: '/case/recovery', icon: ListChecks, key: 'recovery' },
     { to: '/case/profile', icon: UserSearch, key: 'profile' },
+    { to: '/case/checkup', icon: ShieldCheck, key: 'checkup' },
   ] as const;
   return (
     <section className="mt-10" aria-labelledby="case-tools">

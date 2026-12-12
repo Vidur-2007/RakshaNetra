@@ -555,7 +555,9 @@
     "recovery": "Lost money? Recovery steps",
     "recoveryHint": "What to do, in order, with the time each step is due: 1930, your bank, the complaint, follow-up.",
     "profile": "Is this social profile who it claims to be?",
-    "profileHint": "Answer a few questions about an Instagram, Facebook or LinkedIn profile, and learn how to check its photo."
+    "profileHint": "Answer a few questions about an Instagram, Facebook or LinkedIn profile, and learn how to check its photo.",
+    "checkup": "Security checkup",
+    "checkupHint": "Eight protections against the most common scams, and how to turn each one on."
   },
   "lab": {
     "title": "Robustness lab",
@@ -867,5 +869,41 @@
     "note": "Report an impostor profile in the app (⋯ menu, Report), and a money loss at 1930 or cybercrime.gov.in.",
     "photoTitle": "Is the profile photo someone else's?",
     "photoHow": "Save the photo, then search for it: in Google Lens (the camera icon in the Google app or images.google.com) or on tineye.com. If the same face appears under other names, on a model's page or on stock photo sites, tick that answer above. The app does not upload the photo for you."
+  },
+  "checkup": {
+    "title": "Security checkup",
+    "intro": "Eight protections that stop the most common scams in India. Answer for yourself: the answers stay on this device.",
+    "yes": "Yes",
+    "no": "No",
+    "unsure": "Not sure",
+    "q": {
+      "email_2sv": "Two-step verification is on for your main email",
+      "whatsapp_2sv": "WhatsApp two-step verification is on",
+      "bank_alerts": "Your bank sends you an SMS for every transaction",
+      "mobile_connections": "You have checked the mobile connections issued in your name on Sanchar Saathi",
+      "store_apps": "You install apps only from the Play Store or App Store, never an APK file sent in a message",
+      "saved_1930": "You know to call 1930 and use cybercrime.gov.in if money is taken",
+      "aadhaar_lock": "Your Aadhaar biometrics are locked",
+      "family_word": "Your family has a safe word to check a call or message that claims to be one of you"
+    },
+    "how": {
+      "email_2sv": "Anyone who gets into your email can reset your bank, UPI and social media passwords. In your Google Account, open Security and turn on 2-Step Verification.",
+      "whatsapp_2sv": "It stops someone who tricks you into sharing your 6-digit code from taking over your WhatsApp. In WhatsApp: Settings, Account, Two-step verification.",
+      "bank_alerts": "Under RBI's rules, how much of a fraud loss you carry depends on how quickly you report it. An alert tells you at once. Ask your bank to register your current mobile number.",
+      "mobile_connections": "Fraudsters use SIMs taken in other people's names. Log in with your number and report any connection you do not recognise.",
+      "store_apps": "APK files posing as bank, KYC, electricity bill or wedding-invite apps read your OTPs and messages. Got one? Check it here before you open it.",
+      "saved_1930": "1930 is the national cyber fraud helpline. Calling quickly gives the best chance that the bank can hold the money.",
+      "aadhaar_lock": "A lock stops anyone using your fingerprints for Aadhaar payments or checks. UIDAI's site has a Lock/Unlock Biometrics service, and you can unlock when you need to.",
+      "family_word": "Voice clones and \"new number\" messages pretend to be family. Ask for the word before you pay anyone who sounds like family."
+    },
+    "tool": {
+      "store_apps": "Check an APK file"
+    },
+    "result": "{{on}} of {{total}} protections on ({{score}} of 100 by how much each one stops)",
+    "todoTitle": "Do these next",
+    "allOn": "All eight are on. Repeat this checkup every few months: scams change.",
+    "note": "This shows which protections you have turned on. No checklist stops every scam, so keep checking messages before you act.",
+    "saved": "Answers kept on this device, last changed {{time}}",
+    "reset": "Clear my answers"
   }
 }

@@ -19,6 +19,7 @@ const SmsTriagePage = lazy(() => import('./pages/SmsTriagePage'));
 const OfficePage = lazy(() => import('./pages/OfficePage'));
 const RecoveryPage = lazy(() => import('./pages/RecoveryPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const CheckupPage = lazy(() => import('./pages/CheckupPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -35,6 +36,7 @@ export const routes: RouteObject[] = [
       { path: 'office', element: createElement(OfficePage) },
       { path: 'recovery', element: createElement(RecoveryPage) },
       { path: 'profile', element: createElement(ProfilePage) },
+      { path: 'checkup', element: createElement(CheckupPage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },
