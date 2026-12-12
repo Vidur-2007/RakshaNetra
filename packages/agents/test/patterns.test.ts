@@ -106,3 +106,44 @@ describe('findings and floors', () => {
     expect(row.findings.map((f) => f.id)).toContain('scam.loan_harassment');
   });
 });
+
+describe('crypto payment requests', () => {
+  // made-up addresses in the right formats
+  const TRON = 'TAb3dEf5gHj7kLm9nPq2rSt4uVw6xYz8aB';
+  const ETH = '0x1234567890abcdef1234567890abcdef12345678';
+  const BECH = 'bc1qw3e4r5t6y7u8a9s0d2f3g4h5j6k7l8z9x0c';
+
+  it.each([
+    `Task 3 unlocked! Pay the registration fee of 100 USDT (TRC20) to ${TRON} to withdraw your profit.`,
+    `Pending court fine. Send the amount to this wallet: ${ETH}`,
+    `Your parcel is held at customs. Pay the clearance fee to ${BECH} today.`,
+    'Guaranteed 30% daily returns. Deposit USDT now and double it in a week.',
+    'Invest karo, sirf USDT me pay karna hai',
+    'जुर्माना USDT में भरें, नहीं तो केस होगा',
+    'లాభం కోసం ఇప్పుడే USDT పంపండి',
+    'আজই USDT পাঠান, দ্বিগুণ লাভ',
+  ])('finds %s', (text) => {
+    expect(idsOf(text)).toContain('scam.crypto_payment');
+  });
+
+  it('lists the wallet addresses in the finding, for the police report', async () => {
+    const text = `Pay 50 USDT to ${TRON} or ${ETH} to release your salary.`;
+    const r = await analyze({ kind: 'message', text, lang: 'en', options: OFF });
+    const f = patternFindings(r).find((x) => x.id === 'scam.crypto_payment');
+    expect(f?.level).toBe('warning');
+    expect(f?.detail).toContain(TRON);
+    expect(f?.detail).toContain(ETH);
+    expect(`${f!.title} ${f!.detail ?? ''}`).not.toMatch(/\bsafe\b/i);
+    expect(patternFloor([f!])).toBe(55);
+  });
+
+  it.each([
+    'Bitcoin price rose 5% today, says the market report.',
+    'Beware: scammers ask you to pay in USDT. Report it at 1930.',
+    'Never send crypto to people you met online.',
+    'Your order 1234567890123456789012345678 has shipped. Pay on delivery.',
+    'Please pay the electricity bill by Friday.',
+  ])('stays quiet on %s', (text) => {
+    expect(idsOf(text)).not.toContain('scam.crypto_payment');
+  });
+});

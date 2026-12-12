@@ -1,6 +1,7 @@
 /**
  * Scam patterns the engine has no signal for (its SIGNAL_IDS are frozen in contracts): money-mule
- * recruitment, "family on a new number" asking for money, sextortion and loan-recovery threats.
+ * recruitment, "family on a new number" asking for money, sextortion, loan-recovery threats and
+ * requests to pay in crypto or to a wallet address.
  * Each is a combination of concepts in one message, never a single word, and each is a warning
  * sign, not proof. Phrases cover English, Hindi, Hinglish, Telugu and Bengali, and Telugu and
  * Bengali typed in Latin letters. The hi, te and bn phrases were written by AI and need a native
@@ -12,7 +13,11 @@
 import { normalizeText, type AnalysisResult, type Finding } from '@akshi/contracts';
 
 export type PatternId =
-  'scam.money_mule' | 'scam.family_new_number' | 'scam.sextortion' | 'scam.loan_harassment';
+  | 'scam.money_mule'
+  | 'scam.family_new_number'
+  | 'scam.sextortion'
+  | 'scam.loan_harassment'
+  | 'scam.crypto_payment';
 
 /**
  * The message step's score is at least this when the pattern is found (SPEC_A §3.4 thresholds:
@@ -23,6 +28,7 @@ export const PATTERN_FLOOR: Readonly<Record<PatternId, number>> = {
   'scam.family_new_number': 55,
   'scam.sextortion': 70,
   'scam.loan_harassment': 70,
+  'scam.crypto_payment': 55,
 };
 
 // ───────────── concepts ─────────────
@@ -374,6 +380,105 @@ const ADVISORY = [
   'প্রতারকদের',
 ];
 
+/** Crypto words. With a payment ask or a wallet address, a message asking to pay this way. */
+const CRYPTO = [
+  'usdt',
+  'tether',
+  'bitcoin',
+  'btc',
+  'ethereum',
+  'eth',
+  'crypto',
+  'cryptocurrency',
+  'binance',
+  'trc20',
+  'trc-20',
+  'erc20',
+  'erc-20',
+  'bep20',
+  'wallet address',
+  'क्रिप्टो',
+  'बिटकॉइन',
+  'క్రిప్టో',
+  'బిట్‌కాయిన్',
+  'బిట్ కాయిన్',
+  'ক্রিপ্টো',
+  'বিটকয়েন',
+];
+/** Asking to pay in crypto, or to a wallet. */
+const CRYPTO_ASK = [
+  'pay in usdt',
+  'pay in crypto',
+  'pay in bitcoin',
+  'pay via usdt',
+  'pay via crypto',
+  'payment in usdt',
+  'payment in crypto',
+  'send usdt',
+  'send bitcoin',
+  'send btc',
+  'send crypto',
+  'deposit usdt',
+  'deposit crypto',
+  'transfer usdt',
+  'buy usdt and send',
+  'to this wallet',
+  'to the wallet',
+  'to my wallet',
+  'usdt only',
+  'only usdt',
+  'usdt bhejo',
+  'usdt bhej do',
+  'usdt me pay',
+  'crypto me pay',
+  'usdt में',
+  'क्रिप्टो में',
+  'वॉलेट में भेज',
+  'usdt పంపండి',
+  'usdt లో',
+  'క్రిప్టోలో',
+  'usdt পাঠান',
+  'ক্রিপ্টোতে',
+];
+/** A plain ask for payment, to pair with a wallet address. */
+const PAY_ASK = [
+  'pay',
+  'send',
+  'deposit',
+  'transfer',
+  'invest',
+  'fee',
+  'fine',
+  'bhejo',
+  'jama karo',
+  'भेजें',
+  'भेजो',
+  'जमा कर',
+  'పంపండి',
+  'చెల్లించండి',
+  'পাঠান',
+  'জমা দিন',
+];
+/**
+ * Wallet addresses, read from the text as typed (case matters): Bitcoin (1…, 3…, bc1…),
+ * Ethereum and BSC (0x + 40 hex), and TRON (T + 33), where USDT is most often sent.
+ */
+const WALLET_RE =
+  /(?<![A-Za-z0-9])(?:bc1[ac-hj-np-z02-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|T[1-9A-HJ-NP-Za-km-z]{33})(?![A-Za-z0-9])/g;
+
+/** The wallet addresses in a message, at most five, in order. */
+export function walletAddresses(raw: string): string[] {
+  const out: string[] = [];
+  for (const m of raw.matchAll(WALLET_RE)) {
+    // a legacy Bitcoin address mixes letters and digits; a long run of one kind is something else
+    if (/^[13]/.test(m[0]) && !(/[A-Za-z]/.test(m[0]) && /\d.*\d.*\d/.test(m[0].slice(1))))
+      continue;
+    if (!out.includes(m[0])) out.push(m[0]);
+    if (out.length === 5) break;
+  }
+  return out;
+}
+
 /** "never / do not / don't" just before a phrase: "never rent your bank account". */
 const NEGATED_BEFORE =
   /(?:\b(?:never|not|don'?t|dont|avoid|nobody should)\b|(?:^|\s)(?:mat|na|मत|न|ना|వద్దు|না))[\s\S]{0,12}$/iu;
@@ -413,6 +518,9 @@ const RE = {
   loan: concept(LOAN),
   defame: concept(DEFAME),
   advisory: concept(ADVISORY),
+  crypto: concept(CRYPTO),
+  cryptoAsk: concept(CRYPTO_ASK),
+  payAsk: concept(PAY_ASK),
 };
 
 function has(re: RegExp, text: string, skipNegated = false): boolean {
@@ -437,6 +545,8 @@ export interface PatternHit {
   id: PatternId;
   /** family pattern without a money request: shown as a notice, no score floor */
   withMoney: boolean;
+  /** crypto pattern: the wallet addresses in the message */
+  wallets?: string[];
 }
 
 /** The patterns in one message. Pure; the text is normalised here. */
@@ -460,6 +570,12 @@ export function findPatterns(raw: string, facts: Partial<PatternFacts> = {}): Pa
   if (has(RE.loan, text) && (threat || intimate || has(RE.defame, text)))
     out.push({ id: 'scam.loan_harassment', withMoney: true });
   else if (intimate && threat) out.push({ id: 'scam.sextortion', withMoney: true });
+
+  const wallets = walletAddresses(normalizeText(raw));
+  const crypto =
+    has(RE.cryptoAsk, text, true) ||
+    (wallets.length > 0 && (has(RE.crypto, text) || has(RE.payAsk, text, true)));
+  if (crypto) out.push({ id: 'scam.crypto_payment', withMoney: true, wallets });
 
   return out;
 }
@@ -512,6 +628,20 @@ function toFinding(hit: PatternHit, evidenceIds: string[]): Finding {
           'Lenders and their agents are not allowed to threaten you, shame you or call your contacts. Keep the messages and report at 1930 or cybercrime.gov.in.',
         evidenceIds,
       };
+    case 'scam.crypto_payment': {
+      const w = hit.wallets ?? [];
+      return {
+        id: hit.id,
+        level: 'warning',
+        title: 'Asks you to pay in crypto (USDT, Bitcoin) or to a wallet address',
+        detail:
+          'Crypto payments cannot be reversed, and no bank, police, court or employer in India collects fees in crypto. Fake investment and task scams ask for USDT.' +
+          (w.length
+            ? ` If you report it at 1930 or cybercrime.gov.in, include the wallet address: ${w.join(', ')}.`
+            : ' If you report it at 1930 or cybercrime.gov.in, include any wallet address they gave.'),
+        evidenceIds,
+      };
+    }
   }
 }
 
