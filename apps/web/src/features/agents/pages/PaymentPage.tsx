@@ -14,6 +14,7 @@ import { PageTitle, SampleBadge, Section } from '../case/ui';
 import { formatBytes, formatTime } from '../case/view';
 import { ConfirmInBank, isSampleReceipt, OutcomeChip } from '../payment/parts';
 import { keepReport, useEarlierReports } from '../payment/reports';
+import { ShopQrGuard } from '../payment/ShopQrGuard';
 
 /** The files in public/samples/payments/, made by scripts/build-payment-samples.ts. */
 export const PAYMENT_SAMPLES = [
@@ -23,6 +24,9 @@ export const PAYMENT_SAMPLES = [
   'bad-utr',
 ] as const;
 type Sample = (typeof PAYMENT_SAMPLES)[number];
+
+type Tab = 'screenshot' | 'shop';
+const TABS: Tab[] = ['screenshot', 'shop'];
 
 type Problem = 'payment.notPicture' | 'payment.failed' | 'payment.sampleFailed' | 'new.expired';
 
@@ -105,8 +109,9 @@ export default function PaymentPage() {
   const { t } = useTranslation('agents');
   usePageTitle(t('nav.payment', { ns: 'translation' }));
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const handoffId = params.get('h');
+  const tab: Tab = params.get('tab') === 'shop' ? 'shop' : 'screenshot';
   const [reading, setReading] = useState<{ picture: File; progress: number } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState<Sample | null>(null);
@@ -176,83 +181,112 @@ export default function PaymentPage() {
   return (
     <section className="mx-auto w-full max-w-3xl px-4 pt-8 pb-8 sm:px-6 lg:pt-12">
       <PageTitle nav="payment" />
-      <p className="mt-2 max-w-2xl text-text-2">{t('payment.intro')}</p>
-      {problem && (
-        <p
-          role="alert"
-          className="mt-4 rounded-card border border-risk-warn/40 bg-risk-warn/10 p-3 text-sm"
-        >
-          {t(problem, { size: formatBytes(MAX_IMAGE_BYTES) })}
-        </p>
-      )}
-      {reading ? (
-        <Reading {...reading} />
-      ) : (
-        <>
-          <div
-            data-testid="payment-drop"
+      <div role="tablist" aria-label={t('shopQr.tabs')} className="mt-4 flex flex-wrap gap-2">
+        {TABS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`payment-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`payment-panel-${id}`}
+            onClick={() => setParams(id === 'shop' ? { tab: 'shop' } : {}, { replace: true })}
             className={cn(
-              'surface mt-5 flex flex-col items-center gap-2 border-dashed p-6 text-center transition-colors sm:p-10',
-              over && 'border-brand bg-brand/5',
+              'inline-flex min-h-tap items-center rounded-chip border px-4 text-sm font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-brand',
+              tab === id
+                ? 'border-brand bg-brand/10 text-text'
+                : 'border-glass-border bg-surface text-text-2 hover:bg-surface-2',
             )}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setOver(false);
-              const picture = e.dataTransfer.files[0];
-              if (picture) void check(picture);
-            }}
           >
-            <input
-              ref={picker}
-              type="file"
-              accept="image/*"
-              hidden
-              data-testid="payment-file"
-              onChange={(e) => {
-                const picture = e.target.files?.[0];
-                e.target.value = '';
-                if (picture) void check(picture);
-              }}
-            />
-            <Button type="button" size="lg" onClick={() => picker.current?.click()}>
-              <ImageUp aria-hidden />
-              {t('payment.choose')}
-            </Button>
-            <p className="hidden text-sm text-text-2 sm:block">{t('payment.drop')}</p>
-          </div>
-          <Section
-            title={t('payment.samples')}
-            hint={t('payment.sampleNote')}
-            extra={<SampleBadge />}
-            className="mt-5"
-          >
-            <div className="flex flex-wrap gap-2">
-              {PAYMENT_SAMPLES.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={loading !== null}
-                  aria-busy={loading === id}
-                  onClick={() => void trySample(id)}
-                  className="inline-flex min-h-tap items-center gap-2 rounded-chip border border-glass-border bg-surface px-3.5 text-sm text-text transition-colors outline-none hover:border-brand/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
-                >
-                  <Image className="size-4 text-text-2" aria-hidden />
-                  {t(`paymentSample.${id}`)}
-                </button>
-              ))}
-            </div>
-          </Section>
-          <Earlier />
-        </>
-      )}
-      <div className="mt-5">
-        <ConfirmInBank />
+            {t(`shopQr.tab.${id}`)}
+          </button>
+        ))}
       </div>
+      {tab === 'shop' ? (
+        <div role="tabpanel" id="payment-panel-shop" aria-labelledby="payment-tab-shop">
+          <ShopQrGuard />
+        </div>
+      ) : (
+        <div role="tabpanel" id="payment-panel-screenshot" aria-labelledby="payment-tab-screenshot">
+          <p className="mt-4 max-w-2xl text-text-2">{t('payment.intro')}</p>
+          {problem && (
+            <p
+              role="alert"
+              className="mt-4 rounded-card border border-risk-warn/40 bg-risk-warn/10 p-3 text-sm"
+            >
+              {t(problem, { size: formatBytes(MAX_IMAGE_BYTES) })}
+            </p>
+          )}
+          {reading ? (
+            <Reading {...reading} />
+          ) : (
+            <>
+              <div
+                data-testid="payment-drop"
+                className={cn(
+                  'surface mt-5 flex flex-col items-center gap-2 border-dashed p-6 text-center transition-colors sm:p-10',
+                  over && 'border-brand bg-brand/5',
+                )}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setOver(true);
+                }}
+                onDragLeave={() => setOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setOver(false);
+                  const picture = e.dataTransfer.files[0];
+                  if (picture) void check(picture);
+                }}
+              >
+                <input
+                  ref={picker}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  data-testid="payment-file"
+                  onChange={(e) => {
+                    const picture = e.target.files?.[0];
+                    e.target.value = '';
+                    if (picture) void check(picture);
+                  }}
+                />
+                <Button type="button" size="lg" onClick={() => picker.current?.click()}>
+                  <ImageUp aria-hidden />
+                  {t('payment.choose')}
+                </Button>
+                <p className="hidden text-sm text-text-2 sm:block">{t('payment.drop')}</p>
+              </div>
+              <Section
+                title={t('payment.samples')}
+                hint={t('payment.sampleNote')}
+                extra={<SampleBadge />}
+                className="mt-5"
+              >
+                <div className="flex flex-wrap gap-2">
+                  {PAYMENT_SAMPLES.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={loading !== null}
+                      aria-busy={loading === id}
+                      onClick={() => void trySample(id)}
+                      className="inline-flex min-h-tap items-center gap-2 rounded-chip border border-glass-border bg-surface px-3.5 text-sm text-text transition-colors outline-none hover:border-brand/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
+                    >
+                      <Image className="size-4 text-text-2" aria-hidden />
+                      {t(`paymentSample.${id}`)}
+                    </button>
+                  ))}
+                </div>
+              </Section>
+              <Earlier />
+            </>
+          )}
+          <div className="mt-5">
+            <ConfirmInBank />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

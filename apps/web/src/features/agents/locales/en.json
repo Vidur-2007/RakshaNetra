@@ -682,5 +682,39 @@
       "tld": "Other ending",
       "affix": "Word added"
     }
+  },
+  "shopQr": {
+    "tabs": "Payment checks",
+    "tab": {
+      "screenshot": "Payment screenshot",
+      "shop": "Shop QR sticker"
+    },
+    "intro": "For shopkeepers: scammers paste their own QR over a shop's sticker, so customers pay them. Save your real QR once, then check the sticker on your counter now and then.",
+    "savedTitle": "Your shop QR",
+    "privacy": "Saved in this browser only. Nothing is uploaded.",
+    "none": "No QR saved yet. Take a photo of your real QR from your bank or payment app.",
+    "save": "Save my shop QR",
+    "replace": "Save a different QR",
+    "forget": "Forget this QR",
+    "vpa": "UPI ID",
+    "name": "Name in the QR",
+    "savedAt": "Saved",
+    "checkTitle": "Check the sticker on your counter",
+    "checkHint": "Take a photo of the QR sticker customers scan, or choose one.",
+    "check": "Check the sticker on my counter",
+    "saveFirst": "Save your shop QR first.",
+    "same": "Matches your saved QR",
+    "sameNote": "The sticker pays the UPI ID you saved. Check again now and then, and after anyone has been near the counter.",
+    "differentVpa": "This QR pays someone else: the sticker may have been replaced",
+    "differentName": "Same UPI ID, but the name in the QR has changed",
+    "yours": "Your saved QR",
+    "sticker": "The sticker now",
+    "whatNow": "Stop customers paying with this sticker. Put up your real QR again, check recent payments in your bank app, and report at 1930 or cybercrime.gov.in if money went to the other ID.",
+    "whatNowName": "Payments still go to your UPI ID, but the name shown has changed. Make sure the sticker is the one your bank or payment app gave you.",
+    "problem": {
+      "noQr": "No QR code found in that picture. Try again closer, in good light.",
+      "notUpi": "That QR is not a UPI payment QR.",
+      "failed": "The picture could not be read. Try again."
+    }
   }
 }
