@@ -35,5 +35,22 @@
   "reliabilityHeading": "এটি কতটা নির্ভরযোগ্য?",
   "addToCase": "কেসে যুক্ত করুন",
   "save": "সেভ করুন",
-  "share": "শেয়ার করুন"
+  "share": "শেয়ার করুন",
+  "voice": {
+    "title": "ভয়েস ও কল সুরক্ষা",
+    "flagsHeading": "এটি কী চাইছে",
+    "tacticsHeading": "ব্যবহৃত কৌশল",
+    "transcriptHeading": "ট্রান্সক্রিপ্ট",
+    "spectrogramHeading": "শব্দচিত্র"
+  },
+  "voiceFlags": {
+    "ASKS_MONEY": "টাকা পাঠাতে বলছে",
+    "ASKS_OTP_OR_PIN": "আপনার OTP বা PIN চাইছে",
+    "URGENT": "এখনই ব্যবস্থা নিতে তাড়া দিচ্ছে",
+    "SECRECY": "এটি গোপন রাখতে বলছে",
+    "CLAIMS_FAMILY": "বিপদে থাকা পরিবারের সদস্য বলে দাবি করছে",
+    "CLAIMS_AUTHORITY": "পুলিশ বা সরকারি অফিস বলে দাবি করছে",
+    "NEW_NUMBER_STORY": "এটি নতুন ফোন নম্বর বলে জানাচ্ছে",
+    "REMOTE_APP": "রিমোট-অ্যাক্সেস অ্যাপ ইনস্টল করতে বলছে"
+  }
 }

@@ -3,7 +3,7 @@
   "intro": "Check a photo for signs of editing or AI generation. These are signals, not proof.",
   "dropHint": "Drop a photo here, or choose a file",
   "working": "Checking…",
-  "checkAnother": "Check another photo",
+  "checkAnother": "Check another",
   "modelConsentPrompt": "Download the on-device model (about {{size}} MB, stays on this device) to also check for AI generation?",
   "shareText": "I checked this photo with {{app}} Media Lab.",
   "stage": {
@@ -71,5 +71,39 @@
   "save": "Save",
   "saved": "Saved",
   "share": "Share",
-  "reportNotFound": "This report was not found on this device."
+  "reportNotFound": "This report was not found on this device.",
+  "voice": {
+    "title": "Voice check",
+    "intro": "Check a voice note or call recording for what it asks of you. This cannot prove whether a voice is real or cloned.",
+    "record": "Record",
+    "stopRecording": "Stop ({{seconds}}s)",
+    "listenLive": "Listen to a call on speaker",
+    "uploadHint": "Or upload a voice note",
+    "typeInstead": "Type what was said instead",
+    "typePlaceholder": "Type what you heard…",
+    "checkTyped": "Check this",
+    "micError": "Could not use the microphone.",
+    "notAvailable": "This clip could not be checked.",
+    "noTranscriptYet": "No transcript yet — nothing to check against.",
+    "couldNotTranscribe": "We could not transcribe this automatically. Type what was said so it can be checked.",
+    "flagsHeading": "What it asks for",
+    "tacticsHeading": "Tactics used",
+    "transcriptHeading": "Transcript",
+    "spectrogramHeading": "Sound picture",
+    "spectrogramCaption": "Sound picture of the recording; it cannot tell whether a voice is cloned.",
+    "safeWordPrompt": "Before you do anything, ask: what is our family word?",
+    "setSafeWord": "Set a family safe word",
+    "truthLine": "This checks what the voice asks for. It cannot prove whether a voice is real or cloned.",
+    "reportNotFound": "This report was not found on this device."
+  },
+  "voiceFlags": {
+    "ASKS_MONEY": "Asks you to send money",
+    "ASKS_OTP_OR_PIN": "Asks for your OTP or PIN",
+    "URGENT": "Rushes you to act immediately",
+    "SECRECY": "Tells you to keep this secret",
+    "CLAIMS_FAMILY": "Claims to be a family member in trouble",
+    "CLAIMS_AUTHORITY": "Claims to be the police or a government office",
+    "NEW_NUMBER_STORY": "Says this is a new phone number",
+    "REMOTE_APP": "Asks you to install a remote-access app"
+  }
 }
