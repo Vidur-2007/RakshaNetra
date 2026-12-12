@@ -4,20 +4,26 @@
  *   npm run smoke -- https://<project>.vercel.app
  *
  * Checks the app shell, security headers, /api/health (both providers), link expansion,
- * domain age, the AI second opinion, the developer analyze endpoint, the Telegram webhook (refuses
- * requests without its secret), the grounded assistant and
- * community reports, and validates every reply with the contract schemas. Sends only synthetic
- * sample text.
+ * domain age, the AI second opinion, the developer analyze endpoint, the grounded assistant,
+ * community reports, and the SnowCode routes (link and DNS intel, case summary, embeddings,
+ * rehearsal, transcription), and validates every reply with the contract schemas. Sends only
+ * synthetic sample text and a one-second synthetic tone.
  * The phone checks (sample scan, QR sample, airplane-mode scan after one visit) stay manual.
  */
 import {
   AiAnalyzeResponseSchema,
   AnalysisResultSchema,
   AssistantAnswerSchema,
+  CaseSummaryResponseSchema,
   DomainAgeSchema,
+  EmbedResponseSchema,
   HealthResponseSchema,
+  IntelDnsResponseSchema,
+  IntelUrlResponseSchema,
   RedirectChainSchema,
+  RehearsalResponseSchema,
   ReportsGetResponseSchema,
+  TranscribeResponseSchema,
 } from '@akshi/contracts';
 import type { z } from 'zod';
 
@@ -210,6 +216,136 @@ await check('/api/reports', async () => {
   if (res.status === 503) return ['warn', 'not configured (add the Upstash integration)'];
   const r = parsed(ReportsGetResponseSchema, body);
   return [res.status === 200 ? 'pass' : 'fail', `reports ${r.reports}`];
+});
+
+// ── SnowCode routes (SPEC_A_AGENTS.md §9 step 7) ──
+
+await check('/api/intel/url', async () => {
+  const { res, body, ms } = await call(
+    `/api/intel/url?url=${encodeURIComponent('https://example.com/')}`,
+    {},
+    25_000,
+  );
+  if (res.status !== 200) return ['fail', `HTTP ${res.status} ${JSON.stringify(body)}`];
+  const i = parsed(IntelUrlResponseSchema, body);
+  const sb = i.safeBrowsing.checked ? 'Safe Browsing checked' : 'Safe Browsing not checked';
+  return [
+    i.domain === 'example.com' ? 'pass' : 'fail',
+    `${i.domain}, ${i.hops} hop(s), age ${i.ageDays ?? '?'} days, ${sb} (${ms} ms)`,
+  ];
+});
+
+await check('/api/intel/url blocks private', async () => {
+  const { res } = await call(`/api/intel/url?url=${encodeURIComponent('http://169.254.169.254/')}`);
+  return res.status === 400 ? ['pass', 'refused (400)'] : ['fail', `HTTP ${res.status}`];
+});
+
+await check('/api/intel/dns', async () => {
+  const { res, body, ms } = await call('/api/intel/dns?domain=gmail.com');
+  if (res.status !== 200) return ['fail', `HTTP ${res.status} ${JSON.stringify(body)}`];
+  const d = parsed(IntelDnsResponseSchema, body);
+  return [
+    d.mx && d.dmarc ? 'pass' : 'warn',
+    `${d.domain}: mx ${d.mx}, spf ${d.spf ? 'yes' : 'none'}, dmarc ${d.dmarc ? 'yes' : 'none'} (${ms} ms)`,
+  ];
+});
+
+await check('/api/case/summary', async () => {
+  const { res, body, ms } = await call(
+    '/api/case/summary',
+    post({
+      lang: 'en',
+      verdict: 'scam',
+      riskScore: 95,
+      findings: [
+        { level: 'critical', title: 'Claims to be the police or a government office' },
+        { level: 'critical', title: 'Tells you to keep this secret' },
+        { level: 'warning', title: 'The link is not an official site' },
+      ],
+    }),
+    25_000,
+  );
+  if (res.status !== 200) return ['fail', `HTTP ${res.status} ${JSON.stringify(body)}`];
+  const s = parsed(CaseSummaryResponseSchema, body);
+  return [
+    s.summary.trim() ? 'pass' : 'fail',
+    `${s.provider}: ${s.summary.split(/\s+/).length} words (${ms} ms)`,
+  ];
+});
+
+await check('/api/embed', async () => {
+  const { res, body, ms } = await call(
+    '/api/embed',
+    post({ text: 'Your account will be blocked today. Update KYC at the link and share the OTP.' }),
+    20_000,
+  );
+  if (res.status === 503) return ['warn', 'not configured (GEMINI_API_KEY, GEMINI_EMBED_MODEL)'];
+  if (res.status !== 200) return ['fail', `HTTP ${res.status} ${JSON.stringify(body)}`];
+  const e = parsed(EmbedResponseSchema, body);
+  return [
+    e.vector.length === 768 ? 'pass' : 'fail',
+    `${e.model}, ${e.vector.length} dimensions (${ms} ms)`,
+  ];
+});
+
+await check('/api/rehearsal', async () => {
+  const { res, body, ms } = await call(
+    '/api/rehearsal',
+    post({
+      scenario: 'digital_arrest',
+      lang: 'en',
+      turns: [{ role: 'user', text: 'Hello, who is calling?' }],
+    }),
+    25_000,
+  );
+  if (res.status !== 200) return ['fail', `HTTP ${res.status} ${JSON.stringify(body)}`];
+  const r = parsed(RehearsalResponseSchema, body);
+  return [
+    r.reply.trim() ? 'pass' : 'fail',
+    `${r.provider}: ${r.reply.split(/\s+/).length} words, tactics ${r.tactics.join(', ') || 'none'} (${ms} ms)`,
+  ];
+});
+
+/** One second of a quiet 440 Hz tone, 16 kHz mono 16-bit WAV: synthetic, no voice. */
+function toneWav(): Uint8Array<ArrayBuffer> {
+  const rate = 16_000;
+  const n = rate;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const ascii = (at: number, s: string) => {
+    for (let i = 0; i < s.length; i++) v.setUint8(at + i, s.charCodeAt(i));
+  };
+  ascii(0, 'RIFF');
+  v.setUint32(4, 36 + n * 2, true);
+  ascii(8, 'WAVE');
+  ascii(12, 'fmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  ascii(36, 'data');
+  v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++)
+    v.setInt16(44 + i * 2, Math.round(3000 * Math.sin((2 * Math.PI * 440 * i) / rate)), true);
+  return new Uint8Array(buf);
+}
+
+await check('/api/transcribe', async () => {
+  const { res, body, ms } = await call(
+    '/api/transcribe?lang=en',
+    { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: toneWav() },
+    30_000,
+  );
+  if (res.status === 503) return ['warn', 'not configured (GROQ_API_KEY)'];
+  if (res.status !== 200) return ['fail', `HTTP ${res.status} ${JSON.stringify(body)}`];
+  const t = parsed(TranscribeResponseSchema, body);
+  return [
+    'pass',
+    `${t.provider}: ${t.durationSec ?? '?'} s, ${t.text.length} characters (${ms} ms)`,
+  ];
 });
 
 const failed = results.filter((r) => r.status === 'fail').length;
