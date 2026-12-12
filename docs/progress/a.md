@@ -1,5 +1,18 @@
 # Progress log: Laptop A
 
+## Afternoon additions (12 Dec 2026, 13:45 to 14:20)
+
+Six items after Phase 5, all done, each committed and pushed on `feat/a-agents`. On 12 Dec 2026 at 14:15: `npm run typecheck`, `npm run lint`, `npm test` (135 files, 1,346 tests) and `npm run build -w @akshi/web` pass. `git diff bootstrap` is empty for every frozen file, every `package.json` and `package-lock.json`; every changed file is in Laptop A's paths. The entry chunk holds no LangGraph, fflate, MiniSearch or three. Walked on `vite preview` at 360 px and 1280 px (English, night theme): sample case, sample chat, lab; no sideways scrolling; the only console errors were `/api` 502s because no API server was running.
+
+| Feature                     | Where                                                                  | How to see it                                                                                                                                                                                                                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Why this score              | `/case/:id`, after the verdict                                         | "Try the sample case": bars per agent, then base, +10 for agreement, the media-only cap at 69, the 100 cap when it applies, the case score, with the 40 and 70 lines.                                                                                                                                     |
+| Next steps (response agent) | `/case/:id`, Scam or Suspicious only                                   | Drafts for Chakshu, family on WhatsApp, the 1930 / cybercrime.gov.in complaint (with a facts checklist) and the bank. Turn on "Did money leave your account?": "Call 1930 now" moves to the top with a timer from the time given. Each draft is editable, with Copy and Share; nothing is sent by itself. |
+| WhatsApp chat export        | `/case/new` (file picker takes .txt and .zip), timeline on `/case/:id` | `/case/new` → "Try a sample WhatsApp chat" (labelled Sample data). The chat timeline shows each message's risk; the turning point is message 4 of 15.                                                                                                                                                     |
+| Ask the case                | `/case/:id`, "Ask about this case"                                     | With the AI second opinion on and keys set: answers cite findings, shown under the answer. Off, offline or 503: the answer comes from the FAQ on the device.                                                                                                                                              |
+| Same campaign               | `/case/:id`, chips under the verdict                                   | Check two messages with the same phone or UPI ID; the second case (if the first was Scam or Suspicious) shows "Same campaign as case #…".                                                                                                                                                                 |
+| Robustness lab              | `/case/robustness`, from "Tools" on `/case`                            | "Use a sample message" → "Make 30 disguises and check them": 29 of 30 caught on the sample.                                                                                                                                                                                                               |
+
 ## Ready to merge (12 Dec 2026)
 
 `feat/a-agents` is clean. On 12 Dec 2026:
@@ -30,6 +43,15 @@
 | Embedding API          | `POST /api/embed`                                 | Used by similar scams with the AI second opinion on; 503 without `GEMINI_API_KEY` and `GEMINI_EMBED_MODEL`.                                                         |
 
 ## Done
+
+### Afternoon additions (12 Dec 2026)
+
+1. **Why this score.** `explainReconcile(c)` in `packages/agents/src/explain.ts` replays §3.4 step by step. It is written apart from `reconcile()`, and a test checks both agree on the two fixtures and on 2,000 generated cases (nulls, fractions, the edges at 40, 69, 70 and 100). `case/WhyScore.tsx` draws it. 7 agent tests, 2 web tests.
+2. **Response agent.** `packages/agents/src/response/`: `buildDrafts(facts)` fills four templates in en, hi, te and bn from the case (result, finding titles in the person's language, phones, UPI IDs, websites, evidence hashes, money lost); missing facts stay as `[slots]`. `actionOrder(moneyLost)` puts `call_1930` first, then the bank. `goldenHour()` counts minutes from the time given. `case/NextSteps.tsx` keeps the money answer per case in `safeLocalStorage` (`agents.moneyLost.<caseId>`). 14 agent tests (filling, ordering, every slot filled in four languages, no "safe/fake/real"), 3 web tests (order, no fetch, edits and undo).
+3. **WhatsApp chat export.** `packages/agents/src/chat/`: `parseChat` (Android and iPhone lines, day or month first decided for the whole file, 12 and 24 hour, Hindi am/pm words, multi-line messages, system notes, media placeholders, direction marks), `readChatExport` (.txt, or the chat inside a .zip with fflate, 10 MB cap), `chatChunks`, `turningPoint`. The planner treats a .zip or a .txt that looks like a chat as one input: evidence is the hash of the file as given, the messages go to the message agent in pieces of 18,000 characters (at most 10), so links reach the link agent and phones and UPI IDs reach the entities. Finding `plan.chat_export` (info) marks it. `case/ChatTimeline.tsx` reads the stored original again and runs the engine offline on each message (at most 400). Sample: `packages/agents/fixtures/whatsapp-sample.ts`, loaded with `loadChat().loadChatSample()`. 15 agent tests, 3 web tests.
+4. **Ask the case.** `POST /api/case/ask` (`api/case/ask.ts`, `api/_lib/a/case-ask.ts`): rate bucket `case`, 32 KB body, zod request `{ lang, question, verdict?, findings: { id, level, title }[] }`, response `{ answer, citedFindingIds }`. Same guard as the summary (`rejectReason`) plus: at least one citation, every cited id in the request. A model answer with `related: false` becomes a fixed refusal in the person's language. The client sends short ids (`f1`…), masks the question and titles, and only with the AI second opinion on. Offline or 503: `createFaqSearch` (MiniSearch over the kit FAQ, `packages/agents/src/ask/faq.ts`). 13 API tests, 3 FAQ tests, 4 web tests.
+5. **Same campaign.** `packages/agents/src/campaign.ts`: earlier non-sample cases with Scam or Suspicious that share a phone, UPI ID or website. `Toolbox.earlierCases?()` (optional) reads `db.cases`; `CaseInput.earlierCases` still works and both are merged. Finding `intel.same_campaign` (warning if an earlier case was Scam, else notice) lists `Case <id> shares …` lines; `campaignCaseIds()` reads them back for the chips. The score is unchanged (§3.4: only `seen_before` adds 20). 4 agent tests, 2 web tests.
+6. **Robustness lab.** `packages/agents/src/robust/variants.ts`: `disguise(message)` gives 30 deterministic variants (10 techniques × 3 strengths, seeded from the message); `summarizeLab` counts risk ≥ 40 as caught. Page `pages/RobustnessPage.tsx`. 10 agent tests (one runs the real engine: at least 60% caught), 3 web tests.
 
 ### Phase 0: bootstrap (tag `bootstrap`, commit 2685653, 11 Dec 2026)
 
@@ -131,11 +153,19 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## Deferred
 
+- Afternoon: the optional LLM polish of the response drafts was not built; the drafts are templates only.
+- Afternoon: the print report does not include the score waterfall, the drafts or the chat timeline.
 - Nothing from Phase 5. Not done in §8 extras: a link from the email page into a case (the email page stands alone), and .aab files (not installable, so not checked).
 - Playwright on Edge was not run in the bootstrap (the project exists: `--project=desktop-edge`).
 
 ## Known issues
 
+- Robustness lab on the sample message: "Marks inside words, level 2" (`a_ccount`, `block_ed`) scores 38 and slips through. The engine's normaliser does not remove underscores inside words. Worth a look in `packages/engine` after the merge; not changed now, so the kit's 858 engine tests stay as they are.
+- The response drafts, the chat strings, the lab strings and the score strings in hi, te and bn were written by AI and need a native reader (`_review: pending` covers them).
+- The Chakshu address used is `https://sancharsaathi.gov.in/sfc/`, and the 1930 complaint links to `https://cybercrime.gov.in/`. Both were written from memory, not opened today; open them once before the demo.
+- The chat timeline needs the stored original. Without IndexedDB, after a reload, it says the file is not on this device. It checks at most 400 messages.
+- The money-lost answer lives in localStorage, not in the case, so "Export as JSON" does not include it.
+- "Ask the case" was tested with fake providers only; no live Groq or Gemini call was made today.
 - `SAFE_BROWSING_API_KEY` is still empty, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call. Without the key a link shows "not checked", never "clean".
 - On the dev server (`npm run dev`), going offline also blocks Vite's lazy modules and the sample images, so a new case, the APK sample and the payment sample fail there. The built site works offline (above). Test offline on `vite preview` or the deployed site.
 - The sample case's title and the agents' one-line summaries stay in English in other languages: the title comes from the frozen fixture, the summaries are one English string in the contract.
@@ -171,7 +201,17 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## Decisions
 
-Phase 5:
+Afternoon:
+
+- `/case/robustness` is a child route of `case` in `features/agents/index.ts` (index → list). The frozen `routes.tsx` test requires every top-level feature route to be in `ROUTE_PATHS`, which lists `/case` but not `/case/robustness`. No menu entry: the menu labels are B's.
+- `packages/agents/tsconfig.json` now includes `fixtures` (A's package config, not a frozen root config), because the sample chat lives in `packages/agents/fixtures/` as asked.
+- Sample chat cases are saved with `sample: true` (`startCase(input, { sample: true })`), so they get the Sample data label and never join a campaign.
+- Chat exports: the evidence kind is `text` (the contract has no chat kind), with the file name as label and the hash of the .txt or .zip as given.
+- The sample chat starts with three ordinary messages: the engine already scores the first job pitch at 40, so without them the turning point was message 1.
+- Ask the case: the request has an optional `verdict` so the guard's "do not call it a scam" rule can apply; ids are the client's `f1`…`f40`, not finding ids, which can repeat.
+- Same campaign does not change the score; it explains. Matching ignores sample cases, cases with "No warning signs found" and the case itself.
+- The waterfall's base bar names the first agent (in agent order) with the highest score.
+  Phase 5:
 
 - Email: only the Authentication-Results at the top (and later ones from the same server) count. Any sender can add one lower down. Fallbacks, in order: Gmail's "Show original" table, `Received-SPF`, then the DKIM `d=` domain shown as unchecked.
 - Email: softfail, neutral and policy count as "weak", and are not a fail. An SPF or DKIM fail is only a notice when DMARC passed, since forwarding breaks SPF.
@@ -250,6 +290,11 @@ Phase 0:
 ## Requests
 
 After the merge (for whoever does Phase 7):
+
+- B: add `/case/robustness` to `ROUTE_PATHS` in `routes.tsx` (and a `nav.*` label if it should be in a menu); then the route can be flattened in `features/agents/index.ts`.
+- B: `/check` can send a WhatsApp export (.txt or .zip) to `/case/new?h=<id>` as a file; the planner recognises it.
+- B: the shell's bottom bar covers part of long panels at 360 px while scrolling (seen over "Next steps"); content is reachable, but check the bottom padding.
+- Engine: consider removing `_` and `*` inside words in the normaliser (see Known issues, robustness lab).
 
 - Vercel env: every name in `.env.example`. Laptop A's features need `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_EMBED_MODEL=gemini-embedding-001`, and `SAFE_BROWSING_API_KEY` once one is made. `KV_REST_API_URL` and `KV_REST_API_TOKEN` are for the kit's `/api/reports`; the rate limits are kept in memory. Only the names are written here; the values are in Laptop A's `.env`.
 - B: the shell's Hindi wordmark reads "आक्षि रक्षक" and the kit's result card asks "क्या अक्षि सही था?" ("Was Akshi right?"). Both are in `apps/web/src/locales/*.json`; they should use `{{app}}` or `BRAND.nativeNames`.
