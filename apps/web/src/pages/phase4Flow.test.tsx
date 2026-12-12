@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { askOnline } from '@/components/learn/AskPanel';
 import { AnalysisShareCard, maskedDetails } from '@/components/share/ShareCards';
+import enExperience from '@/features/experience/locales/en.json';
 import en from '@/locales/en.json';
 import { analyze, DRILLS, EVAL_REPORT, FAQ } from '@/lib/engine';
 import { initI18n } from '@/lib/i18n';
@@ -27,39 +28,27 @@ beforeEach(() => {
 describe('Landing', () => {
   // the real engine end to end, including its first load: past vitest's 5 s default on a slow laptop
   it(
-    'opens the real check from the hero: scores as you type, then Scan runs the real scan',
+    'opens the real check from the hero, then the scan runs for real',
     { timeout: 15_000 },
     async () => {
       const router = open('/');
-      fireEvent.click(await screen.findByRole('button', { name: en.home.check }, T));
-      const input = await screen.findByLabelText(en.landing.inputLabel, {}, T);
+      fireEvent.click(await screen.findByRole('link', { name: new RegExp(enExperience.landing.ctaCheck) }, T));
+      const input = await screen.findByLabelText(enExperience.check.inputLabel, {}, T);
       fireEvent.change(input, {
         target: {
           value: 'Your SBI account will be BLOCKED today. Update KYC at http://sbi-kyc.xyz now',
         },
       });
-      const meter = await screen.findByRole(
-        'img',
-        { name: new RegExp(`^${en.landing.liveRisk}: [1-9]`) },
-        T,
-      );
-      expect(meter).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(en.placeholder.scanNow) }));
-      await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/scan\/.+/), T);
+      fireEvent.click(screen.getByRole('button', { name: enExperience.check.go }));
+      await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/scan(\/.+)?$/), T);
+      await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/scan\/.+/), { timeout: 10_000 });
     },
   );
 
-  it('has the three moments, the Akshi view switch, the scam deck and the help links', async () => {
+  it('tells the story, keeps the scam deck and the help links, and never says "safe"', async () => {
     open('/');
     expect(await screen.findByRole('heading', { level: 1 }, T)).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /Paste it/ })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /tricks/ })).toBeTruthy();
-
-    const view = screen.getByRole('button', { name: en.home.toAkshi });
-    fireEvent.click(view);
-    expect(
-      screen.getByRole('button', { name: en.home.toNormal }).getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(screen.getByRole('heading', { level: 2, name: enExperience.landing.agents.title })).toBeTruthy();
 
     const deck = screen.getByRole('region', { name: en.home.deckLabel });
     // every scam type is a card; only the front one is exposed to screen readers
@@ -75,6 +64,7 @@ describe('Landing', () => {
         'https://cybercrime.gov.in',
         'https://sancharsaathi.gov.in/sfc/',
         '/tour?start=1',
+        '/sos',
       ]),
     );
     // §1.3: the landing never calls anything "safe"

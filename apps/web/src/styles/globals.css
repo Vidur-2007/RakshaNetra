@@ -415,3 +415,15 @@ html.nav-night [data-shell-header] {
 .tilt-card[data-tilt][data-tilting]::after {
   opacity: 1;
 }
+
+/* /graph hover labels (react-force-graph tooltips) */
+.graph-tip {
+  max-width: 280px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(5 7 11 / 0.85);
+  border: 1px solid rgb(207 233 255 / 0.2);
+  color: #fff;
+  font: 12px/1.35 var(--font-mono);
+  overflow-wrap: anywhere;
+}

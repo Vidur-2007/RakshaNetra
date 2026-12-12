@@ -12,15 +12,14 @@ import {
   verdictWord,
 } from './helpers';
 
-test('1. landing: typing a scam phrase moves the live meter above 40', async ({ page }) => {
+test('1. landing: "Check something" opens /check, and a pasted scam runs the real scan', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Check a message' }).click();
-  await page.getByLabel(EN.inputLabel).fill(KYC_TEXT);
-  const meter = page.getByRole('img', { name: /^Live risk: \d+ out of 100$/ });
-  await expect(async () => {
-    const label = (await meter.getAttribute('aria-label')) ?? '';
-    expect(Number(/(\d+) out of/.exec(label)?.[1] ?? 0)).toBeGreaterThan(40);
-  }).toPass();
+  await page.getByRole('link', { name: 'Check something' }).click();
+  await page.waitForURL(/\/check$/);
+  await page.getByLabel(EN.checkInput).fill(KYC_TEXT);
+  await page.getByRole('button', { name: 'Check it' }).click();
+  await page.waitForURL(/\/scan\/[^/]+$/);
+  await expect(verdictWord(page)).toHaveText(EN.scam);
 });
 
 test('2. Quick Scan fake KYC sample: Scam, a highlighted span, the action dock', async ({

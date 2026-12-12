@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '@/locales/en.json';
+import enExperience from '@/features/experience/locales/en.json';
 import { initI18n } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { FEATURE_NAV, FEATURE_ROUTES } from '@/features/registry';
@@ -43,7 +44,7 @@ const TITLE: Record<string, string> = {
   '/media/drill-1': en.nav.media,
   '/voice': en.nav.voice,
   '/voice/drill-1': en.nav.voice,
-  '/': en.home.h1a,
+  '/': enExperience.landing.h1,
   '/no-such-page': en.page.notFound.title,
 };
 

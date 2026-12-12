@@ -29,6 +29,11 @@ const CHUNKS: [RegExp, string][] = [
   // appeared here; the cause was drive-letter casing, fixed by here() above.)
   [/node_modules\/(react|react-dom|scheduler)\//, 'react'],
   [/node_modules\/tesseract\.js[^/]*\//, 'ocr'],
+  // three.js core and module build only, shared by the landing's 3D hero and /graph; loaded on
+  // demand, never precached. The WebGPU build and jsm add-ons that only the 3D graph pulls in
+  // stay in its chunk. Keep R3F's own deps out of this rule: grouping react-reconciler and
+  // friends here made the entry preload it.
+  [/node_modules\/three\/build\/three\.(?:core|module)\.js$/, 'three'],
   [/packages\/model\/model\/.+\.json$/, 'model'],
 ];
 
@@ -103,7 +108,14 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         // OCR files are cached on first use (runtimeCaching below), not precached: the
         // browser loads one of three ~3.8 MB Tesseract cores, never all three.
-        globIgnores: ['engine-assets/tessdata/**', 'engine-assets/tesseract/tesseract-core-*'],
+        // The 3D hero and the 3D graph load on demand on capable devices only (A's request too).
+        globIgnores: [
+          'engine-assets/tessdata/**',
+          'engine-assets/tesseract/tesseract-core-*',
+          'assets/three-*.js',
+          'assets/ShieldScene-*.js',
+          'assets/Graph3D-*.js',
+        ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
         // /video/ is the README's team video: open it as a file, never as the app shell

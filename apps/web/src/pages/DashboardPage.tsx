@@ -37,6 +37,7 @@ import {
 import { l10n } from '@/lib/l10n';
 import { isSampleCheck } from '@/lib/sampleHistory';
 import { loadResult } from '@/lib/scan';
+import { PreparednessCard } from '@/features/experience/guardian/PreparednessCard';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -383,6 +384,7 @@ export default function DashboardPage() {
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="shield" className="outline-none">
+          <PreparednessCard className="mb-5" />
           <Shield />
         </Tabs.Content>
         <Tabs.Content value="lookup" className="outline-none">

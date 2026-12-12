@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 /** English UI strings the tests look for (kept in one place). */
 export const EN = {
-  inputLabel: 'Paste any message to see the risk',
+  checkInput: 'Message, link, UPI ID or email headers',
   scanInput: 'Message, UPI ID or link to check',
   scam: 'Scam',
   suspicious: 'Suspicious',

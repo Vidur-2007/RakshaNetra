@@ -123,5 +123,235 @@
       "false_guarantee": "False promise",
       "payment_trick": "Payment trick"
     }
+  },
+  "landing": {
+    "nativeLabel": "The name in Hindi, Telugu and Bengali",
+    "h1": "Check it before it costs you.",
+    "h1a": "Check it",
+    "h1em": "before",
+    "h1b": "it costs you.",
+    "sub": "Paste a message, drop a screenshot or record a voice note. {{app}} shows the warning signs on your phone, in your language.",
+    "ctaCheck": "Check something",
+    "ctaCase": "See a case unfold",
+    "sceneAlt": "Decorative animation: a shield drawn in thin lines of light, turning slowly.",
+    "sample": "Sample data",
+    "inputs": {
+      "title": "One place for anything suspicious",
+      "sub": "Whatever reached you, drop it in. We work out what it is and run the right check.",
+      "kind": {
+        "message": "Message",
+        "link": "Link",
+        "screenshot": "Screenshot",
+        "photo": "Photo or ID card",
+        "voice": "Voice note",
+        "video": "Video",
+        "qr": "QR code",
+        "payment": "Payment screenshot",
+        "email": "Email"
+      },
+      "hint": {
+        "message": "SMS, WhatsApp or chat text",
+        "link": "Where it really goes",
+        "screenshot": "Text read from the picture",
+        "photo": "Signs of editing or AI",
+        "voice": "What the caller asks for",
+        "video": "Signs of a deepfake",
+        "qr": "Who it would pay",
+        "payment": "Edited amounts and fake receipts",
+        "email": "Whether the sender is real"
+      }
+    },
+    "agents": {
+      "title": "Agents that show their work",
+      "sub": "A sample case: a \"CBI\" message, an ID photo, a voice note and a QR code. Each agent says what it found, with the evidence.",
+      "result": "Result",
+      "summary": "The digital-arrest pattern: a fake officer, a deadline, secrecy and a payment to a personal UPI ID. No Indian agency arrests anyone over a call.",
+      "open": "Open Cases",
+      "risk": "risk {{score}}",
+      "name": {
+        "planner": "Planner",
+        "message": "Message",
+        "link": "Link",
+        "media": "Photo",
+        "voice": "Voice",
+        "intel": "Similar scams",
+        "reconciler": "Cross-check",
+        "summary": "Summary"
+      },
+      "step": {
+        "planner": "Sends the message, link, photo and voice note to four agents.",
+        "message": "6 warning signs: legal threat, secrecy, a fake brand.",
+        "link": "A 3-day-old website that asks for a password.",
+        "media": "Strong concerns about the ID photo. Signals, not proof.",
+        "voice": "Claims to be an officer, demands money, asks for secrecy.",
+        "intel": "Matches 2 sample digital-arrest scams.",
+        "reconciler": "Message, link, photo and voice agree.",
+        "summary": "Do not pay. Call 1930."
+      }
+    },
+    "rehearsal": {
+      "title": "Practise before it happens",
+      "sub": "An AI plays the scammer: a fake officer, a bank, a relative in trouble. You practise saying no, then see which tricks you resisted.",
+      "cta": "Try a rehearsal",
+      "chatLabel": "Example chat: the scammer threatens arrest, you hang up and call 1930.",
+      "scammer": "This is the CBI. You are under digital arrest. Do not disconnect this call.",
+      "you": "No. I am hanging up and calling 1930 myself.",
+      "result": "You got away. 5 of 5 tricks resisted."
+    },
+    "network": {
+      "title": "See the network behind a scam",
+      "sub": "Phone numbers, UPI IDs and websites from your checks, joined up. One UPI ID often sits behind many scams.",
+      "cta": "Open the network",
+      "legend": {
+        "scam": "Scam",
+        "upi": "UPI ID",
+        "phone": "Phone number",
+        "site": "Website"
+      }
+    },
+    "truth": {
+      "title": "Honest by design",
+      "sub": "What we promise, and what we never do.",
+      "device": {
+        "title": "Checks run on your phone",
+        "body": "Messages are checked on this device and keep working offline."
+      },
+      "masked": {
+        "title": "Only masked text goes online",
+        "body": "Phone numbers, UPI IDs and account numbers are hidden first, and only when you turn on an AI feature."
+      },
+      "honest": {
+        "title": "No false all-clear",
+        "body": "We show the warning signs we found and what we could not check. No sign is not the same as no risk."
+      },
+      "ai": {
+        "title": "AI explains, rules decide",
+        "body": "The verdict comes from checks you can see. AI only helps put them into words."
+      }
+    },
+    "sos": {
+      "title": "Already lost money?",
+      "body": "Call 1930, the national cybercrime helpline. The first hours matter most.",
+      "cta": "Get help now"
+    }
+  },
+  "graph": {
+    "title": "3D scam network",
+    "titleA": "The network",
+    "titleEm": "behind the scams.",
+    "sub": "Phone numbers, UPI IDs and websites from your checks and cases, joined to sample scam campaigns. Bigger nodes connect more; colours are clusters.",
+    "sample": "Sample data",
+    "sampleNote": "Campaigns, indicators, campaign messages and the sample cases are sample data. Nodes from your own checks are marked as yours.",
+    "seededNote": "No cases on this device yet, so the two sample cases stand in.",
+    "stats": {
+      "nodes": "Nodes",
+      "links": "Links",
+      "clusters": "Clusters"
+    },
+    "loading": "Building the network…",
+    "failed": "The network did not load.",
+    "retry": "Try again",
+    "filters": "Show node types",
+    "mineOnly": "Only my checks",
+    "mineEmpty": "Nothing of your own yet. Check a message or open a case and it appears here.",
+    "checkNow": "Check something",
+    "type": {
+      "phone": "Phone numbers",
+      "upi": "UPI IDs",
+      "domain": "Websites",
+      "case": "Cases",
+      "scan": "Your checks",
+      "campaign": "Campaigns"
+    },
+    "typeOne": {
+      "phone": "Phone number",
+      "upi": "UPI ID",
+      "domain": "Website",
+      "case": "Case",
+      "scan": "Check",
+      "campaign": "Campaign"
+    },
+    "capped": "Showing the {{shown}} most connected of {{total}} nodes.",
+    "view2d": "2D view",
+    "view2dHint": "Shown in 2D on this device: low power, reduced motion or no 3D graphics.",
+    "hint": "Drag to turn, scroll to zoom, click a node for details.",
+    "hint2d": "Drag to move, scroll to zoom, click a node for details.",
+    "focusNote": "Showing the cluster around this case.",
+    "caseMissing": "That case is not on this device.",
+    "top": "Most connected",
+    "legend": "Shapes",
+    "panel": {
+      "close": "Close",
+      "yours": "From your checks",
+      "sampleData": "Sample data",
+      "cluster": "Cluster {{n}}",
+      "connections_one": "{{count}} connection",
+      "connections_other": "{{count}} connections",
+      "campaigns": "Campaigns",
+      "messages_one": "In {{count}} sample message",
+      "messages_other": "In {{count}} sample messages",
+      "scans": "Your checks",
+      "cases": "Cases",
+      "openScan": "Open check",
+      "openCase": "Open case"
+    }
+  },
+  "guardian": {
+    "title": "Family guardian",
+    "titleA": "Pause, and",
+    "titleEm": "ask family.",
+    "sub": "Scammers win when you act alone and fast. Agree on a family word, pick one person to ask, and make asking one tap away.",
+    "cancel": "Cancel",
+    "copied": "Copied",
+    "safeWord": {
+      "title": "Family safe word",
+      "sub": "A word only your family knows. If a \"relative\" calls in trouble and cannot say it, hang up. Stored only on this device; it is never sent anywhere.",
+      "label": "Safe word",
+      "placeholder": "Something easy to remember, hard to guess",
+      "save": "Save word",
+      "current": "Your safe word",
+      "hidden": "Hidden",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "change": "Change",
+      "remove": "Remove",
+      "failed": "The word could not be saved on this device."
+    },
+    "contact": {
+      "title": "Guardian contact",
+      "sub": "The person you ask before paying anyone you are unsure about. Also used by Settings and SOS.",
+      "name": "Name",
+      "phone": "Phone number",
+      "save": "Save contact",
+      "saved": "Saved",
+      "invalid": "Enter a phone number with at least 6 digits."
+    },
+    "pause": {
+      "title": "Pause and ask",
+      "sub": "One tap opens WhatsApp with this message to your guardian. It never includes your safe word."
+    },
+    "pauseMessage": "Hi {{name}}, someone is asking me to pay money or share a code right now. Before I do anything, can you call me?",
+    "pauseMessageNoName": "Hi, someone is asking me to pay money or share a code right now. Before I do anything, can you call me?",
+    "pauseAsk": "Ask {{name}} first",
+    "pauseSetUp": "Set up someone to ask",
+    "copyMessage": "Copy message",
+    "elder": {
+      "title": "Link for an older relative",
+      "sub": "Opens {{app}} in Elder mode: large text, one step at a time, verdicts read aloud.",
+      "label": "Elder mode link",
+      "copy": "Copy link"
+    }
+  },
+  "prep": {
+    "title": "Preparedness",
+    "sub": "How ready you are to handle a scam attempt, from steps you have taken on this device.",
+    "done": "Done",
+    "step": {
+      "guardianContact": "Choose someone to ask",
+      "safeWord": "Set a family safe word",
+      "rehearsalEscaped": "Get away in a scam rehearsal",
+      "checkDone": "Check a suspicious message",
+      "blocklistUsed": "Block a scam number or UPI ID"
+    }
   }
 }

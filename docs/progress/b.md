@@ -1,3 +1,5 @@
+FROZEN (12 Dec, Phase 6 done; no new work on feat/b-experience until the final merge)
+
 # Progress log: Laptop B
 
 ## Done
@@ -46,16 +48,54 @@
 - **Tests:** 81 new (1,091 total): API (schema, 400s, 413, 503, rate limit, masking reaches the model, prompt guard against fake tags, every §5.2 rule in the prompt, training pause, rule-check give-in and escape, 12-turn end, tactic filtering, distress without a model call, Groq → Gemini on bad output and 429, 503 and 504, REHEARSAL_TACTICS equal the engine's TACTICS), rule tables in four languages, pressure and scorecard; session logic (scripted run to completion, code → gave in with the pause, refusal, distress, hang up, live answers); pages (offline run to the debrief with scorecard and save, live run masks the phone number before sending and ends on a code, hang up and Practise again, saved and missing sessions).
 - Checked in Chromium with the API returning 503 (no key here): the offline practice plays to the debrief at 360 px in Hindi and 1280 px in English, no horizontal scroll, no page errors. Page chunks 1.9 KB and 3.4 KB gzip; core bundle unchanged.
 
+### Phase 4: landing as a scroll story (12 Dec)
+
+- **Hero** (`features/experience/landing/LandingHero.tsx`): the mark and the BRAND name, the native-script names from `BRAND.nativeNames` (each with its `lang`), an Instrument Serif headline with an italic word ("Check it *before* it costs you."), subhead, "Check something" (magnetic, → `/check`), "See a case unfold" (→ `/case`, where A's sample case button is) and the 60-second tour link. Larger line height for hi, te and bn.
+- **3D shield** (`ShieldScene.tsx`, React Three Fiber, no drei): extruded shield edges, a ring and a turning crystal in thin lines, frost particles drifting up (700 on high tier, 300 on mid). It turns slowly, leans toward the cursor and tilts back and away as you scroll; the camera moves back on narrow screens so the shield sits behind the headline. Colours come from `--brand` and `--frost`, so night and day both work. It stops drawing frames once the hero is off screen.
+- **Loading** (`sceneLoader.ts`): a static SVG poster of the same shield first; the scene loads by dynamic `import()` after first paint and `requestIdleCallback`, only when the motion prefs allow 3D (not low tier, reduced motion or Elder mode) and WebGL exists; it fades in over the poster. The canvas is `aria-hidden`, with an sr-only text alternative.
+- **Sections** (`landing/sections.tsx`), in the §4 order: one place for anything suspicious (9 input cards → `/check`, tilt on high tier); agents that show their work (the sample case's steps light up as they scroll into view, verdict card with a number ticker, Sample data); practise before it happens (two-line chat → `/rehearsal`); the network (static SVG preview that draws itself, legend, Sample data → `/graph`); the kit's `ScamDeck` with its help links; honest by design (on device, masked text, no false all-clear, AI explains and rules decide); SOS strip → `/sos`. Each reveal has a reduced-motion path (no movement).
+- **Kit pieces:** `ScamDeck` and `CosmicIntro` (once per session) stay. `HeroXray`, `ShieldMoment` and `IntroLoader` are no longer on the landing; the files stay for later use. The live check that was in the hero is now `/check`, one click away.
+- **Performance:** `three` is its own chunk (188 KB gzip) and R3F lives in the `ShieldScene` chunk (57 KB gzip). Neither is in `index.html`, the entry chunk or the landing chunk except as a dynamic import, and both are in the PWA `globIgnores`. The case steps on the landing are a small copy (a test keeps them in step with the 21 KB fixture), so the fixture stays out of the landing chunk. Landing chunk 12.9 KB gzip; core bundle unchanged and within budget.
+- **Strings** `landing.*` in en, hi, te, bn.
+- **Tests:** 9 new (1,099 total): renders without WebGL with all sections in order and no scene import; with WebGL the 3D module is imported only after idle, never on first render; not on low tier; every CTA and input card links right; two Sample data labels; agent steps equal the fixture; preview edges join real nodes; every landing key exists in four languages. The kit's landing flow tests were rewritten for the new page (hero → `/check` → real scan; scam deck, help links, tour link, no "safe"); `routes.test` expects the new headline.
+- Checked in Chromium (SwiftShader WebGL): night and day at 360, 768 and 1280 px, no horizontal scroll, no console errors, the scene loads after idle; with reduced motion only the poster shows and no 3D file is requested.
+
+### Phase 5: 3D scam network `/graph` (12 Dec)
+
+- **Data** (`features/experience/graph/build.ts`, pure, graphology): node types phone, UPI ID, domain, case, scan, campaign. Sources: the user's scans (`db.scans`, entities from `AnalysisResult`), cases (`db.cases`; the two case fixtures stand in while it is empty, and the page says so), the kit's 150 sample indicators with their campaigns, and the 1,244 campaign sample messages (`loadCampaignSamples` through the lazy engine), whose phone numbers, UPI IDs and websites are found with small patterns (official sites such as gov.in are skipped). Entities in the same message, scan, case or campaign are joined; edge weight counts how often. Louvain communities (seeded, so the same every run) colour the clusters; PageRank sizes the nodes. Above 1,500 nodes it keeps the highest-PageRank ones (always the user's own and the cases) and says how many were left out. Today's sample network: 274 nodes, 265 links, 29 clusters.
+- **Page** `/graph` (`pages/GraphPage.tsx`): Sample data label, node, link and cluster counts, type filters, "Only my checks" (with an empty state that links to `/check`), the canvas, a "Most connected" list (also the keyboard and screen-reader way in), a shape legend.
+- **3D** (`graph/Graph3D.tsx`, react-force-graph-3d, lazy): glowing nodes in community colours with a shape per type, orbit controls that auto-rotate until the first touch, HTML hover labels (escaped, since a scan's text is untrusted), click to fly to a node and open the side panel. **2D** (`graph/Graph2D.tsx`, react-force-graph-2d, lazy) draws the same shapes and colours on canvas; it is used on low tier, with reduced motion or Elder mode, or without WebGL.
+- **Side panel:** type, value, cluster, yours or Sample data, number of connections, sample messages that mention it, campaigns, and links to the scans (`/scan/:id`) and cases (`/case/:id`) behind it.
+- **`?case=<id>`** frames the case's cluster (its entities and its Louvain community) with `zoomToFit`, pulses it in 3D and outlines it in 2D; an unknown id says the case is not on this device.
+- **Build:** the shared `three` chunk is now only three's core and module build (189 KB gzip, as in Phase 4). The WebGPU build and the jsm add-ons that `3d-force-graph` pulls in stay in the `Graph3D` chunk (217 KB gzip), which is left out of the precache with the other 3D chunks. GraphPage 26 KB, Graph2D 27 KB gzip. Nothing 3D in `index.html`; core bundle unchanged.
+- **Strings** `graph.*` in en, hi, te, bn.
+- **Tests:** 17 new (1,116 total): normalising and finding entities (and not official sites, email domains or UPI handles); the sample network from the fixtures, indicators and campaign samples (every type present, both cases, communities computed, PageRank sums to about 1, links only between nodes that exist, same result every run); the cap; the empty graph; filters; `?case=` focus; renderer choice; page tests for 2D without WebGL, 3D with WebGL, 2D on low tier, `?case=` focus and the unknown-case note, type filter, "Only my checks" empty state, side panel and its case link.
+- Checked in Chromium: 3D at 1280 px (SwiftShader WebGL) and 2D at 360 px with reduced motion in Hindi; `?case=fx-case-digital-arrest` frames the digital-arrest cluster in both; side panel opens; no horizontal scroll, no page errors.
+
+### Phase 6: guardian, preparedness, responsive pass, freeze (12 Dec)
+
+- **`/guardian`** (`pages/GuardianPage.tsx`, lazy; replaces the experience `Placeholder`, which is deleted): family safe word in `db.guardian` under the key `safeWord` (password field; once saved it shows `••••••••` with Reveal/Hide, Change and Remove; stored only on this device, never sent; up to 60 characters). Guardian contact uses the kit's `trustedContact` (the same one Settings and SOS read), checked with `telHref`. A WhatsApp-style preview of the "pause and ask" message, a WhatsApp button and Copy message. The Elder-mode link (`<origin>/?simple=1`) with Copy. The preparedness card sits at the bottom.
+- **`PauseAndAsk`** (`features/experience/ui/PauseAndAsk.tsx`, reusable, for A and C too): with a guardian phone it opens `https://wa.me/<number>?text=<message>` (ten-digit numbers get 91); without one it links to `/guardian`. The message names the guardian and never contains the safe word. Used on `/guardian` and in the rehearsal debrief when the outcome is "You gave in".
+- **Preparedness card** (`guardian/PreparednessCard.tsx`, on the dashboard's first tab and on `/guardian`): 0–100 from local facts only (guardian contact 25, safe word 25, an escaped rehearsal 20, one real check done 15, a blocked number or UPI ID 15; sample checks do not count). It is called "Preparedness", never risk or safety, and lists the steps not yet done with their points and links. `role="meter"` with a value text.
+- **Responsive and cross-browser pass.** New e2e spec `apps/web/e2e/b-experience.spec.ts`: landing hero → `/check`; `/check` scam text → verdict Scam; `/rehearsal` offline practice ends in "You gave in"; `/graph` renders and `?case=fx-case-digital-arrest` focuses; `/guardian` masks the safe word; axe (serious/critical, WCAG 2.2 AA) on /, /check, /rehearsal, /rehearsal/digital_arrest, /graph, /guardian and /dashboard in light and dark; no sideways scroll at 360, 768 and 1280 px and at 200 % text on a phone; tap targets ≥ 24 px. Kit e2e updated for the new landing (`smoke.spec.ts` test 1 now goes landing → /check → verdict; `perf.spec.ts` uses `#landing-deck`; `helpers.ts` `checkInput` replaces the old landing's `inputLabel`).
+- **Fixes from the pass:** landing grids, the result line and the wordmark wrapped at 200 % text (were 41 px too wide); the rehearsal reply box shrinks (`min-w-0`); `/graph` stat row, "Most connected" list and legend wrap (were 162 px too wide); the deck's help links (1930, cybercrime.gov.in, Chakshu) and the dashboard's "Open network" link are 44 px tall.
+- **Results:** Playwright desktop-chrome and mobile-chrome 76 passed, 0 failed (all spec files, kit and B). Edge: see Known issues; B pages checked in headed Edge 158 at 360, 768 and 1280 px, all render with no sideways scroll.
+- **Strings** `guardian.*` and `prep.*` in en, hi, te, bn.
+- **Tests:** 9 new unit tests (1,125 total): WhatsApp link numbers, Elder link, preparedness scoring, wording guard (no "risk" or "safe" apart from "safe word"), safe word set/mask/reveal/remove, contact validation and save, pause message has no safe word, no-contact link, page meter and step links.
+- **Freeze checklist:** typecheck, 1,125 unit tests, lint, web build and `npm run size` (core 62.9 KB gz, within budget) all pass; no user-visible "Akshi" in locales or the built bundle (only translation keys and code comments); `git diff bootstrap` shows no change to frozen files, any package.json or package-lock.json.
+
 ## In progress
+
+Nothing. B is frozen. The plan below is kept for the record.
 
 Plan for Phases 1–6 (times are hours from 00:00):
 
 1. ~~**Phase 1, 01–04: rebrand, navigation, frost, motion.**~~ Done (see above). Replace user-visible "Akshi" in the four base locales, `packages/content` (FAQ in four languages, as A asked), components, `index.html` (`transformIndexHtml` from BRAND) and the PWA manifest; refine `Logo.tsx`; regenerate `public/icons` with Playwright. Shell: primary items Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn menu, SOS; Modules menu with registry items; mobile bar Check, Cases, Rehearsal, More. `--frost` token in both themes. `features/experience/ui/`: route transition, MagneticButton, NumberTicker, TiltCard, all tier- and reduced-motion-aware. Fix the duplicate-key bug in `ReasonList` and `HighlightedText` (index in key).
 2. ~~**Phase 2, 04–07: unified intake `/check`.**~~ Done (see above). Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
 3. ~~**Phase 3, 07–11: rehearsal.**~~ Done (see above). `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
-4. **Phase 4, 11–14.5: Three.js landing.** Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
-5. **Phase 5, 14.5–17.5: 3D network `/graph`.** graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
-6. **Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**
+4. ~~**Phase 4, 11–14.5: Three.js landing.**~~ Done (see above). Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
+5. ~~**Phase 5, 14.5–17.5: 3D network `/graph`.**~~ Done (see above). graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
+6. ~~**Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**~~ Done (see above).
 
 Risks:
 
@@ -74,11 +114,24 @@ Risks:
 
 ## Known issues
 
-- Landing at 360 px: the hero footer ("Replay intro", "Take the 60-second tour") overlaps the sample phone. Kit layout; the landing is rebuilt in Phase 4.
-- Landing hero still says "Scam shield for UPI users" and talks about SMS only; new copy comes with the Phase 4 landing.
-- `MagneticButton`, `TiltCard` and `NumberTicker` are built and tested but not used on a page yet; Phases 2–4 use them.
+- **Playwright on Edge (this Mac only).** Edge 158 on macOS: under Playwright's test runner every page stalls on the first WebGL or canvas call (headless, and also headed with the runner), so all desktop-edge tests time out, kit and B alike. Edge driven directly by Playwright (headed) loads every B page at 360, 768 and 1280 px with no sideways scroll; only the first WebGL start in a fresh Edge takes over 10 s. Google Chrome stable works headless. Not caused by the app; check Edge by hand on the merged build, or run the desktop-edge project on another machine (Windows CI).
+
+- In `npm run dev`, the first visit to `/graph` in 2D can log "Invalid hook call" once while Vite re-optimises the new graph dependencies mid-session; a reload fixes it. Production builds are not affected.
+
 
 ## Decisions
+
+- The experience `pages/Placeholder.tsx` is deleted: every B route now has its page and nothing else imported it. The kit's own placeholder (for A and C routes) is untouched.
+- The safe word is never put into the "pause and ask" message or sent anywhere; it is the thing a real relative must say back.
+- Preparedness counts only real checks (sample checks are filtered with `isSampleCheck`) so tapping a sample does not raise it.
+- The tap-target e2e check uses WCAG 2.5.8's 24 px minimum (inline links in running text are exempt); the controls B added are 44 px (`min-h-tap`).
+
+- Campaign sample messages have no entity lists, so `/graph` finds phone numbers, UPI IDs and websites in their text with small patterns of its own instead of loading the engine's full analysis for 1,244 messages.
+- The graph canvas uses the night background in both themes (§6 "glowing nodes on the night background"); the page around it follows the theme.
+
+- Vite `manualChunks` groups only `three` itself. Grouping R3F's own dependencies (`react-reconciler`, `its-fine`, `suspend-react`) with it made the entry chunk preload the whole 3D chunk, so they stay with `ShieldScene`.
+- "See a case unfold" goes to `/case`: A's sample case opens from a button there (`openSampleCase`), and that code is not on this branch. After the merge it can open the sample case directly.
+- The "Replay intro" button went with the old hero; the particle intro still plays once per session, and `?intro=1` replays it.
 
 - Rehearsal persona briefs live on the server (`api/_lib/b/personas.ts`), not in the web `scenarios.ts` as §5.1 suggests: the client sends only a scenario id, so nobody can rewrite what the model is told. User-facing text, tells and the script stay in `scenarios.ts`.
 - A session opens with the scenario's first scripted line, so it starts at once; the model answers from the user's first reply on.
@@ -93,6 +146,10 @@ Risks:
 - Local setup: the workspace folder was an unversioned copy of the first commit (1d6580b) with no local changes, so it was turned into the clone in place rather than cloning beside it.
 
 ## Requests
+
+- A and C: `PauseAndAsk` from `@/features/experience/ui/PauseAndAsk` can go on any Scam verdict (props `className`, `variant`); it opens WhatsApp to the guardian, or `/guardian` if none is set.
+
+- A: a route or query that opens the sample case directly (for example `/case?sample=1`) would let the landing's "See a case unfold" skip the extra click.
 
 - A: `providersFromEnv` fixes temperature at 0.2. The rehearsal needs about 0.7 (SPEC_B §5.2), so `api/_lib/b/providers.ts` builds the same two providers with its own settings. A `temperature` option on `providersFromEnv` would let me drop that copy after the merge.
 

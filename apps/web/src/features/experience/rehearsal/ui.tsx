@@ -15,6 +15,7 @@ import {
 import { AnimatePresence, m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { PauseAndAsk } from '../ui/PauseAndAsk';
 import { cn } from '@/lib/utils';
 import type { Scenario } from './scenarios';
 
@@ -216,6 +217,7 @@ export function Debrief({
       </ul>
       <h3 className="mt-5 text-sm font-semibold">{t('rehearsal.instead')}</h3>
       <p className="mt-1 text-sm">{scenario.official[lang]}</p>
+      {outcome === 'gave_in' && <PauseAndAsk className="mt-3" />}
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <Button onClick={onAgain}>{t('rehearsal.again')}</Button>

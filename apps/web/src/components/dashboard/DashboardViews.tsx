@@ -351,7 +351,7 @@ export function NetworkPreview({ scans }: { scans: ScanRecord[] }) {
       </p>
       <Link
         to="/network"
-        className="inline-flex items-center gap-1.5 self-start text-sm text-brand underline-offset-4 hover:underline"
+        className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-brand underline-offset-4 hover:underline"
       >
         {t('dash.openNetwork')}
         <ArrowRight className="size-4" aria-hidden />
