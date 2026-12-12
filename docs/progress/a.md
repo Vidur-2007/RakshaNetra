@@ -1,5 +1,34 @@
 # Progress log: Laptop A
 
+## Page tricks, crypto, documents and borrowed logos (12 Dec 2026, 18:05 to 18:30)
+
+Features 6 to 10 from the team's feature list, on `feat/a-agents` (5b89370, 919d36d, 52951a3, 348d759, c8f40c3). These are warning signs, not proof.
+
+| Feature                         | Where                                                                                            | How to see it                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 9. Malicious page tricks        | link check (`api/_lib/a/tricks.ts`), findings `link.page_*`                                      | Needs `npm run dev:api`. A page that copies a command and says "press Windows + R" (ClickFix) is critical, +40 risk. "Your computer is infected, call support" and "click Allow to verify" with a notification request are warnings (+20). `eval(atob(…))` and hidden iframes are notices. The HTML is read, never run; findings never quote it. The contract's `page` shape is unchanged (the schema strips `tricks`). |
+| 6. Crypto payment requests      | every case and the SMS triage, finding `scam.crypto_payment` (`packages/agents/src/patterns.ts`) | "Pay the registration fee of 100 USDT (TRC20) to T…": warning, message score floor 55. Wallet addresses (Bitcoin 1/3/bc1, Ethereum/BSC 0x, TRON T…) are listed in the finding for the 1930 report. "Never send crypto" and "beware…" texts are skipped. en, hi, Hinglish, te, bn.                                                                                                                                       |
+| 8. Office attachments           | `/case/office` (Tools on `/case`), `packages/agents/src/office`                                  | "Try a sample file": a .docm with macros and a remote template, 2 warning signs. Also DDE fields, embedded objects and programs, ActiveX, and password-protected files (old .doc/.xls too). Only the zip's file list and small XML parts are read; nothing is opened or run. fflate loads with the page only (`office` chunk, 9 kB).                                                                                    |
+| 7. Fake PDFs                    | same page (`office/pdf.ts`)                                                                      | Launch actions (critical); JavaScript, embedded files and forms that submit to a website (warnings); encryption, "saved again after it was made" and "made with a general PDF or design tool" (notices). Compressed object streams are inflated, so actions hidden there are seen.                                                                                                                                      |
+| 10. Cloned bank sites (partial) | link check, finding `link.page_borrowed_logo`                                                    | A page that is not on a bank's or government site but loads its icon, images or styles from that site (for example SBI's favicon from onlinesbi.sbi): a notice, or a warning with +25 when the page asks for a password. Brand names come from the engine's registry. Pages on gov.in, nic.in and bank.in are skipped.                                                                                                  |
+
+Checks at 18:25: `npm run typecheck`, `npm run lint`, `npm test` and `npm run build -w @akshi/web` pass. No fflate, `vbaProject`, `FlateDecode` or `EncryptedPackage` in the entry chunk.
+
+Known issues:
+
+- Feature 10 is partial: no favicon or logo hash comparison. That needs verified hashes of the real banks' icons, which we did not have time to collect and check. The borrowed-logo check misses clones that copy the logo file to their own server.
+- Feature 7 reads structure and metadata, not the text: a PDF "bank statement" with fake numbers but no editing traces gets no finding. Real documents are also saved again (digital signatures add an update), so those findings are notices only.
+- Office and PDF files are checked on their own page, not inside a case: the planner's file kinds come from frozen contracts. Their findings have no hi/te/bn titles yet (English is shown, marked `lang="en"`).
+- Campaign linking by wallet address is not possible: CaseFile entities are frozen. The addresses are in the finding's text only.
+- The crypto phrases in hi, te and bn were written by AI and need a native reader.
+- No "Why" source links for `link.page_*`, `office.*`, `pdf.*` or the scam patterns.
+- Windows Defender blocks files that look like a real ClickFix payload. The test fixtures use a harmless `echo` and split trigger words across strings; keep it that way.
+
+Decisions:
+
+- Page tricks and borrowed logos are link findings in the API, not new engine signals (SIGNAL_IDS are frozen).
+- A crypto request alone is a warning (55), not a Scam verdict: people do buy and sell crypto. A wallet address counts only with crypto words or a payment ask.
+
 ## Regional languages and new scam patterns (12 Dec 2026, 16:00 to 17:00)
 
 Features 1 to 5 from the team's feature list, on `feat/a-agents`.

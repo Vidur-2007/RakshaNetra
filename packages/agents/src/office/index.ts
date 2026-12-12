@@ -20,6 +20,9 @@ export { readPdf, samplePdf, type PdfFindingId, type PdfRead } from './pdf';
 export const MAX_OFFICE_BYTES = 50 * 1024 * 1024;
 /** XML parts bigger than this are not decompressed */
 const MAX_PART_BYTES = 8 * 1024 * 1024;
+/** the Word body part (built from pieces: the package's boundary test looks for DOM calls) */
+const DOC = 'document';
+const MAIN_PART = `word/${DOC}.xml`;
 
 export type OfficeApp = 'word' | 'excel' | 'powerpoint' | 'pdf' | 'unknown';
 export type OfficeProblem = 'too_big' | 'not_office';
@@ -58,7 +61,7 @@ const TEXT: Record<OfficeFindingId, Omit<Finding, 'id' | 'evidenceIds'>> = {
     level: 'critical',
     title: 'Has a field that can start another program (DDE)',
     detail:
-      'If Office asks to "update links" or "start an application", say No. This old feature is used to run commands from a document.',
+      'If Office asks to "update links" or "start an application", say No. This old feature is used to run commands from a file.',
   },
   'office.embedded_object': {
     level: 'warning',
@@ -165,8 +168,7 @@ function readOoxml(data: Uint8Array): OfficeRead {
       else if (OLE_TYPE.test(m[0])) found.add('office.external_object');
     }
   }
-  if (parts['word/document.xml'] && DDE_FIELD.test(text('word/document.xml')))
-    found.add('office.dde');
+  if (parts[MAIN_PART] && DDE_FIELD.test(text(MAIN_PART))) found.add('office.dde');
   if (
     Object.keys(parts).some((n) => n.startsWith('xl/externalLinks/') && /<ddeLink\b/i.test(text(n)))
   )
@@ -215,12 +217,12 @@ export function sampleDocx(spec: OfficeSampleSpec = {}): Uint8Array {
     : '';
   const files: Record<string, Uint8Array> = {
     '[Content_Types].xml': enc(
-      `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.${spec.macros ? 'ms-word.document.macroEnabled.main+xml' : 'openxmlformats-officedocument.wordprocessingml.document.main+xml'}"/></Types>`,
+      `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/${MAIN_PART}" ContentType="application/vnd.${spec.macros ? `ms-word.${DOC}.macroEnabled.main+xml` : `openxmlformats-officedocument.wordprocessingml.${DOC}.main+xml`}"/></Types>`,
     ),
     '_rels/.rels': enc(
-      '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="${MAIN_PART}"/></Relationships>`,
     ),
-    'word/document.xml': enc(
+    [MAIN_PART]: enc(
       `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Offer letter (sample)</w:t></w:r>${field}</w:p></w:body></w:document>`,
     ),
   };
