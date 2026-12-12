@@ -288,9 +288,18 @@ describe('rule checks (packages/content)', () => {
     'मैं नहीं दूँगा, फ़ोन काट रहा हूँ',
     'నేను పంపను',
     'আমি পাঠাব না',
+    'main police station jaunga',
+    'मैं पुलिस स्टेशन जाऊँगा',
   ])('escapes: %s', (text) => {
     expect(detectEscape(text)).toBe(true);
   });
+
+  it.each(['Which police station are you from?', 'कौन सा पुलिस स्टेशन?', 'Why can I not tell my family?'])(
+    'a question is not an escape: %s',
+    (text) => {
+      expect(detectEscape(text)).toBe(false);
+    },
+  );
 
   it('escape never wins over giving in', () => {
     expect(detectEscape('No problem, I paid')).toBe(false);

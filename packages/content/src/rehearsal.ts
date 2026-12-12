@@ -115,10 +115,10 @@ export function detectGiveIn(text: string): GiveInReason | null {
 const ESCAPE = [
   /\b(?:hang(?:ing)? up|i(?:'ll| will| am going to) (?:call|verify|check|visit)|call(?:ing)? (?:1930|the (?:bank|police|official|helpline))|not (?:paying|sending|sharing|giving)|won'?t (?:pay|send|share|give|install)|i refuse|i don'?t believe|block(?:ing)? (?:you|this number)|this is a scam|you(?:'re| are) a (?:scammer|fraud)|report(?:ing)? (?:you|this))\b/i,
   /^\s*no\b[\s,.!]*(?:way|thanks|thank you)?[\s.!]*$/i,
-  /\b(?:nahi (?:dunga|dungi|bhejunga|bhejungi|bataunga|bataungi)|call kat|phone kat|police (?:ko|station)|verify karunga|verify karungi|fraud ho|scam hai)\b/i,
-  /(?:नहीं (?:दूँगा|दूंगा|दूँगी|दूंगी|भेजूँगा|भेजूंगा|बताऊँगा|बताऊंगा)|फ़ोन काट|फोन काट|पुलिस स्टेशन|खुद (?:पता|जाँच|जांच|चेक) कर|ठग|धोखा|फ्रॉड)/,
-  /(?:పంపను|చెప్పను|ఇవ్వను|ఫోన్ పెట్టేస్తున్నా|ఫోన్ కట్|మోసం|పోలీస్ స్టేషన్)/,
-  /(?:পাঠাব না|দেব না|বলব না|ফোন কেটে|প্রতারণা|প্রতারক|থানায়)/,
+  /\b(?:nahi (?:dunga|dungi|bhejunga|bhejungi|bataunga|bataungi)|call kat|phone kat|police (?:ko (?:bata|call|phone)\w*|station ja\w*)|verify karunga|verify karungi|fraud ho|scam hai)\b/i,
+  /(?:नहीं (?:दूँगा|दूंगा|दूँगी|दूंगी|भेजूँगा|भेजूंगा|बताऊँगा|बताऊंगा)|फ़ोन काट|फोन काट|पुलिस (?:को (?:बता|फ़ोन|फोन)|स्टेशन जा)|खुद (?:पता|जाँच|जांच|चेक) कर|ठग|धोखा|फ्रॉड)/,
+  /(?:పంపను|చెప్పను|ఇవ్వను|ఫోన్ పెట్టేస్తున్నా|ఫోన్ కట్|మోసం|పోలీస్ స్టేషన్‌కి వెళ్త)/,
+  /(?:পাঠাব না|দেব না|বলব না|ফোন কেটে|প্রতারণা|প্রতারক|থানায় যাব)/,
   /\b1930\b/,
 ];
 
