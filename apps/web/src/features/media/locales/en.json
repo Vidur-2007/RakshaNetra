@@ -1,1 +1,75 @@
-{}
+{
+  "title": "Media Lab",
+  "intro": "Check a photo for signs of editing or AI generation. These are signals, not proof.",
+  "dropHint": "Drop a photo here, or choose a file",
+  "working": "Checking…",
+  "checkAnother": "Check another photo",
+  "modelConsentPrompt": "Download the on-device model (about {{size}} MB, stays on this device) to also check for AI generation?",
+  "shareText": "I checked this photo with {{app}} Media Lab.",
+  "stage": {
+    "decode": "Reading the file",
+    "metadata": "Reading metadata",
+    "c2pa": "Checking Content Credentials",
+    "ela": "Checking error levels",
+    "frequency": "Checking the frequency view",
+    "model": "Running the on-device model",
+    "done": "Done"
+  },
+  "levels": {
+    "no_concerns_found": "No concerns found",
+    "some_concerns": "Some concerns",
+    "strong_concerns": "Strong concerns",
+    "not_checked": "Not checked"
+  },
+  "levelExplain": {
+    "no_concerns_found": "Nothing here points to editing or AI generation.",
+    "some_concerns": "At least one thing here is worth a second look.",
+    "strong_concerns": "Several things here point to editing or AI generation.",
+    "not_checked": "This file could not be read."
+  },
+  "truth": {
+    "notProof": "These are signals, not proof. A clean result does not mean an image is genuine."
+  },
+  "signalsHeading": "What we found",
+  "signals": {
+    "NO_CAMERA_METADATA": "No camera information",
+    "EDITING_SOFTWARE_TAG": "Named an editing or generating tool",
+    "METADATA_DATES_MISMATCH": "Edited well after it was created",
+    "METADATA_STRIPPED": "No metadata at all",
+    "C2PA_PRESENT": "Has Content Credentials",
+    "C2PA_AI_DECLARED": "Content Credentials say this was made with AI",
+    "C2PA_INVALID": "Content Credentials did not check out",
+    "ELA_HOTSPOTS": "Parts of the image compress differently",
+    "FREQUENCY_ARTIFACTS": "Regular patterns in the frequency view",
+    "AI_MODEL_HIGH": "The on-device model says likely AI",
+    "AI_MODEL_MEDIUM": "The on-device model found some signs of AI",
+    "LOW_RESOLUTION": "Resolution too low to check reliably",
+    "SCREENSHOT_LIKELY": "Looks like a screenshot, not a camera photo",
+    "RECOMPRESSED": "Saved more than once",
+    "FRAME_SCORE_SPIKES": "The score jumps between frames"
+  },
+  "imageHeading": "Image",
+  "elaOpacity": "Heatmap opacity",
+  "frequencyHeading": "Frequency view",
+  "experimental": "Experimental",
+  "c2paHeading": "Content Credentials",
+  "c2paGenerator": "Claimed by",
+  "c2paAiDeclared": "Declares AI generation",
+  "c2paValid": "Checks out",
+  "c2paNotPresent": "No Content Credentials manifest was found in this file.",
+  "metadataHeading": "Metadata",
+  "locationPresent": "Location data present",
+  "modelHeading": "On-device model",
+  "modelNotRun": "The on-device model was not run on this image.",
+  "modelRunsOnDevice": "Runs on this device. Model: {{model}}",
+  "reliabilityHeading": "How reliable is this?",
+  "reliabilityPlaceholder": "We have not measured this yet. Phase 4 will test the model against a small set of real photos and AI-generated images and show the numbers here.",
+  "unknown": "Unknown",
+  "yes": "Yes",
+  "no": "No",
+  "addToCase": "Add to a case",
+  "save": "Save",
+  "saved": "Saved",
+  "share": "Share",
+  "reportNotFound": "This report was not found on this device."
+}
