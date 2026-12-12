@@ -15,6 +15,7 @@ const RobustnessPage = lazy(() => import('./pages/RobustnessPage'));
 const CallerPage = lazy(() => import('./pages/CallerPage'));
 const VerifyPackPage = lazy(() => import('./pages/VerifyPackPage'));
 const LookalikesPage = lazy(() => import('./pages/LookalikesPage'));
+const SmsTriagePage = lazy(() => import('./pages/SmsTriagePage'));
 
 export const routes: RouteObject[] = [
   {
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
       { path: 'caller', element: createElement(CallerPage) },
       { path: 'verify-pack', element: createElement(VerifyPackPage) },
       { path: 'lookalikes', element: createElement(LookalikesPage) },
+      { path: 'sms-triage', element: createElement(SmsTriagePage) },
     ],
   },
   { path: 'case/new', element: createElement(CaseNewPage) },

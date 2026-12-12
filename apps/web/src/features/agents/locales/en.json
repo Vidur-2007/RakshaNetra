@@ -547,7 +547,9 @@
     "verifyPack": "Verify an evidence pack",
     "verifyPackHint": "Open a pack you downloaded from a case and check that no file has changed since.",
     "lookalikes": "Find look-alike websites",
-    "lookalikesHint": "Enter a bank or shop's real website and see which imitations of its name exist right now."
+    "lookalikesHint": "Enter a bank or shop's real website and see which imitations of its name exist right now.",
+    "sms": "Sort an SMS inbox",
+    "smsHint": "Open an SMS backup file and see the 20 riskiest messages first, with sender checks."
   },
   "lab": {
     "title": "Robustness lab",
@@ -727,5 +729,33 @@
     "ms": "{{ms}} ms",
     "in": "in:",
     "out": "out:"
+  },
+  "sms": {
+    "title": "SMS inbox triage",
+    "intro": "Open a backup of your SMS inbox. Every received message is checked on this device, and the 20 that look riskiest are listed first.",
+    "choose": "Choose an SMS backup (.xml)",
+    "useSample": "Try a sample inbox",
+    "how": "Make the file on Android with the free app \"SMS Backup & Restore\": Back up, choose Messages, save as XML.",
+    "privacy": "Checked on this device. Nothing is uploaded.",
+    "reading": "Reading the backup…",
+    "progress": "Checked {{done}} of {{total}} messages…",
+    "summary_one": "{{count}} message checked, {{flagged}} with warning signs.",
+    "summary_other": "{{count}} messages checked, {{flagged}} with warning signs.",
+    "filter": "Show",
+    "verdict": {
+      "all": "All",
+      "scam": "Scam",
+      "suspicious": "Suspicious"
+    },
+    "senderOnly": "Only sender or payee warnings",
+    "noneMatch": "No messages match these filters.",
+    "open": "Open as a case",
+    "note": "The list is sorted by risk; a message lower down is not cleared. Open a case to check its links and keep the evidence.",
+    "problem": {
+      "not_backup": "This file is not an SMS Backup & Restore XML file.",
+      "empty": "The backup has no received messages.",
+      "too_big": "This backup is too large to check here.",
+      "failed": "The backup could not be read. Try again."
+    }
   }
 }
