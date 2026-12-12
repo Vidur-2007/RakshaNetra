@@ -1,5 +1,53 @@
 # Progress log: Laptop A
 
+## Final merge (12 Dec 2026, 21:00)
+
+On the human's instruction, merged without waiting for C's FROZEN line. `main` already had a, b and c merged with `--no-ff`: 8d376e2, de4b8b9 and 81cf6d4, then b93af9b, 6e89b1d, 0a4637a and 2301cb7. Tag `pre-merge` is the bootstrap. This round added `origin/feat/c-media` at fb80475 (C's phases 2 and 3: on-device AI-image model, Media Lab pages, voice pipeline, `/api/transcribe`, `MEDIA_IMPLEMENTATION = 'real'`). B was FROZEN at d2c69d9 and had already been merged. A had nothing new.
+
+**Conflicts:** none in any of the merges. C's 34 changed files are all in C's paths. No frozen file, `package.json` or `package-lock.json` came from B or C.
+
+**Fixes during integration:**
+
+1. 1a62344 (first merge): `scripts/tsconfig.json` references `packages/media` and `packages/agents`, so the scripts project typechecks against C's real media code. That code needs the DOM lib and `?url` imports.
+2. `npm audit fix` (no `--force`): lockfile only. cross-spawn 7.0.6 → 7.1.2 (the critical advisory), typescript-eslint 8.72 → 8.75, terser and minimatch patch releases. 4 moderate advisories remain; they need `--force` (breaking).
+3. `scripts/smoke.ts`: checks for `/api/intel/url` (and its private-address refusal), `/api/intel/dns`, `/api/case/summary`, `/api/embed`, `/api/rehearsal` and `/api/transcribe` (a one-second synthetic tone). Each reply is validated with its contract schema. Against `vite preview` with the local API, all six pass. The security headers fail there only because `vercel.json` sets them.
+
+**Checks on merged `main`:** `npm ci`, `npm run typecheck`, `npm run lint`, `npm test` (194 files, 1,933 tests), `npm run build -w @akshi/web` and `npm run build -w @akshi/extension` all pass. Wiring, on the production build (`vite preview` with `npm run dev:api`):
+
+- `MEDIA_IMPLEMENTATION === 'real'`.
+- Digital-arrest inputs through `/check` → "Investigate everything": the CBI text with its link, a UPI QR payload, an ID-card JPEG, and a spoken WAV (made with Windows speech). Result: Scam 100. Planner, Message (95), Link, Media, Voice (74, transcript from `/api/transcribe`), Known scams, Weighing up and Summary are done. Payment is skipped, as in the fixture. No page errors.
+- `/check` routing, with the handoff arriving every time:
+  - text → `/scan`
+  - pasted headers and `.eml` → `/modules/email-auth`
+  - `upi://` → `/modules/qr-link`
+  - message screenshot → `/scan`
+  - payment screenshot → `/payment`
+  - photo → `/media`
+  - voice note → `/voice`
+  - `.apk` → `/modules/apk`
+  - "Something else" → a new case
+
+  Back returns to `/check`. From `/scan` and `/payment` it takes two steps, because the used `?h=` URL is kept or replaced first. Video was not tried (no sample).
+
+- Landing: 15 initial chunks (624 KB) hold no three, transformers, c2pa or LangGraph code. The build has no Vite manifest, so the static import graph from `index.html` was walked instead. The only "c2pa" match is Media Lab locale text. The service worker precaches the transformers.js (528 KB) and LangGraph (916 KB) chunks after the first visit; three and both wasm files are excluded.
+- 27 new routes in en, hi, te and bn: every page has a heading, and no heading shows a raw key or `{{`. This covers `/`, `/check`, the case pages and their 11 tools, payment, email, APK, rehearsal, graph, guardian, media and voice, plus a real case and payment report.
+- **EDITED_REGION on `edited-amount.png`: still "could not tell".** C's ELA skips PNGs and phone-sized screenshots and returns no boxes for them, as SPEC_C §3.3 step 4 says. Re-saved as a JPEG, ELA runs but boxes the edges of every line of text and not the pasted ₹5,000, because that patch was JPEG-compressed already. So it would mark the genuine receipt the same way. ELA cannot answer this question on screenshots, and the sample was left as it is rather than tuned to pass. A real answer needs a different check, for example JPEG 8×8 block traces inside a lossless PNG around the amount.
+
+**Requests read:**
+
+- Done by their owners before the merge: the brand in B's locales and FAQ, `audio/mp4` in `/api/transcribe`, the `ReasonList` key.
+- Tried and dropped: `optimizeDeps.include: ['@langchain/langgraph/web']`. A cold dev server ran the first case without a reload both with and without it (Vite 8 finds LangGraph at start), so B's `vite.config.ts` was left alone.
+- Deferred:
+  - C's `trimmed` field on `VoiceReport` (it needs C's page to show it).
+  - B's `/case?sample=1` (it needs B's landing links changed too).
+  - A `temperature` option on `providersFromEnv`.
+  - Nav entries for the `/case/*` tools. They are reached from the Tools list on `/case`.
+
+**Not done:**
+
+- Step 6: the extension is still C's 10-line stub (no context menu, popup check or content script), and no production URL exists to build it with.
+- Step 7: Vercel is not connected to the repository (no deployments on GitHub), so production was not smoke-tested.
+
 ## Alerts, security checkup, SEBI numbers, AI labels and loan apps (12 Dec 2026, evening)
 
 Features 16 to 20 from the team's feature list, on `feat/a-agents` (612cdf2, 51cb5f0, cb38556, 53c0f23, a5e5c47). Checks: `npm run typecheck`, `npm run lint`, `npm test` (166 files, 1,626 tests) and `npm run build -w @akshi/web` pass; the three new pages are separate chunks and the entry chunk has no fflate, `FlateDecode` or `trainedAlgorithmicMedia`; `git diff` since ad63fe2 is empty for the frozen files and every `package.json`.
@@ -223,12 +271,12 @@ Local run on 11 Dec 2026 with `npm run dev:api`. This is the result without API 
 
 Run in Chromium on the dev server on 11 Dec 2026, real OCR, English and Hindi, 0.4 to 1.2 s each. Every field was read correctly on all four.
 
-| Sample                  | Outcome         | Failed check | Note                                                                              |
-| ----------------------- | --------------- | ------------ | --------------------------------------------------------------------------------- |
-| `genuine`               | no issues found | none         | `EDITED_REGION` and `METADATA` are unknown on this branch                         |
-| `edited-amount`         | no issues found | none         | `EDITED_REGION` is unknown until C's `elaHotspots` arrives; check it at the merge |
-| `pending-shown-as-paid` | issues found    | STATUS_TEXT  |                                                                                   |
-| `bad-utr`               | issues found    | UTR_FORMAT   | in a case: risk 75, as SPEC_A §3.4 sets it                                        |
+| Sample                  | Outcome         | Failed check | Note                                                                                   |
+| ----------------------- | --------------- | ------------ | -------------------------------------------------------------------------------------- |
+| `genuine`               | no issues found | none         | `EDITED_REGION` and `METADATA` are unknown on this branch                              |
+| `edited-amount`         | no issues found | none         | `EDITED_REGION` stays unknown after the merge: ELA skips screenshots (see Final merge) |
+| `pending-shown-as-paid` | issues found    | STATUS_TEXT  |                                                                                        |
+| `bad-utr`               | issues found    | UTR_FORMAT   | in a case: risk 75, as SPEC_A §3.4 sets it                                             |
 
 ### Phase 5: email, similar scams and APK reader (SPEC_A §8)
 
@@ -297,7 +345,7 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 - On the dev server (`npm run dev`), going offline also blocks Vite's lazy modules and the sample images, so a new case, the APK sample and the payment sample fail there. The built site works offline (above). Test offline on `vite preview` or the deployed site.
 - The sample case's title and the agents' one-line summaries stay in English in other languages: the title comes from the frozen fixture, the summaries are one English string in the contract.
 - Engine fuzz test: input #400 (50 KB chat) takes about 1.2 s on Laptop A when every core is busy, over its 1 s limit. The untouched kit fails the same way there. The engine tests now run after the other projects (`sequence.groupOrder` in `packages/engine/vitest.config.ts`); the limit is unchanged. If it still fails on a slower laptop, close other programs or run `npx vitest run --project @akshi/engine`.
-- `npm audit`: 1 critical (`cross-spawn`, command injection on Windows) and 11 moderate. Not fixed, to keep one install for all laptops. Review after the final merge.
+- `npm audit`: after the final merge's `npm audit fix`, 4 moderate advisories remain (dev tools only; they need `--force`, which is breaking). The critical `cross-spawn` one is fixed.
 - `nav.*` and `navDesc.*` in hi, te and bn were written by AI and need a native reader.
 - Vercel is not connected to the repository yet, so there are no preview URLs.
 - Any photo with more than 25 characters of readable text counts as a message screenshot (SPEC_A §3.3), so it gets only the quick metadata check, not the AI-image model. A sample "police ID" with a lot of text would miss the demo's AI-image signal: keep the text on that image to 25 characters or less, or change the rule before the demo.
@@ -309,7 +357,7 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 - The domain of a site builder (`something.vercel.app`) is the builder's, so its age says nothing about the page.
 - The words the summary guard rejects in hi, te and bn need a native reader. So do the case page strings (`features/agents/locales`, marked `_review: pending`).
 - Each agent's one-line summary in the timeline is English in every language, because the contract has one English string. Finding titles are translated.
-- The first case after a fresh `npm run dev` can end as "Check stopped": Vite finds LangGraph, prepares it and reloads the page. Start the case again. The built site does not do this. Before a demo on the dev server, run one case first.
+- The first case after a fresh `npm run dev` could end as "Check stopped" when Vite found LangGraph late and reloaded the page. On merged `main` with a cold Vite cache this no longer happens (checked at the final merge).
 - The sample case's photo and voice note have no original file, so Verify says they cannot be compared. Its text and QR code can be verified.
 - Without IndexedDB (some private windows) cases last until the tab closes.
 
