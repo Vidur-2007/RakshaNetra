@@ -26,6 +26,7 @@ import { useCase } from '../case/runs';
 import { Timeline } from '../case/Timeline';
 import { Chip, PageTitle, SampleBadge, Section } from '../case/ui';
 import { useScans } from '../case/useScans';
+import { WhyScore } from '../case/WhyScore';
 import { asResult, caseStage, formatTime, type CaseStage } from '../case/view';
 
 /** The engine's words for the person's language load on demand; redraw when they are there. */
@@ -134,6 +135,11 @@ function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
             <section className="surface order-1 p-4 sm:p-6" data-testid="case-verdict">
               <Verdict c={c} stage={stage} category={scans?.[0]?.category ?? null} />
             </section>
+            {decided && (
+              <Section title={t('why.title')} hint={t('why.hint')} className="order-3">
+                <WhyScore c={c} />
+              </Section>
+            )}
             <Section title={t('timeline.title')} hint={t('timeline.hint')} className="order-3">
               <Timeline c={c} />
             </Section>

@@ -448,5 +448,29 @@
     "outcome": "What it found",
     "findings": "Findings",
     "entities": "Numbers, IDs and websites in the case"
+  },
+  "why": {
+    "title": "Why this score",
+    "hint": "The same fixed rules for every case, step by step. AI never changes the score.",
+    "suspiciousLine": "Suspicious from {{score}}",
+    "scamLine": "Scam from {{score}}",
+    "agents": "Each agent's own score",
+    "noScore": "No score",
+    "noAgents": "No agent gave a score.",
+    "rules": "How the case score was made",
+    "base": "Highest agent score",
+    "baseHint": "Taken from {{agent}}.",
+    "baseNone": "No agent gave a score, so the case starts at 0.",
+    "corroboration": "Agents agree",
+    "corroborationHint": "{{agents}} each scored 40 or more, so 10 points are added.",
+    "corroborationNo": "Fewer than two agents scored 40 or more, so nothing is added.",
+    "mediaCap": "Photo or video alone",
+    "mediaCapHint": "Only the photo and video check found concerns. A media signal alone is not proof, so the score stops at 69.",
+    "mediaCapNo": "Other agents found concerns too, or none did, so this limit does not apply.",
+    "max100": "Limit of 100",
+    "max100Hint": "A score cannot go over 100.",
+    "final": "Case score",
+    "finalHint": "Result: {{verdict}}. {{suspicious}} or more is Suspicious, {{scam}} or more is Scam.",
+    "noAi": "These rules run on this device. The AI summary, when it is on, only describes the findings."
   }
 }
