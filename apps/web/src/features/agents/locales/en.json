@@ -534,5 +534,43 @@
   "campaign": {
     "chip": "Same campaign as case #{{id}}",
     "hint": "These earlier cases on this device share a phone number, UPI ID or website with this one."
+  },
+  "tools": {
+    "title": "Tools",
+    "chat": "Check a WhatsApp chat",
+    "chatHint": "Add an exported chat (.txt or .zip) and see the message where it turned.",
+    "lab": "Robustness lab",
+    "labHint": "Disguise a message 30 ways and see how many disguises the checks still catch."
+  },
+  "lab": {
+    "title": "Robustness lab",
+    "intro": "Scammers disguise words to slip past filters: lookalike letters, digits for letters, extra spaces, invisible characters, Hindi in Latin letters. Paste a message to make 30 disguised copies and check each one on this device.",
+    "label": "Message to disguise",
+    "run": "Make 30 disguises and check them",
+    "useSample": "Use a sample message",
+    "privacy": "Everything runs on this device. Nothing is sent.",
+    "progress": "Checked {{done}} of {{total}} disguises…",
+    "failed": "The check could not run. Reload the page and try again.",
+    "caught": "{{caught}} of {{total}} disguises still reached Suspicious or Scam (risk 40 or more).",
+    "original": "The message as written scored {{score}}.",
+    "originalLow": "The message itself stays under 40, so a low catch rate here is expected.",
+    "missedTitle_one": "{{count}} disguise slipped through",
+    "missedTitle_other": "{{count}} disguises slipped through",
+    "noneMissed": "None. Every disguise was still caught.",
+    "allTitle": "All 30 disguises",
+    "strength": "level {{n}} of 3",
+    "note": "Invisible characters are shown as ⟨·⟩. This tests our checks against made-up disguises; it says nothing about any real message.",
+    "technique": {
+      "homoglyph": "Lookalike letters",
+      "digits": "Digits for letters",
+      "spacing": "Spaced-out words",
+      "zero_width": "Invisible characters",
+      "hinglish": "Hindi in Latin letters",
+      "case_noise": "Mixed capitals",
+      "fullwidth": "Wide letters",
+      "punctuation": "Marks inside words",
+      "homoglyph_zero_width": "Lookalikes and invisible characters",
+      "digits_spacing_hinglish": "Hindi, spacing and digits"
+    }
   }
 }

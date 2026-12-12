@@ -47,6 +47,15 @@ export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './si
 export const loadFaqSearch = () => import('./ask/faq');
 export type { FaqHit } from './ask/faq';
 
+export {
+  disguise,
+  showInvisible,
+  summarizeLab,
+  TECHNIQUES,
+  VARIANT_COUNT,
+} from './robust/variants';
+export type { LabRun, Strength, Technique, Variant } from './robust/variants';
+
 /** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
 export const loadChat = () => import('./chat');
 export type { ChatFormat, ChatMessage, DateOrder, ParsedChat } from './chat';
