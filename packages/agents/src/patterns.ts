@@ -17,7 +17,9 @@ export type PatternId =
   | 'scam.family_new_number'
   | 'scam.sextortion'
   | 'scam.loan_harassment'
-  | 'scam.crypto_payment';
+  | 'scam.crypto_payment'
+  | 'scam.group_invite'
+  | 'scam.bank_details_change';
 
 /**
  * The message step's score is at least this when the pattern is found (SPEC_A §3.4 thresholds:
@@ -29,6 +31,8 @@ export const PATTERN_FLOOR: Readonly<Record<PatternId, number>> = {
   'scam.sextortion': 70,
   'scam.loan_harassment': 70,
   'scam.crypto_payment': 55,
+  'scam.group_invite': 55,
+  'scam.bank_details_change': 55,
 };
 
 // ───────────── concepts ─────────────
@@ -380,6 +384,105 @@ const ADVISORY = [
   'প্রতারকদের',
 ];
 
+/** Telegram and WhatsApp group invites (private invite links, not public channel names). */
+const INVITE_RE =
+  /(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:\+|joinchat\/)[\w-]{6,}|(?:https?:\/\/)?chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9]{10,}/i;
+/** The bait that task, trading and "VIP tips" groups open with. */
+const GROUP_BAIT = [
+  'earn',
+  'earning',
+  'income',
+  'profit',
+  'returns',
+  'part time',
+  'part-time',
+  'work from home',
+  'daily task',
+  'tasks',
+  'like and earn',
+  'rating task',
+  'invest',
+  'investment',
+  'trading',
+  'stock tips',
+  'share tips',
+  'ipo',
+  'vip group',
+  'signals',
+  'guaranteed',
+  'double your',
+  'kamai',
+  'kamaye',
+  'munafa',
+  'nivesh',
+  'कमाई',
+  'कमाएं',
+  'मुनाफा',
+  'निवेश',
+  'ట్రేడింగ్',
+  'సంపాదన',
+  'పెట్టుబడి',
+  'లాభం',
+  'আয় করুন',
+  'বিনিয়োগ',
+  'লাভ',
+];
+/** "Our bank account has changed, pay to the new one": invoice and rent fraud. */
+const BANK_CHANGE = [
+  'bank details have changed',
+  'bank details have been changed',
+  'bank details changed',
+  'changed our bank',
+  'changed my bank',
+  'updated bank details',
+  'new bank details',
+  'new bank account',
+  'new account details',
+  'to our new account',
+  'to the new account',
+  'to this new account',
+  'to my new account',
+  'update the beneficiary',
+  'old account is frozen',
+  'old account is blocked',
+  'old account is closed',
+  'account is under audit',
+  'naye account me',
+  'naye account mein',
+  'account change ho gaya',
+  'नए खाते में',
+  'नया खाता',
+  'बैंक डिटेल बदल',
+  'खाता बदल',
+  'కొత్త ఖాతా',
+  'కొత్త అకౌంట్',
+  'নতুন অ্যাকাউন্ট',
+  'নতুন একাউন্ট',
+  'নতুন ব্যাংক অ্যাকাউন্ট',
+];
+/** what the new account is for: an invoice, rent, fees, a payment */
+const BANK_CHANGE_PAY = [
+  'invoice',
+  'payment',
+  'pay',
+  'transfer',
+  'remit',
+  'rent',
+  'fees',
+  'dues',
+  'bill',
+  'outstanding',
+  'bhejo',
+  'भुगतान',
+  'किराया',
+  'चालान',
+  'చెల్లింపు',
+  'అద్దె',
+  'পেমেন্ট',
+  'ভাড়া',
+];
+const IFSC_RE = /\b[A-Z]{4}0[A-Z0-9]{6}\b/;
+
 /** Crypto words. With a payment ask or a wallet address, a message asking to pay this way. */
 const CRYPTO = [
   'usdt',
@@ -519,6 +622,9 @@ const RE = {
   defame: concept(DEFAME),
   advisory: concept(ADVISORY),
   crypto: concept(CRYPTO),
+  groupBait: concept(GROUP_BAIT),
+  bankChange: concept(BANK_CHANGE),
+  bankChangePay: concept(BANK_CHANGE_PAY),
   cryptoAsk: concept(CRYPTO_ASK),
   payAsk: concept(PAY_ASK),
 };
@@ -570,6 +676,15 @@ export function findPatterns(raw: string, facts: Partial<PatternFacts> = {}): Pa
   if (has(RE.loan, text) && (threat || intimate || has(RE.defame, text)))
     out.push({ id: 'scam.loan_harassment', withMoney: true });
   else if (intimate && threat) out.push({ id: 'scam.sextortion', withMoney: true });
+
+  if (INVITE_RE.test(raw) && has(RE.groupBait, text, true))
+    out.push({ id: 'scam.group_invite', withMoney: true });
+
+  if (
+    has(RE.bankChange, text, true) &&
+    (has(RE.bankChangePay, text) || IFSC_RE.test(normalizeText(raw)) || AMOUNT_RE.test(text))
+  )
+    out.push({ id: 'scam.bank_details_change', withMoney: true });
 
   const wallets = walletAddresses(normalizeText(raw));
   const crypto =
@@ -626,6 +741,24 @@ function toFinding(hit: PatternHit, evidenceIds: string[]): Finding {
         title: 'Loan recovery message that threatens to shame you or contact your family',
         detail:
           'Lenders and their agents are not allowed to threaten you, shame you or call your contacts. Keep the messages and report at 1930 or cybercrime.gov.in.',
+        evidenceIds,
+      };
+    case 'scam.group_invite':
+      return {
+        id: hit.id,
+        level: 'warning',
+        title: 'Invites you to a Telegram or WhatsApp group with earnings or investment bait',
+        detail:
+          'Fake "task", trading and "VIP stock tips" groups start like this: small payouts first, then larger deposits that cannot be withdrawn. Do not join or pay to "unlock" earnings.',
+        evidenceIds,
+      };
+    case 'scam.bank_details_change':
+      return {
+        id: hit.id,
+        level: 'warning',
+        title: 'Says the bank account for a payment has changed',
+        detail:
+          'Before you pay, call the company or person on a number you already have (not one in this message) and confirm the new account. Fraudsters send fake "new bank details" for invoices, rent and fees.',
         evidenceIds,
       };
     case 'scam.crypto_payment': {

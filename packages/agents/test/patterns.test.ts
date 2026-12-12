@@ -147,3 +147,42 @@ describe('crypto payment requests', () => {
     expect(idsOf(text)).not.toContain('scam.crypto_payment');
   });
 });
+
+describe('group invites and changed bank details', () => {
+  it.each([
+    'Earn ₹3,000 daily from home! Join our task group: https://t.me/+AbCdEf123456',
+    'VIP stock tips, guaranteed 20% returns. Join chat.whatsapp.com/AbCdEfGhIjKlMn',
+    'घर बैठे कमाई करें, ग्रुप जॉइन करें t.me/joinchat/XyZ12345ab',
+  ])('finds a group invite in %s', (text) => {
+    expect(idsOf(text)).toContain('scam.group_invite');
+  });
+
+  it.each([
+    'Family group for the wedding: https://chat.whatsapp.com/AbCdEfGhIjKlMn',
+    'Follow our channel t.me/indianrailways for updates',
+    'Beware of fake trading groups like t.me/+AbCdEf123456, report at 1930',
+  ])('stays quiet on %s', (text) => {
+    expect(idsOf(text)).not.toContain('scam.group_invite');
+  });
+
+  it.each([
+    'Dear customer, our bank details have changed. Please pay invoice #4471 to the new account, IFSC ABCD0123456.',
+    'Hi, this month please transfer the rent to my new account, old account is frozen.',
+    'Sir, account change ho gaya hai, fees naye account me bhejo',
+    'इस महीने का किराया नए खाते में भेजें',
+  ])('finds a bank change in %s', (text) => {
+    expect(idsOf(text)).toContain('scam.bank_details_change');
+  });
+
+  it.each([
+    'Open a new bank account with us in 10 minutes.',
+    'Never pay to a new account without calling us first. Our bank details have not changed.',
+  ])('stays quiet on %s', (text) => {
+    expect(idsOf(text)).not.toContain('scam.bank_details_change');
+  });
+
+  it('both are warnings with a floor of 55', () => {
+    expect(patternFloor([{ id: 'scam.group_invite', level: 'warning' }])).toBe(55);
+    expect(patternFloor([{ id: 'scam.bank_details_change', level: 'warning' }])).toBe(55);
+  });
+});
