@@ -72,12 +72,14 @@ function field(item: string, tag: string): string {
   const m = new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'i').exec(item);
   if (!m) return '';
   const raw = m[1]!.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-  return decode(raw.replace(/<[^>]*>/g, ' '))
-    .replace(/<[^>]*>/g, ' ')
-    // control characters (a feed has no business sending them)
-    .replace(/\p{Cc}+/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    decode(raw.replace(/<[^>]*>/g, ' '))
+      .replace(/<[^>]*>/g, ' ')
+      // control characters (a feed has no business sending them)
+      .replace(/\p{Cc}+/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 export interface RssItem {
