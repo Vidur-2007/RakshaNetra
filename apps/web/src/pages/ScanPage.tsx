@@ -12,7 +12,7 @@ import {
   type FormEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { ElderScan } from '@/components/elder/ElderScan';
 import { AiToggle } from '@/components/scan/AiToggle';
 import { DropZone, type DropPayload } from '@/components/scan/DropZone';
@@ -25,6 +25,7 @@ import { StageTicker } from '@/components/scan/StageTicker';
 import { TypeDetectChip } from '@/components/scan/TypeDetectChip';
 import { useScan } from '@/components/scan/useScan';
 import type { ScanPrefillState } from '@/components/shell/paletteStore';
+import { takeHandoff } from '@/features/handoff';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { orderSamples } from '@/lib/demo';
 import { useEngine } from '@/lib/engineLoader';
@@ -99,6 +100,27 @@ export default function ScanPage() {
   useEffect(() => {
     if (sheet) setSheetsUsed(true);
   }, [sheet]);
+
+  // /check hands over one text or one message screenshot with ?h=<id> (docs/SPEC.md §7.4).
+  // Taken once (StrictMode runs effects twice); after a reload it is gone and the page is as usual.
+  const [params] = useSearchParams();
+  const handoffTaken = useRef(false);
+  useEffect(() => {
+    if (handoffTaken.current) return;
+    handoffTaken.current = true;
+    const handoff = takeHandoff(params.get('h'));
+    if (!handoff) return;
+    const image = handoff.files?.find((f) => f.type.startsWith('image/'));
+    if (image) {
+      setDroppedImage(image);
+      setDroppedLangs(undefined);
+      setSheet('screenshot');
+    } else if (handoff.text?.trim()) {
+      const handed = handoff.text.slice(0, MAX_INPUT);
+      setText(handed);
+      void run(handed);
+    }
+  }, [params, run]);
 
   // Palette "Paste and scan" and the share target arrive with autoScan
   useEffect(() => {
