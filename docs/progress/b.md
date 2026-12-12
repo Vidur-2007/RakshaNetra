@@ -11,11 +11,22 @@
 - Dev servers: web on http://localhost:5173, API on http://localhost:3001/api (health ok; no AI keys yet, so `ai.groq` and `ai.gemini` are false).
 - Route sweep (headless Chromium, every path in SPEC.md §8.1): all render with no page errors. B placeholders: /check, /rehearsal, /rehearsal/:id, /graph, /guardian. A placeholders: /case, /case/new, /case/:id, /payment, /payment/:id, /modules/email-auth, /modules/apk. C placeholders: /media, /media/:id, /voice, /voice/:id. Bare `/learn` and `/modules` show "Page not found", as in the kit (only their sub-routes exist).
 
+### Phase 1: rebrand, navigation, frost layer, motion foundation (12 Dec)
+
+- **Rebrand.** All 46 brand strings in each base locale (en, hi, te, bn) now use `{{app}}`; the name stays in Latin script in every language (SPEC §1.2). "Akshi view" became "X-ray view" (एक्स-रे नज़र, ఎక్స్-రే వీక్షణ, এক্স-রে দৃষ্টি). `packages/content/src/faq.ts` writes `{{app}}` and fills it from `BRAND` in `l10n()` (A's request). `index.html` title, description and noscript use `__BRAND_*__` tokens filled by a `transformIndexHtml` plugin in `vite.config.ts`. Download names use `FILE_PREFIX` from `lib/brand.ts`. The hero's giant word and the letter loader read `BRAND.name` (`brandParts()` splits it for the italic half).
+- **Logo.** `LogoMark` refined (cleaner eye with iris ring and frost glint, frost inner edge on the shield); the wordmark reads `BRAND.name`. Paths in `components/shell/logoPaths.ts`; `apps/web/scripts/make-icons.mjs` now renders `favicon.svg` and the four PWA icons from those paths with Playwright.
+- **Navigation (§2.4).** Top bar: mark, then Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn ▾, Modules ▾, then language, theme, Elder, SOS; a sliding active highlight. Short labels in `navShort.*` (four languages). The wordmark, search and Ask buttons appear from 1536 px; fits without wrapping at 1024 px in en and hi. Modules menu: Quick Scan, Dashboard, the four kit modules, then the registry items (Payment, Email, APK). Learn menu: Dojo, Ask, Scam taxonomy (`/network`), Proof, Guardian. Phone bar: Check (brand capsule), Cases, Rehearsal, More; the More sheet lists Media Lab, Voice and Network first. `nav.ts` still reads `FEATURE_NAV`; `orderPrimary()` sorts it.
+- **Frost layer (§2.2).** `--frost`, `--frost-soft`, `--frost-line`, `--frost-glow`, `--glass-hero` for night and day; `.glass-hero` (stronger blur, frost top edge) and `.frost-glow` utilities; a quiet frost glow at the top of every page; all turned off on low tier and in Elder mode.
+- **Motion foundation** in `features/experience/ui/`: `motionPrefs()` and `useMotionPrefs()` (device tier, reduced motion, Elder mode), `NumberTicker`, `Magnetic` and `MagneticButton`, `TiltCard` (≤ 6°, cursor frost light, high tier with a mouse only). Route transitions were already in `AppShell` (AnimatePresence on the outlet) and stay.
+- **Fix (A's request).** `ReasonList` and `HighlightedText` keys include the index, so several `AI_FLAG` signals no longer collide.
+- **Tests.** 949 pass (36 new): motion prefs and tier switches, ticker maths and component, tilt and magnetic caps, nav order and menus, a rebrand guard (no old name in any locale string, FAQ or index.html). Eleven kit tests compared against raw `en.json` text that now holds `{{app}}`; they use `withApp()` from `src/test/brand.ts`.
+- Checks: typecheck, tests, lint, web build, `npm run size` (within budget) all pass. No horizontal scroll at 360, 768, 1024, 1280, 1600 px in night and day.
+
 ## In progress
 
 Plan for Phases 1–6 (times are hours from 00:00):
 
-1. **Phase 1, 01–04: rebrand, navigation, frost, motion.** Replace user-visible "Akshi" in the four base locales, `packages/content` (FAQ in four languages, as A asked), components, `index.html` (`transformIndexHtml` from BRAND) and the PWA manifest; refine `Logo.tsx`; regenerate `public/icons` with Playwright. Shell: primary items Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn menu, SOS; Modules menu with registry items; mobile bar Check, Cases, Rehearsal, More. `--frost` token in both themes. `features/experience/ui/`: route transition, MagneticButton, NumberTicker, TiltCard, all tier- and reduced-motion-aware. Fix the duplicate-key bug in `ReasonList` and `HighlightedText` (index in key).
+1. ~~**Phase 1, 01–04: rebrand, navigation, frost, motion.**~~ Done (see above). Replace user-visible "Akshi" in the four base locales, `packages/content` (FAQ in four languages, as A asked), components, `index.html` (`transformIndexHtml` from BRAND) and the PWA manifest; refine `Logo.tsx`; regenerate `public/icons` with Playwright. Shell: primary items Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn menu, SOS; Modules menu with registry items; mobile bar Check, Cases, Rehearsal, More. `--frost` token in both themes. `features/experience/ui/`: route transition, MagneticButton, NumberTicker, TiltCard, all tier- and reduced-motion-aware. Fix the duplicate-key bug in `ReasonList` and `HighlightedText` (index in key).
 2. **Phase 2, 04–07: unified intake `/check`.** Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
 3. **Phase 3, 07–11: rehearsal.** `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
 4. **Phase 4, 11–14.5: Three.js landing.** Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
@@ -37,8 +48,15 @@ Risks:
 
 ## Known issues
 
+- Landing at 360 px: the hero footer ("Replay intro", "Take the 60-second tour") overlaps the sample phone. Kit layout; the landing is rebuilt in Phase 4.
+- Landing hero still says "Scam shield for UPI users" and talks about SMS only; new copy comes with the Phase 4 landing.
+- `MagneticButton`, `TiltCard` and `NumberTicker` are built and tested but not used on a page yet; Phases 2–4 use them.
+
 ## Decisions
 
+- Kept storage keys, the Dexie name, cache names and the BroadcastChannel name (`akshi-*`): they are never shown, and renaming them would wipe saved settings and history.
+- "Network" in the main bar is the 3D network (`/graph`); the kit's taxonomy page (`/network`) is "Scam taxonomy" in the Learn menu (`nav.taxonomy`).
+- hi and bn "Modules" renamed to "टूल" and "টুল": the old words were almost the same as the new "Check" label beside them.
 - Local setup: the workspace folder was an unversioned copy of the first commit (1d6580b) with no local changes, so it was turned into the clone in place rather than cloning beside it.
 
 ## Requests
