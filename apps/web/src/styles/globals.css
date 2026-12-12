@@ -26,6 +26,8 @@
   --color-ink-fill: var(--ink-fill);
   --color-ink-fill-text: var(--ink-fill-text);
   --color-cyan: var(--cyan);
+  --color-frost: var(--frost);
+  --color-frost-line: var(--frost-line);
 
   /* shadcn/ui names, restyled to our tokens */
   --color-background: var(--bg);
@@ -86,6 +88,7 @@
   --shadow-glow-warn: var(--glow-warn);
   --shadow-glow-scam: var(--glow-scam);
   --shadow-glow-brand: var(--glow-brand);
+  --shadow-glow-frost: var(--glow-frost);
 }
 
 @layer base {
@@ -222,6 +225,36 @@
     border: 1px solid var(--glass-border);
   }
 
+  /* Hero cards: crisper glass with a frost edge along the top (SPEC_B §2.2). */
+  .glass-hero {
+    position: relative;
+    background: var(--glass-hero);
+    -webkit-backdrop-filter: blur(var(--glass-hero-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-hero-blur)) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--frost-line),
+      0 24px 60px -32px var(--frost-glow);
+  }
+  .glass-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--frost), transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* A quiet frost glow behind a section or card. */
+  .frost-glow {
+    background-image: radial-gradient(
+      ellipse 60% 50% at 50% 0%,
+      var(--frost-glow),
+      transparent 70%
+    );
+  }
+
   .surface {
     background: var(--surface);
     border: 1px solid var(--glass-border);
@@ -352,4 +385,33 @@ html.nav-night [data-shell-header] {
   --brand-contrast: #04121a;
   color: var(--text);
   color-scheme: dark;
+}
+
+/* Hover tilt (features/experience/ui/TiltCard): at most 6°, a frost light under the cursor.
+   JS sets the variables only on high tier with a mouse; otherwise the card stays flat. */
+.tilt-card[data-tilt] {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.tilt-card[data-tilt][data-tilting] {
+  transition: transform 0.08s linear;
+}
+.tilt-card[data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--light-x, 50%) var(--light-y, 0%),
+    var(--frost-glow),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.tilt-card[data-tilt][data-tilting]::after {
+  opacity: 1;
 }
