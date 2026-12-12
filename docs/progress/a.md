@@ -1,5 +1,34 @@
 # Progress log: Laptop A
 
+## Alerts, security checkup, SEBI numbers, AI labels and loan apps (12 Dec 2026, evening)
+
+Features 16 to 20 from the team's feature list, on `feat/a-agents` (612cdf2, 51cb5f0, cb38556, 53c0f23, a5e5c47). Checks: `npm run typecheck`, `npm run lint`, `npm test` (166 files, 1,626 tests) and `npm run build -w @akshi/web` pass; the three new pages are separate chunks and the entry chunk has no fflate, `FlateDecode` or `trainedAlgorithmicMedia`; `git diff` since ad63fe2 is empty for the frozen files and every `package.json`.
+
+| Feature                       | Where                                                                            | How to see it                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16. Official alerts feed      | `/case/alerts` (Tools on `/case`), `GET /api/alerts`                             | Needs `npm run dev:api` and the internet. RBI's and SEBI's press-release RSS feeds, kept to titles about fraud, cautions, unregistered entities and safeguards, newest first, each linked to the regulator's page (links on other hosts are dropped). Cached 30 minutes. Offline or failed: says so and lists the official channels (cybercrime.gov.in and 1930, CERT-In, RBI, SEBI, PIB Fact Check, I4C). |
+| 17. Security checkup          | `/case/checkup` (Tools on `/case`)                                               | Eight protections (email 2-step, WhatsApp 2-step, bank SMS alerts, Sanchar Saathi connections, apps only from the stores, 1930, Aadhaar biometric lock, family safe word), answered yes, no or not sure, weighted to 100, with how to turn each on and a "Why" link. Stored in safeStorage (`agents.checkup`), validated with zod.                                                                         |
+| 18. SEBI registration numbers | every case and the SMS triage, `india.sebi_number`, `india.sebi_claim_no_number` | "SEBI registered Research Analyst INH000033333": notice naming the format (INA adviser, INH analyst, INZ broker, INP portfolio manager) and that a real number can be copied. "SEBI registered advisor, guaranteed returns" with no number: warning. "Why" links to SEBI's registered-intermediary lists.                                                                                                  |
+| 19. AI-image metadata         | `/case/ai-label` (Tools on `/case`), `packages/agents/src/office/image.ts`       | "Try a sample image": a PNG with Stable Diffusion's `parameters` text. Also the IPTC source type (trainedAlgorithmicMedia, composite) in XMP or Content Credentials, ComfyUI and InvokeAI text keys, and AI tool names in creator-tool fields. No label says "this does not show a camera took it". The prompt is never shown. Links to `/media` for the picture itself.                                   |
+| 20. RBI digital lending apps  | every case and the SMS triage, `scam.loan_app`                                   | "Instant loan, no CIBIL, pay processing fee, download the APK": warning, floor 45. A plain loan offer with a link: notice. Both say to check the app on RBI's list of digital lending apps; the "Why" link is that list, from the rbi.org.in home page.                                                                                                                                                    |
+
+Known issues:
+
+- 20 does not hold RBI's list itself. The list is a BusinessObjects page that our fetcher read as empty, so the app cannot look an app up in it; it links to it.
+- 16 picks press releases by words in the title. RBI's feed has only its last 10 releases, so the page is often short or empty. It shares the `intel` rate limit because the limit list in `api/_lib/ratelimit.ts` is frozen.
+- 19 overlaps with Laptop C's image check (`EDITING_SOFTWARE_TAG`, `C2PA_PRESENT`). It reads only the labels C's reader skips, and it is a separate page because image findings belong to C's media report.
+- 17: the UIDAI lock steps could not be read from UIDAI's pages, so the text names the service ("Lock/Unlock Biometrics") and links to uidai.gov.in without step-by-step instructions.
+- The hi, te and bn strings for all five were written by AI and need a native reader.
+
+Decisions:
+
+- SEBI numbers are a notice, not a reassurance: scammers quote real advisers' numbers. A claim of registration without a number is a warning only inside an investment pitch.
+- A loan offer is a warning only with a fee first, no credit check or no documents, or an APK: real lenders advertise too. Floor 45, so Suspicious, not Scam.
+
+Requests:
+
+- Laptop C: consider reading IPTC `DigitalSourceType` from XMP and the PNG `parameters`, `prompt` and `workflow` text in the media report; `readImageLabels` in `@akshi/agents` (lazy, `loadOffice()`) already does it and can be reused.
+
 ## Social profiles, group invites, bank-detail changes and recovery (12 Dec 2026, 18:25 to 18:40)
 
 Features 11 to 15 from the team's feature list, on `feat/a-agents` (4159aa6, e9b8dd5, dc725f6). Checks at 18:40: `npm run typecheck`, `npm run lint`, `npm test` and `npm run build -w @akshi/web` pass; the new pages are separate chunks; `git diff bootstrap` is empty for the frozen files and every `package.json`.
