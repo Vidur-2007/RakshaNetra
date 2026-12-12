@@ -13,19 +13,19 @@ test.beforeEach(({}, testInfo) => {
 
 test('the scam deck flicks while in view and stays still off screen', async ({ page }) => {
   await page.goto('/');
-  const count = page.locator('#home-deck .dfoot [aria-live]');
+  const count = page.locator('#landing-deck .dfoot [aria-live]');
   // off screen (the hero is showing): no automatic flicks
   await expect(count).toHaveText(/^1 of \d+/);
   await page.waitForTimeout(3600);
   await expect(count).toHaveText(/^1 of \d+/);
 
   // in view: the cards fly up from below (1.7 s), then it moves on by itself every 3.2 s
-  await page.evaluate(() => document.getElementById('home-deck')?.scrollIntoView());
-  await expect(page.locator('#home-deck .scard.front')).toBeAttached({ timeout: 4000 });
+  await page.evaluate(() => document.getElementById('landing-deck')?.scrollIntoView());
+  await expect(page.locator('#landing-deck .scard.front')).toBeAttached({ timeout: 4000 });
   await expect(count).toHaveText(/^2 of \d+/, { timeout: 6000 });
 
   // back off screen: it stops again
-  await page.evaluate(() => document.getElementById('home-check')?.scrollIntoView());
+  await page.evaluate(() => window.scrollTo(0, 0));
   const before = await count.textContent();
   await page.waitForTimeout(3600);
   await expect(count).toHaveText(before ?? '');
