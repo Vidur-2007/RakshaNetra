@@ -4,6 +4,8 @@
 
 Six items after Phase 5, all done, each committed and pushed on `feat/a-agents`. On 12 Dec 2026 at 14:15: `npm run typecheck`, `npm run lint`, `npm test` (135 files, 1,346 tests) and `npm run build -w @akshi/web` pass. `git diff bootstrap` is empty for every frozen file, every `package.json` and `package-lock.json`; every changed file is in Laptop A's paths. The entry chunk holds no LangGraph, fflate, MiniSearch or three. Walked on `vite preview` at 360 px and 1280 px (English, night theme): sample case, sample chat, lab; no sideways scrolling; the only console errors were `/api` 502s because no API server was running.
 
+Underscore gap fixed (14:35): the engine's matching view (`packages/engine/src/rules/view.ts`) now drops `_` and `*` inside a word, so `a_ccount`, `block_ed` and `Veri*fy` match like `account`, `blocked` and `verify`. Two known words joined by a mark (`verify_account`) read as two words. Spans still land on the original characters. The frozen `normalizeText` in contracts is unchanged. Tests: `packages/engine/test/marks.test.ts`. Typecheck, lint and `npm test` (136 files, 1,352 tests) pass; the lab catches 30 of 30 on the sample.
+
 | Feature                     | Where                                                                  | How to see it                                                                                                                                                                                                                                                                                             |
 | --------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Why this score              | `/case/:id`, after the verdict                                         | "Try the sample case": bars per agent, then base, +10 for agreement, the media-only cap at 69, the 100 cap when it applies, the case score, with the 40 and 70 lines.                                                                                                                                     |
@@ -11,7 +13,7 @@ Six items after Phase 5, all done, each committed and pushed on `feat/a-agents`.
 | WhatsApp chat export        | `/case/new` (file picker takes .txt and .zip), timeline on `/case/:id` | `/case/new` → "Try a sample WhatsApp chat" (labelled Sample data). The chat timeline shows each message's risk; the turning point is message 4 of 15.                                                                                                                                                     |
 | Ask the case                | `/case/:id`, "Ask about this case"                                     | With the AI second opinion on and keys set: answers cite findings, shown under the answer. Off, offline or 503: the answer comes from the FAQ on the device.                                                                                                                                              |
 | Same campaign               | `/case/:id`, chips under the verdict                                   | Check two messages with the same phone or UPI ID; the second case (if the first was Scam or Suspicious) shows "Same campaign as case #…".                                                                                                                                                                 |
-| Robustness lab              | `/case/robustness`, from "Tools" on `/case`                            | "Use a sample message" → "Make 30 disguises and check them": 29 of 30 caught on the sample.                                                                                                                                                                                                               |
+| Robustness lab              | `/case/robustness`, from "Tools" on `/case`                            | "Use a sample message" → "Make 30 disguises and check them": 30 of 30 caught on the sample (lowest score 55).                                                                                                                                                                                             |
 
 ## Ready to merge (12 Dec 2026)
 
@@ -160,7 +162,6 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## Known issues
 
-- Robustness lab on the sample message: "Marks inside words, level 2" (`a_ccount`, `block_ed`) scores 38 and slips through. The engine's normaliser does not remove underscores inside words. Worth a look in `packages/engine` after the merge; not changed now, so the kit's 858 engine tests stay as they are.
 - The response drafts, the chat strings, the lab strings and the score strings in hi, te and bn were written by AI and need a native reader (`_review: pending` covers them).
 - The Chakshu address used is `https://sancharsaathi.gov.in/sfc/`, and the 1930 complaint links to `https://cybercrime.gov.in/`. Both were written from memory, not opened today; open them once before the demo.
 - The chat timeline needs the stored original. Without IndexedDB, after a reload, it says the file is not on this device. It checks at most 400 messages.
@@ -203,6 +204,7 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 Afternoon:
 
+- Marks inside words are undone in the engine's matching view, not in `normalizeText`: contracts are frozen, and the view already undoes spaced, dotted and repeated letters with a map back to the original text.
 - `/case/robustness` is a child route of `case` in `features/agents/index.ts` (index → list). The frozen `routes.tsx` test requires every top-level feature route to be in `ROUTE_PATHS`, which lists `/case` but not `/case/robustness`. No menu entry: the menu labels are B's.
 - `packages/agents/tsconfig.json` now includes `fixtures` (A's package config, not a frozen root config), because the sample chat lives in `packages/agents/fixtures/` as asked.
 - Sample chat cases are saved with `sample: true` (`startCase(input, { sample: true })`), so they get the Sample data label and never join a campaign.
@@ -294,7 +296,6 @@ After the merge (for whoever does Phase 7):
 - B: add `/case/robustness` to `ROUTE_PATHS` in `routes.tsx` (and a `nav.*` label if it should be in a menu); then the route can be flattened in `features/agents/index.ts`.
 - B: `/check` can send a WhatsApp export (.txt or .zip) to `/case/new?h=<id>` as a file; the planner recognises it.
 - B: the shell's bottom bar covers part of long panels at 360 px while scrolling (seen over "Next steps"); content is reachable, but check the bottom padding.
-- Engine: consider removing `_` and `*` inside words in the normaliser (see Known issues, robustness lab).
 
 - Vercel env: every name in `.env.example`. Laptop A's features need `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_EMBED_MODEL=gemini-embedding-001`, and `SAFE_BROWSING_API_KEY` once one is made. `KV_REST_API_URL` and `KV_REST_API_TOKEN` are for the kit's `/api/reports`; the rate limits are kept in memory. Only the names are written here; the values are in Laptop A's `.env`.
 - B: the shell's Hindi wordmark reads "आक्षि रक्षक" and the kit's result card asks "क्या अक्षि सही था?" ("Was Akshi right?"). Both are in `apps/web/src/locales/*.json`; they should use `{{app}}` or `BRAND.nativeNames`.
