@@ -44,7 +44,7 @@ describe('look-alike hunter', () => {
   });
 
   it('lists live look-alikes, youngest first, and checks one as a link in a case', async () => {
-    const fetchMock = vi.fn(async () => Response.json(answer()));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) => Response.json(answer()));
     vi.stubGlobal('fetch', fetchMock);
     const router = show('/case/lookalikes');
     fireEvent.change(await screen.findByLabelText('The real website'), {

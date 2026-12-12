@@ -9,7 +9,7 @@ import {
   type SavedShopQr,
   type StickerCheck,
 } from '@akshi/agents';
-import { Camera, LoaderCircle, QrCode, ScanLine, Trash2 } from 'lucide-react';
+import { LoaderCircle, QrCode, ScanLine, Trash2, type LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,7 @@ function PicturePicker({
   variant,
 }: {
   label: string;
-  icon: typeof Camera;
+  icon: LucideIcon;
   busy: boolean;
   disabled: boolean;
   onPicture: (file: File) => void;
