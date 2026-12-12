@@ -1,0 +1,36 @@
+{
+  "samples": [
+    {
+      "id": "camera-photo",
+      "kind": "image",
+      "file": "camera-photo.jpg",
+      "label": "Camera photo",
+      "shows": "A plain photo of an object. Sample data — a synthetic stand-in, not a real photograph, made for this demo so no real camera photo needs to be committed to the repository.",
+      "sampleData": true
+    },
+    {
+      "id": "officer-id",
+      "kind": "image",
+      "file": "officer-id-fictional.jpg",
+      "label": "\"Officer ID\" image",
+      "shows": "A fictional ID-card-style image of an invented agency and an invented person. Sample data — generated for this demo, not a real identity document or a real agency.",
+      "sampleData": true
+    },
+    {
+      "id": "edited-photo",
+      "kind": "image",
+      "file": "edited-photo.jpg",
+      "label": "Edited photo",
+      "shows": "The camera photo sample above with a patch copy-moved within the image and re-saved, to show what error-level analysis looks for. Sample data.",
+      "sampleData": true
+    },
+    {
+      "id": "voice-note",
+      "kind": "audio",
+      "file": "voice-note-en.wav",
+      "label": "Synthetic voice note (English)",
+      "shows": "A synthesised (text-to-speech) reading of an invented \"digital arrest\" scam script, about 20-25 seconds. Sample data — not a recording of a real call.",
+      "sampleData": true
+    }
+  ]
+}

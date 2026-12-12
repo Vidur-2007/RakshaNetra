@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { createHandoff } from '@/features/handoff';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useAppStore } from '@/lib/store';
+import { SampleChips } from '../components/SampleChips';
 import { VoiceResult } from '../components/VoiceResult';
 import { hasSafeWord, saveMediaEvidenceBlob, saveVoiceReport } from '../lib/store';
 import { useHandoffFile } from '../lib/useHandoffFile';
@@ -191,6 +192,8 @@ export default function VoicePage() {
               onChange={(e) => onPick(e.target.files?.[0])}
             />
           </label>
+
+          <SampleChips kind="audio" onPick={onPick} disabled={busy} />
 
           <div>
             <button
