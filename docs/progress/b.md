@@ -1,3 +1,5 @@
+FROZEN (12 Dec, Phase 6 done; no new work on feat/b-experience until the final merge)
+
 # Progress log: Laptop B
 
 ## Done
@@ -70,7 +72,21 @@
 - **Tests:** 17 new (1,116 total): normalising and finding entities (and not official sites, email domains or UPI handles); the sample network from the fixtures, indicators and campaign samples (every type present, both cases, communities computed, PageRank sums to about 1, links only between nodes that exist, same result every run); the cap; the empty graph; filters; `?case=` focus; renderer choice; page tests for 2D without WebGL, 3D with WebGL, 2D on low tier, `?case=` focus and the unknown-case note, type filter, "Only my checks" empty state, side panel and its case link.
 - Checked in Chromium: 3D at 1280 px (SwiftShader WebGL) and 2D at 360 px with reduced motion in Hindi; `?case=fx-case-digital-arrest` frames the digital-arrest cluster in both; side panel opens; no horizontal scroll, no page errors.
 
+### Phase 6: guardian, preparedness, responsive pass, freeze (12 Dec)
+
+- **`/guardian`** (`pages/GuardianPage.tsx`, lazy; replaces the experience `Placeholder`, which is deleted): family safe word in `db.guardian` under the key `safeWord` (password field; once saved it shows `••••••••` with Reveal/Hide, Change and Remove; stored only on this device, never sent; up to 60 characters). Guardian contact uses the kit's `trustedContact` (the same one Settings and SOS read), checked with `telHref`. A WhatsApp-style preview of the "pause and ask" message, a WhatsApp button and Copy message. The Elder-mode link (`<origin>/?simple=1`) with Copy. The preparedness card sits at the bottom.
+- **`PauseAndAsk`** (`features/experience/ui/PauseAndAsk.tsx`, reusable, for A and C too): with a guardian phone it opens `https://wa.me/<number>?text=<message>` (ten-digit numbers get 91); without one it links to `/guardian`. The message names the guardian and never contains the safe word. Used on `/guardian` and in the rehearsal debrief when the outcome is "You gave in".
+- **Preparedness card** (`guardian/PreparednessCard.tsx`, on the dashboard's first tab and on `/guardian`): 0–100 from local facts only (guardian contact 25, safe word 25, an escaped rehearsal 20, one real check done 15, a blocked number or UPI ID 15; sample checks do not count). It is called "Preparedness", never risk or safety, and lists the steps not yet done with their points and links. `role="meter"` with a value text.
+- **Responsive and cross-browser pass.** New e2e spec `apps/web/e2e/b-experience.spec.ts`: landing hero → `/check`; `/check` scam text → verdict Scam; `/rehearsal` offline practice ends in "You gave in"; `/graph` renders and `?case=fx-case-digital-arrest` focuses; `/guardian` masks the safe word; axe (serious/critical, WCAG 2.2 AA) on /, /check, /rehearsal, /rehearsal/digital_arrest, /graph, /guardian and /dashboard in light and dark; no sideways scroll at 360, 768 and 1280 px and at 200 % text on a phone; tap targets ≥ 24 px. Kit e2e updated for the new landing (`smoke.spec.ts` test 1 now goes landing → /check → verdict; `perf.spec.ts` uses `#landing-deck`; `helpers.ts` `checkInput` replaces the old landing's `inputLabel`).
+- **Fixes from the pass:** landing grids, the result line and the wordmark wrapped at 200 % text (were 41 px too wide); the rehearsal reply box shrinks (`min-w-0`); `/graph` stat row, "Most connected" list and legend wrap (were 162 px too wide); the deck's help links (1930, cybercrime.gov.in, Chakshu) and the dashboard's "Open network" link are 44 px tall.
+- **Results:** Playwright desktop-chrome and mobile-chrome 76 passed, 0 failed (all spec files, kit and B). Edge: see Known issues; B pages checked in headed Edge 158 at 360, 768 and 1280 px, all render with no sideways scroll.
+- **Strings** `guardian.*` and `prep.*` in en, hi, te, bn.
+- **Tests:** 9 new unit tests (1,125 total): WhatsApp link numbers, Elder link, preparedness scoring, wording guard (no "risk" or "safe" apart from "safe word"), safe word set/mask/reveal/remove, contact validation and save, pause message has no safe word, no-contact link, page meter and step links.
+- **Freeze checklist:** typecheck, 1,125 unit tests, lint, web build and `npm run size` (core 62.9 KB gz, within budget) all pass; no user-visible "Akshi" in locales or the built bundle (only translation keys and code comments); `git diff bootstrap` shows no change to frozen files, any package.json or package-lock.json.
+
 ## In progress
+
+Nothing. B is frozen. The plan below is kept for the record.
 
 Plan for Phases 1–6 (times are hours from 00:00):
 
@@ -79,7 +95,7 @@ Plan for Phases 1–6 (times are hours from 00:00):
 3. ~~**Phase 3, 07–11: rehearsal.**~~ Done (see above). `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
 4. ~~**Phase 4, 11–14.5: Three.js landing.**~~ Done (see above). Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
 5. ~~**Phase 5, 14.5–17.5: 3D network `/graph`.**~~ Done (see above). graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
-6. **Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**
+6. ~~**Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**~~ Done (see above).
 
 Risks:
 
@@ -98,11 +114,17 @@ Risks:
 
 ## Known issues
 
+- **Playwright on Edge (this Mac only).** Edge 158 on macOS: under Playwright's test runner every page stalls on the first WebGL or canvas call (headless, and also headed with the runner), so all desktop-edge tests time out, kit and B alike. Edge driven directly by Playwright (headed) loads every B page at 360, 768 and 1280 px with no sideways scroll; only the first WebGL start in a fresh Edge takes over 10 s. Google Chrome stable works headless. Not caused by the app; check Edge by hand on the merged build, or run the desktop-edge project on another machine (Windows CI).
+
 - In `npm run dev`, the first visit to `/graph` in 2D can log "Invalid hook call" once while Vite re-optimises the new graph dependencies mid-session; a reload fixes it. Production builds are not affected.
 
-- `MagneticButton`, `TiltCard` and `NumberTicker` are built and tested but not used on a page yet; Phases 2–4 use them.
 
 ## Decisions
+
+- The experience `pages/Placeholder.tsx` is deleted: every B route now has its page and nothing else imported it. The kit's own placeholder (for A and C routes) is untouched.
+- The safe word is never put into the "pause and ask" message or sent anywhere; it is the thing a real relative must say back.
+- Preparedness counts only real checks (sample checks are filtered with `isSampleCheck`) so tapping a sample does not raise it.
+- The tap-target e2e check uses WCAG 2.5.8's 24 px minimum (inline links in running text are exempt); the controls B added are 44 px (`min-h-tap`).
 
 - Campaign sample messages have no entity lists, so `/graph` finds phone numbers, UPI IDs and websites in their text with small patterns of its own instead of loading the engine's full analysis for 1,244 messages.
 - The graph canvas uses the night background in both themes (§6 "glowing nodes on the night background"); the page around it follows the theme.
@@ -124,6 +146,8 @@ Risks:
 - Local setup: the workspace folder was an unversioned copy of the first commit (1d6580b) with no local changes, so it was turned into the clone in place rather than cloning beside it.
 
 ## Requests
+
+- A and C: `PauseAndAsk` from `@/features/experience/ui/PauseAndAsk` can go on any Scam verdict (props `className`, `variant`); it opens WhatsApp to the guardian, or `/guardian` if none is set.
 
 - A: a route or query that opens the sample case directly (for example `/case?sample=1`) would let the landing's "See a case unfold" skip the extra click.
 
