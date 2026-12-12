@@ -94,6 +94,16 @@ export type {
   WatchedPermission,
 } from './apk';
 
+/** The Office attachment check (macros, remote templates, DDE), with fflate, loads on its page. */
+export const loadOffice = () => import('./office');
+export type {
+  OfficeApp,
+  OfficeFindingId,
+  OfficeProblem,
+  OfficeRead,
+  OfficeSampleSpec,
+} from './office';
+
 /**
  * Checks everything in `input` and reports every step change with a new CaseFile. A failing tool
  * marks its own step and the case still completes. Rejects only when aborted (with the signal's

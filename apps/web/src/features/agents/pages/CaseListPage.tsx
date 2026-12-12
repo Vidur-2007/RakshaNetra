@@ -11,6 +11,7 @@ import {
   FileArchive,
   Radar,
   Inbox,
+  FileWarning,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -140,6 +141,7 @@ function Tools() {
     { to: '/case/verify-pack', icon: FileArchive, key: 'verifyPack' },
     { to: '/case/lookalikes', icon: Radar, key: 'lookalikes' },
     { to: '/case/sms-triage', icon: Inbox, key: 'sms' },
+    { to: '/case/office', icon: FileWarning, key: 'office' },
   ] as const;
   return (
     <section className="mt-10" aria-labelledby="case-tools">

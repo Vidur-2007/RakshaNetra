@@ -549,7 +549,9 @@
     "lookalikes": "Find look-alike websites",
     "lookalikesHint": "Enter a bank or shop's real website and see which imitations of its name exist right now.",
     "sms": "Sort an SMS inbox",
-    "smsHint": "Open an SMS backup file and see the 20 riskiest messages first, with sender checks."
+    "smsHint": "Open an SMS backup file and see the 20 riskiest messages first, with sender checks.",
+    "office": "Check a Word, Excel or PowerPoint file",
+    "officeHint": "Before you open an attachment: macros, links that download more, hidden programs."
   },
   "lab": {
     "title": "Robustness lab",
@@ -756,6 +758,23 @@
       "empty": "The backup has no received messages.",
       "too_big": "This backup is too large to check here.",
       "failed": "The backup could not be read. Try again."
+    }
+  },
+  "office": {
+    "title": "Check an Office attachment",
+    "intro": "Offer letters, invoices and notices sent as Word, Excel or PowerPoint files can carry macros or links that install malware when opened. Check the file here first.",
+    "choose": "Choose a file",
+    "useSample": "Try a sample file",
+    "privacy": "The file is read on this device and is never opened, run or uploaded.",
+    "reading": "Reading the file…",
+    "found_one": "{{count}} warning sign found",
+    "found_other": "{{count}} warning signs found",
+    "none": "No macros, remote templates, DDE fields or hidden programs found.",
+    "note": "This checks how the file is built, not what it says. A file with no warning signs can still be a scam: check who sent it and why.",
+    "problem": {
+      "too_big": "This file is bigger than 50 MB.",
+      "not_office": "This does not look like a Word, Excel or PowerPoint file.",
+      "failed": "The file could not be read."
     }
   }
 }
