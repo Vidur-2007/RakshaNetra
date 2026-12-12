@@ -58,6 +58,18 @@
 - **Tests:** 9 new (1,099 total): renders without WebGL with all sections in order and no scene import; with WebGL the 3D module is imported only after idle, never on first render; not on low tier; every CTA and input card links right; two Sample data labels; agent steps equal the fixture; preview edges join real nodes; every landing key exists in four languages. The kit's landing flow tests were rewritten for the new page (hero → `/check` → real scan; scam deck, help links, tour link, no "safe"); `routes.test` expects the new headline.
 - Checked in Chromium (SwiftShader WebGL): night and day at 360, 768 and 1280 px, no horizontal scroll, no console errors, the scene loads after idle; with reduced motion only the poster shows and no 3D file is requested.
 
+### Phase 5: 3D scam network `/graph` (12 Dec)
+
+- **Data** (`features/experience/graph/build.ts`, pure, graphology): node types phone, UPI ID, domain, case, scan, campaign. Sources: the user's scans (`db.scans`, entities from `AnalysisResult`), cases (`db.cases`; the two case fixtures stand in while it is empty, and the page says so), the kit's 150 sample indicators with their campaigns, and the 1,244 campaign sample messages (`loadCampaignSamples` through the lazy engine), whose phone numbers, UPI IDs and websites are found with small patterns (official sites such as gov.in are skipped). Entities in the same message, scan, case or campaign are joined; edge weight counts how often. Louvain communities (seeded, so the same every run) colour the clusters; PageRank sizes the nodes. Above 1,500 nodes it keeps the highest-PageRank ones (always the user's own and the cases) and says how many were left out. Today's sample network: 274 nodes, 265 links, 29 clusters.
+- **Page** `/graph` (`pages/GraphPage.tsx`): Sample data label, node, link and cluster counts, type filters, "Only my checks" (with an empty state that links to `/check`), the canvas, a "Most connected" list (also the keyboard and screen-reader way in), a shape legend.
+- **3D** (`graph/Graph3D.tsx`, react-force-graph-3d, lazy): glowing nodes in community colours with a shape per type, orbit controls that auto-rotate until the first touch, HTML hover labels (escaped, since a scan's text is untrusted), click to fly to a node and open the side panel. **2D** (`graph/Graph2D.tsx`, react-force-graph-2d, lazy) draws the same shapes and colours on canvas; it is used on low tier, with reduced motion or Elder mode, or without WebGL.
+- **Side panel:** type, value, cluster, yours or Sample data, number of connections, sample messages that mention it, campaigns, and links to the scans (`/scan/:id`) and cases (`/case/:id`) behind it.
+- **`?case=<id>`** frames the case's cluster (its entities and its Louvain community) with `zoomToFit`, pulses it in 3D and outlines it in 2D; an unknown id says the case is not on this device.
+- **Build:** the shared `three` chunk is now only three's core and module build (189 KB gzip, as in Phase 4). The WebGPU build and the jsm add-ons that `3d-force-graph` pulls in stay in the `Graph3D` chunk (217 KB gzip), which is left out of the precache with the other 3D chunks. GraphPage 26 KB, Graph2D 27 KB gzip. Nothing 3D in `index.html`; core bundle unchanged.
+- **Strings** `graph.*` in en, hi, te, bn.
+- **Tests:** 17 new (1,116 total): normalising and finding entities (and not official sites, email domains or UPI handles); the sample network from the fixtures, indicators and campaign samples (every type present, both cases, communities computed, PageRank sums to about 1, links only between nodes that exist, same result every run); the cap; the empty graph; filters; `?case=` focus; renderer choice; page tests for 2D without WebGL, 3D with WebGL, 2D on low tier, `?case=` focus and the unknown-case note, type filter, "Only my checks" empty state, side panel and its case link.
+- Checked in Chromium: 3D at 1280 px (SwiftShader WebGL) and 2D at 360 px with reduced motion in Hindi; `?case=fx-case-digital-arrest` frames the digital-arrest cluster in both; side panel opens; no horizontal scroll, no page errors.
+
 ## In progress
 
 Plan for Phases 1–6 (times are hours from 00:00):
@@ -66,7 +78,7 @@ Plan for Phases 1–6 (times are hours from 00:00):
 2. ~~**Phase 2, 04–07: unified intake `/check`.**~~ Done (see above). Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
 3. ~~**Phase 3, 07–11: rehearsal.**~~ Done (see above). `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
 4. ~~**Phase 4, 11–14.5: Three.js landing.**~~ Done (see above). Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
-5. **Phase 5, 14.5–17.5: 3D network `/graph`.** graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
+5. ~~**Phase 5, 14.5–17.5: 3D network `/graph`.**~~ Done (see above). graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
 6. **Phase 6, 17.5–20: guardian, preparedness, responsive pass, freeze.**
 
 Risks:
@@ -86,9 +98,14 @@ Risks:
 
 ## Known issues
 
+- In `npm run dev`, the first visit to `/graph` in 2D can log "Invalid hook call" once while Vite re-optimises the new graph dependencies mid-session; a reload fixes it. Production builds are not affected.
+
 - `MagneticButton`, `TiltCard` and `NumberTicker` are built and tested but not used on a page yet; Phases 2–4 use them.
 
 ## Decisions
+
+- Campaign sample messages have no entity lists, so `/graph` finds phone numbers, UPI IDs and websites in their text with small patterns of its own instead of loading the engine's full analysis for 1,244 messages.
+- The graph canvas uses the night background in both themes (§6 "glowing nodes on the night background"); the page around it follows the theme.
 
 - Vite `manualChunks` groups only `three` itself. Grouping R3F's own dependencies (`react-reconciler`, `its-fine`, `suspend-react`) with it made the entry chunk preload the whole 3D chunk, so they stay with `ShieldScene`.
 - "See a case unfold" goes to `/case`: A's sample case opens from a button there (`openSampleCase`), and that code is not on this branch. After the merge it can open the sample case directly.
