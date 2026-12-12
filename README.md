@@ -59,17 +59,6 @@ _The landing page. The 3D shield loads after the first paint, and never on low-e
 | **Online fraud**            | An APK permission reader, an Office and PDF attachment check, caller and SMS sender checks, SMS inbox triage, and official RBI and SEBI alerts                                                                                                                                                                                                                                         | `/modules/apk`, `/case/office`, `/case/caller`, `/case/sms-triage`, `/case/alerts` |
 | **"Before users get hurt"** | One drop zone that answers in seconds; text checks offline; a scam rehearsal to practise saying no; a family guardian with "pause and ask"; ready drafts for 1930, cybercrime.gov.in, Chakshu, the bank and family                                                                                                                                                                     | `/check`, `/rehearsal`, `/guardian`, every Scam case                               |
 
-### The judging criteria, and where we score
-
-| Criterion                          | Where to look                                                                                                                                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Innovation and creativity**      | Investigation agents with a live, explained timeline; a scam rehearsal where an LLM plays the scammer; a payment screenshot checker; a 3D scam network; a robustness lab that disguises a message 30 ways and checks every one |
-| **Technical implementation**       | LangGraph.js running in the browser; on-device OCR, error-level analysis, C2PA and an AI-image model; Whisper; Louvain and PageRank; a binary Android manifest parser; BM25 + embeddings; 1,933 tests                          |
-| **Real-world impact**              | Digital arrest, KYC, task-job and UPI scams; four Indian languages; 1930 and Chakshu; elder mode; family guardian                                                                                                              |
-| **User experience**                | One drop zone; phone-first; day and night; motion that respects reduced motion; loading, offline and error states for every async step                                                                                         |
-| **Completeness and functionality** | Every feature listed as working in [section 3](#3-features) runs in the merged build; the ones that do not are listed as not built                                                                                             |
-| **Presentation quality**           | One demo story across every input type ([section 10](#10-demo-walkthrough))                                                                                                                                                    |
-
 ### Real-world uses
 
 | Who                                                            | How they would use RakshaNetra                                                                                                                                                                                 |
