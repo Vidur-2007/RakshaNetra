@@ -1,5 +1,34 @@
 # Progress log: Laptop A
 
+## Ready to merge (12 Dec 2026)
+
+`feat/a-agents` is clean. On 12 Dec 2026:
+
+- `npm run typecheck`, `npm run lint`, `npm test` (121 files, 1,263 tests) and `npm run build -w @akshi/web` pass.
+- Every file changed since `bootstrap` passes `prettier --check`. The 311 files that `prettier --check .` flags are kit and reference files untouched since the bootstrap; they were left alone.
+- `git diff bootstrap` is empty for every frozen file (SPEC §6.2), every `package.json` and `package-lock.json`. Every changed file is in Laptop A's paths (SPEC §6.1).
+- Searched A's paths: no TODO or FIXME. One `console.log`, the kit's one-line request log in `api/_lib/http.ts`, kept on purpose. "Akshi" appears only in code comments, an internal model format id (`akshi-lr-v1`) and temp-folder names, never in what people see. The product name comes from `BRAND` everywhere, including the fixture script and the case test.
+- Every page below was walked in Chromium at 360 px and 1280 px, in night and day themes, in Hindi and English:
+  - No raw i18n keys and no sideways scrolling.
+  - Loading, "not on this device" and error states are present.
+  - Only one console error: the kit's `/api/domain-age` 400 for `.example` domains.
+- Offline on the production build (service worker in control, OCR used once while online):
+  - A case still runs: the link check is skipped with "needs the internet" and similar scams use words.
+  - The email check shows the DMARC policy as "Not looked up".
+  - The APK and payment samples work.
+  - No `/api` calls are made.
+
+| Feature                | Route                                             | How to see it                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cases                  | `/case`, `/case/new`, `/case/:id`                 | `/case` → "Try the sample case"; or paste a message with a link on `/case/new` → "Start checking". `?print=1` on a case is the report.                              |
+| Similar sample scams   | on every case                                     | Start a case with a KYC message: "Similar sample scams" lists up to 3. By meaning only with the AI second opinion on (Settings) and `GEMINI_EMBED_MODEL` set.       |
+| Payment screenshot     | `/payment`, `/payment/:id`                        | `/payment` → a sample receipt ("11-digit reference" or "Still pending" show problems). "Add to a case" from the report.                                             |
+| Email check            | `/modules/email-auth` (Modules menu)              | "Bank name, other address" shows problems; "Signed newsletter" is confirmed. Paste headers of a real email (Gmail: ⋮ → Show original) to see the live DMARC policy. |
+| APK check              | `/modules/apk` (Modules menu)                     | "A made-up KYC app" lists 6 watched permissions and 2 services. Choose any .apk, .apks or .xapk up to 100 MB; it is read on the device.                             |
+| Link intel and DNS API | `/api/intel/url?url=…`, `/api/intel/dns?domain=…` | Used by cases and the email check. `npm run dev:api`, then open them in a browser.                                                                                  |
+| Case summary API       | `POST /api/case/summary`                          | Used by a case when the AI second opinion is on and a Groq or Gemini key is set; 503 without keys.                                                                  |
+| Embedding API          | `POST /api/embed`                                 | Used by similar scams with the AI second opinion on; 503 without `GEMINI_API_KEY` and `GEMINI_EMBED_MODEL`.                                                         |
+
 ## Done
 
 ### Phase 0: bootstrap (tag `bootstrap`, commit 2685653, 11 Dec 2026)
@@ -98,7 +127,7 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## In progress
 
-- **`SAFE_BROWSING_API_KEY` is still empty**, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call.
+- Nothing.
 
 ## Deferred
 
@@ -107,6 +136,9 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 
 ## Known issues
 
+- `SAFE_BROWSING_API_KEY` is still empty, so Safe Browsing was tested with fakes only. The request follows Google's v4 docs; the platform value `ANY_PLATFORM` was not confirmed with a live call. Without the key a link shows "not checked", never "clean".
+- On the dev server (`npm run dev`), going offline also blocks Vite's lazy modules and the sample images, so a new case, the APK sample and the payment sample fail there. The built site works offline (above). Test offline on `vite preview` or the deployed site.
+- The sample case's title and the agents' one-line summaries stay in English in other languages: the title comes from the frozen fixture, the summaries are one English string in the contract.
 - Engine fuzz test: input #400 (50 KB chat) takes about 1.2 s on Laptop A when every core is busy, over its 1 s limit. The untouched kit fails the same way there. The engine tests now run after the other projects (`sequence.groupOrder` in `packages/engine/vitest.config.ts`); the limit is unchanged. If it still fails on a slower laptop, close other programs or run `npx vitest run --project @akshi/engine`.
 - `npm audit`: 1 critical (`cross-spawn`, command injection on Windows) and 11 moderate. Not fixed, to keep one install for all laptops. Review after the final merge.
 - `nav.*` and `navDesc.*` in hi, te and bn were written by AI and need a native reader.
@@ -130,7 +162,7 @@ All three items are done. Each one is in the Modules menu (or, for similar scams
 - On a receipt in Hindi, Telugu or Bengali, amounts in words are not read, only figures.
 
 - Similar scams by words alone (offline, or without the AI second opinion) miss Hindi and Telugu messages. Their best scores were 0.084 or below, under the 0.15 limit. Meaning (embeddings) finds them.
-- `GEMINI_EMBED_MODEL=gemini-embedding-001` is set in the local `.env` only. Vercel needs it too, with `GOOGLE_GENERATIVE_AI_API_KEY`. Without them, `/api/embed` answers 503 and cases use words only.
+- `GEMINI_EMBED_MODEL=gemini-embedding-001` is set in the local `.env` only. Vercel needs it too, with `GEMINI_API_KEY`. Without them, `/api/embed` answers 503 and cases use words only.
 - After changing the samples or the patterns, run `scripts/build-embeddings.ts` again. Documents without a vector fall back to words only. The web test "every document has a vector" catches this.
 - On the email page with the `.example` samples, the kit's own `/api/domain-age` call answers 400 in the console. This is harmless; it is the kit's analysis, not ours.
 - The email check trusts only the topmost Authentication-Results, as the receiving server wrote it. Headers copied from a forwarded email show the forwarder's checks.
@@ -216,6 +248,13 @@ Phase 0:
 - `storageCounts()` also counts the new tables, so B can list them in the privacy panel without touching `db.ts`.
 
 ## Requests
+
+After the merge (for whoever does Phase 7):
+
+- Vercel env: every name in `.env.example`. Laptop A's features need `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_EMBED_MODEL=gemini-embedding-001`, and `SAFE_BROWSING_API_KEY` once one is made. `KV_REST_API_URL` and `KV_REST_API_TOKEN` are for the kit's `/api/reports`; the rate limits are kept in memory. Only the names are written here; the values are in Laptop A's `.env`.
+- B: the shell's Hindi wordmark reads "आक्षि रक्षक" and the kit's result card asks "क्या अक्षि सही था?" ("Was Akshi right?"). Both are in `apps/web/src/locales/*.json`; they should use `{{app}}` or `BRAND.nativeNames`.
+- A, once frozen files open: add `optimizeDeps.include: ['@langchain/langgraph/web']` to `apps/web/vite.config.ts` (see Known issues) and run `npm audit` again.
+- `npm run format` would reformat 311 kit and reference files. Do it in its own commit after the merge, or not at all, so it does not hide real changes.
 
 Notes for the other laptops:
 
