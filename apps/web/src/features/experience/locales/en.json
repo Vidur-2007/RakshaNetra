@@ -123,5 +123,116 @@
       "false_guarantee": "False promise",
       "payment_trick": "Payment trick"
     }
+  },
+  "landing": {
+    "nativeLabel": "The name in Hindi, Telugu and Bengali",
+    "h1": "Check it before it costs you.",
+    "h1a": "Check it",
+    "h1em": "before",
+    "h1b": "it costs you.",
+    "sub": "Paste a message, drop a screenshot or record a voice note. {{app}} shows the warning signs on your phone, in your language.",
+    "ctaCheck": "Check something",
+    "ctaCase": "See a case unfold",
+    "sceneAlt": "Decorative animation: a shield drawn in thin lines of light, turning slowly.",
+    "sample": "Sample data",
+    "inputs": {
+      "title": "One place for anything suspicious",
+      "sub": "Whatever reached you, drop it in. We work out what it is and run the right check.",
+      "kind": {
+        "message": "Message",
+        "link": "Link",
+        "screenshot": "Screenshot",
+        "photo": "Photo or ID card",
+        "voice": "Voice note",
+        "video": "Video",
+        "qr": "QR code",
+        "payment": "Payment screenshot",
+        "email": "Email"
+      },
+      "hint": {
+        "message": "SMS, WhatsApp or chat text",
+        "link": "Where it really goes",
+        "screenshot": "Text read from the picture",
+        "photo": "Signs of editing or AI",
+        "voice": "What the caller asks for",
+        "video": "Signs of a deepfake",
+        "qr": "Who it would pay",
+        "payment": "Edited amounts and fake receipts",
+        "email": "Whether the sender is real"
+      }
+    },
+    "agents": {
+      "title": "Agents that show their work",
+      "sub": "A sample case: a \"CBI\" message, an ID photo, a voice note and a QR code. Each agent says what it found, with the evidence.",
+      "result": "Result",
+      "summary": "The digital-arrest pattern: a fake officer, a deadline, secrecy and a payment to a personal UPI ID. No Indian agency arrests anyone over a call.",
+      "open": "Open Cases",
+      "risk": "risk {{score}}",
+      "name": {
+        "planner": "Planner",
+        "message": "Message",
+        "link": "Link",
+        "media": "Photo",
+        "voice": "Voice",
+        "intel": "Similar scams",
+        "reconciler": "Cross-check",
+        "summary": "Summary"
+      },
+      "step": {
+        "planner": "Sends the message, link, photo and voice note to four agents.",
+        "message": "6 warning signs: legal threat, secrecy, a fake brand.",
+        "link": "A 3-day-old website that asks for a password.",
+        "media": "Strong concerns about the ID photo. Signals, not proof.",
+        "voice": "Claims to be an officer, demands money, asks for secrecy.",
+        "intel": "Matches 2 sample digital-arrest scams.",
+        "reconciler": "Message, link, photo and voice agree.",
+        "summary": "Do not pay. Call 1930."
+      }
+    },
+    "rehearsal": {
+      "title": "Practise before it happens",
+      "sub": "An AI plays the scammer: a fake officer, a bank, a relative in trouble. You practise saying no, then see which tricks you resisted.",
+      "cta": "Try a rehearsal",
+      "chatLabel": "Example chat: the scammer threatens arrest, you hang up and call 1930.",
+      "scammer": "This is the CBI. You are under digital arrest. Do not disconnect this call.",
+      "you": "No. I am hanging up and calling 1930 myself.",
+      "result": "You got away. 5 of 5 tricks resisted."
+    },
+    "network": {
+      "title": "See the network behind a scam",
+      "sub": "Phone numbers, UPI IDs and websites from your checks, joined up. One UPI ID often sits behind many scams.",
+      "cta": "Open the network",
+      "legend": {
+        "scam": "Scam",
+        "upi": "UPI ID",
+        "phone": "Phone number",
+        "site": "Website"
+      }
+    },
+    "truth": {
+      "title": "Honest by design",
+      "sub": "What we promise, and what we never do.",
+      "device": {
+        "title": "Checks run on your phone",
+        "body": "Messages are checked on this device and keep working offline."
+      },
+      "masked": {
+        "title": "Only masked text goes online",
+        "body": "Phone numbers, UPI IDs and account numbers are hidden first, and only when you turn on an AI feature."
+      },
+      "honest": {
+        "title": "No false all-clear",
+        "body": "We show the warning signs we found and what we could not check. No sign is not the same as no risk."
+      },
+      "ai": {
+        "title": "AI explains, rules decide",
+        "body": "The verdict comes from checks you can see. AI only helps put them into words."
+      }
+    },
+    "sos": {
+      "title": "Already lost money?",
+      "body": "Call 1930, the national cybercrime helpline. The first hours matter most.",
+      "cta": "Get help now"
+    }
   }
 }
