@@ -22,12 +22,25 @@
 - **Tests.** 949 pass (36 new): motion prefs and tier switches, ticker maths and component, tilt and magnetic caps, nav order and menus, a rebrand guard (no old name in any locale string, FAQ or index.html). Eleven kit tests compared against raw `en.json` text that now holds `{{app}}`; they use `withApp()` from `src/test/brand.ts`.
 - Checks: typecheck, tests, lint, web build, `npm run size` (within budget) all pass. No horizontal scroll at 360, 768, 1024, 1280, 1600 px in night and day.
 
+### Phase 2: unified intake `/check` (12 Dec)
+
+- **Page** `features/experience/pages/CheckPage.tsx` (lazy route): Instrument Serif title with an italic word, one `glass-hero` input card that is also the drop target (cyan glow and frost overlay while anything is dragged over the page; drops anywhere are caught, several files at once). Paste of text and clipboard images (in the box, on the page, or the Paste button via `navigator.clipboard.read`), text area, Photo (`capture="environment"`), Scan QR (kit `QRScannerSheet`, lazy), Record voice (MediaRecorder, 90-second cap, live timer, microphone released at stop; denied, unsupported and error states), Upload (images, audio, video, .eml, .txt, .apk). Up to 12 items, 50 MB per file.
+- **Items** are cards that enter with a stagger; each has a type chip the user can change (native select under an animated chip), a thumbnail for pictures, size, Sample data badge, remove. The text box counts as one more item while it has text, with its own chip; "Add as an item" moves it into a card.
+- **Detection** (`intake/detect.ts`, pure): email headers (a line starting `Received:` or `Authentication-Results:`) → Email check; `upi://` → QR; other text uses the engine's `detectInputKind` (loaded after first paint) for the chip label. Pictures: `decodeImageFile` first (lazy `lib/qr`); no QR → "What is this picture?" with four chips, default "Screenshot of a message". Audio → Voice, video → Media Lab, .apk → APK check, .eml → Email check.
+- **Routing** (`intake/route.ts`, pure, via `createHandoff`): text and message screenshots → `/scan?h=`; headers → `/modules/email-auth?h=`; payment screenshot → `/payment?h=`; photo or ID, video → `/media?h=`; audio → `/voice?h=`; QR → `/modules/qr-link?value=<payload>`; two or more → "Investigate everything" → `/case/new?h=` with texts joined and every file. The button says where it goes ("Opens Quick Scan", "One case file: every agent looks at all 3 items").
+- **Query parameters:** `?text=` and `?url=` prefill and start the check at once (source `extension`, `replace` navigation so Back does not loop); `?h=` puts a handoff back on the page. All taken once behind a ref.
+- **ScanPage** reads `?h=` (once, behind a ref): a text runs straight away, an image opens the screenshot flow; an unknown id leaves the page as before.
+- **Samples** (Sample data): the digital-arrest message and QR payload from `case-digital-arrest.json`, the kit's KYC screenshot, and a whole case of all three.
+- **Strings** in the `experience` namespace, en, hi, te, bn.
+- **Tests:** 63 new (1,012 total): detection table, file classes, QR-first images, kind choices, routing for every kind, case handoff, handoff ids found by `takeHandoff`, query prefill; page tests for text → /scan, headers → email, `?text=` and `?url=`, `?h=`, voice upload → /voice, payment screenshot → /payment, whole-case sample → /case/new, unsupported file; ScanPage with `?h=` (text, screenshot, unknown id).
+- Checked in Chromium: text → `/scan?h=` → the scan runs and opens `/scan/:id`; `?url=` the same; whole-case sample → `/case/new?h=`. No horizontal scroll at 360 and 1280 px, night and day, en and hi. `CheckPage` chunk 14 KB gzip; core bundle unchanged and within budget.
+
 ## In progress
 
 Plan for Phases 1–6 (times are hours from 00:00):
 
 1. ~~**Phase 1, 01–04: rebrand, navigation, frost, motion.**~~ Done (see above). Replace user-visible "Akshi" in the four base locales, `packages/content` (FAQ in four languages, as A asked), components, `index.html` (`transformIndexHtml` from BRAND) and the PWA manifest; refine `Logo.tsx`; regenerate `public/icons` with Playwright. Shell: primary items Check, Cases, Media Lab, Voice, Rehearsal, Network, Learn menu, SOS; Modules menu with registry items; mobile bar Check, Cases, Rehearsal, More. `--frost` token in both themes. `features/experience/ui/`: route transition, MagneticButton, NumberTicker, TiltCard, all tier- and reduced-motion-aware. Fix the duplicate-key bug in `ReasonList` and `HighlightedText` (index in key).
-2. **Phase 2, 04–07: unified intake `/check`.** Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
+2. ~~**Phase 2, 04–07: unified intake `/check`.**~~ Done (see above). Drop zone, paste, camera/QR, 90-second recorder, upload; detection per §3; routing through `createHandoff`; `?text=`, `?url=`, `?h=`; ScanPage reads `?h=`; sample chips and privacy line.
 3. **Phase 3, 07–11: rehearsal.** `scenarios.ts` (6 × 4 languages), `api/rehearsal.ts` with helpers in `api/_lib/b/`, give-in rule check, chat UI, pressure meter, debrief, `db.rehearsals`, scripted "Offline practice" fallback.
 4. **Phase 4, 11–14.5: Three.js landing.** Scroll story with R3F hero behind an idle dynamic import; poster first; nothing from three in the initial chunks; heavy chunks added to the PWA `globIgnores`.
 5. **Phase 5, 14.5–17.5: 3D network `/graph`.** graphology build from scans, cases (fixtures as seed) and campaign samples; Louvain and PageRank; react-force-graph-3d lazy, 2D fallback; `?case=` focus.
@@ -54,9 +67,14 @@ Risks:
 
 ## Decisions
 
+- "Something else" pictures go to a new Case File (`/case/new?h=`), where every agent looks at them; the spec does not name a target.
+- Voice notes recorded on /check are audio/webm (Chrome, Edge) or audio/mp4 (Safari); C's transcribe API accepts webm, ogg, wav and mpeg (SPEC §7.3), so mp4 from Safari may need converting on C's side.
 - Kept storage keys, the Dexie name, cache names and the BroadcastChannel name (`akshi-*`): they are never shown, and renaming them would wipe saved settings and history.
 - "Network" in the main bar is the 3D network (`/graph`); the kit's taxonomy page (`/network`) is "Scam taxonomy" in the Learn menu (`nav.taxonomy`).
 - hi and bn "Modules" renamed to "टूल" and "টুল": the old words were almost the same as the new "Check" label beside them.
 - Local setup: the workspace folder was an unversioned copy of the first commit (1d6580b) with no local changes, so it was turned into the clone in place rather than cloning beside it.
 
 ## Requests
+
+- C: `/check` records voice notes as `audio/webm;codecs=opus` in Chrome and Edge, and `audio/mp4` in Safari. `POST /api/transcribe` lists webm, ogg, wav and mpeg; please accept `audio/mp4` too, or tell me and I will skip recording on Safari.
+- A: `/case/new?h=` gets `{ text?, files?, source: 'intake' }`; with several texts they are joined with a blank line. `/modules/email-auth?h=` gets either `text` (pasted headers) or one `.eml` file; `/modules/apk?h=` one file.
