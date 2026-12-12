@@ -4,19 +4,18 @@ import { Drama, HeartHandshake, Orbit, ScanSearch } from 'lucide-react';
 import type { FeatureNavItem } from '../types';
 
 // Owned by Laptop B. One lazy chunk per page; this file loads with the first page, so keep it light.
-const Placeholder = lazy(() => import('./pages/Placeholder'));
 const CheckPage = lazy(() => import('./pages/CheckPage'));
 const RehearsalListPage = lazy(() => import('./pages/RehearsalListPage'));
 const RehearsalSessionPage = lazy(() => import('./pages/RehearsalSessionPage'));
 const GraphPage = lazy(() => import('./pages/GraphPage'));
-const soon = (navKey: string) => createElement(Placeholder, { navKey });
+const GuardianPage = lazy(() => import('./pages/GuardianPage'));
 
 export const routes: RouteObject[] = [
   { path: 'check', element: createElement(CheckPage) },
   { path: 'rehearsal', element: createElement(RehearsalListPage) },
   { path: 'rehearsal/:id', element: createElement(RehearsalSessionPage) },
   { path: 'graph', element: createElement(GraphPage) },
-  { path: 'guardian', element: soon('guardian') },
+  { path: 'guardian', element: createElement(GuardianPage) },
 ];
 
 export const nav: FeatureNavItem[] = [

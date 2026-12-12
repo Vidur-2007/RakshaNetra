@@ -295,5 +295,63 @@
       "openScan": "Open check",
       "openCase": "Open case"
     }
+  },
+  "guardian": {
+    "title": "Family guardian",
+    "titleA": "Pause, and",
+    "titleEm": "ask family.",
+    "sub": "Scammers win when you act alone and fast. Agree on a family word, pick one person to ask, and make asking one tap away.",
+    "cancel": "Cancel",
+    "copied": "Copied",
+    "safeWord": {
+      "title": "Family safe word",
+      "sub": "A word only your family knows. If a \"relative\" calls in trouble and cannot say it, hang up. Stored only on this device; it is never sent anywhere.",
+      "label": "Safe word",
+      "placeholder": "Something easy to remember, hard to guess",
+      "save": "Save word",
+      "current": "Your safe word",
+      "hidden": "Hidden",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "change": "Change",
+      "remove": "Remove",
+      "failed": "The word could not be saved on this device."
+    },
+    "contact": {
+      "title": "Guardian contact",
+      "sub": "The person you ask before paying anyone you are unsure about. Also used by Settings and SOS.",
+      "name": "Name",
+      "phone": "Phone number",
+      "save": "Save contact",
+      "saved": "Saved",
+      "invalid": "Enter a phone number with at least 6 digits."
+    },
+    "pause": {
+      "title": "Pause and ask",
+      "sub": "One tap opens WhatsApp with this message to your guardian. It never includes your safe word."
+    },
+    "pauseMessage": "Hi {{name}}, someone is asking me to pay money or share a code right now. Before I do anything, can you call me?",
+    "pauseMessageNoName": "Hi, someone is asking me to pay money or share a code right now. Before I do anything, can you call me?",
+    "pauseAsk": "Ask {{name}} first",
+    "pauseSetUp": "Set up someone to ask",
+    "copyMessage": "Copy message",
+    "elder": {
+      "title": "Link for an older relative",
+      "sub": "Opens {{app}} in Elder mode: large text, one step at a time, verdicts read aloud.",
+      "label": "Elder mode link",
+      "copy": "Copy link"
+    }
+  },
+  "prep": {
+    "title": "Preparedness",
+    "sub": "How ready you are to handle a scam attempt, from steps you have taken on this device.",
+    "done": "Done",
+    "step": {
+      "guardianContact": "Choose someone to ask",
+      "safeWord": "Set a family safe word",
+      "rehearsalEscaped": "Get away in a scam rehearsal",
+      "checkDone": "Check a suspicious message",
+      "blocklistUsed": "Block a scam number or UPI ID"
+    }
   }
 }
