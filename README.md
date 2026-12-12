@@ -19,7 +19,7 @@
 ![Tests](https://img.shields.io/badge/Tests-1%2C933%20passing-brightgreen)
 ![Cost](<https://img.shields.io/badge/Cost-%E2%82%B90%20(free%20tiers%20only)-brightgreen>)
 
-![RakshaNetra landing page: "Check it before it costs you." over a wireframe shield, with the name in Latin, Devanagari, Telugu and Bengali scripts](docs/readme/landing.jpg)
+![RakshaNetra landing page: "Check it before it costs you." over a wireframe shield, with the name in Latin, Devanagari, Telugu and Bengali scripts, in the night theme](docs/readme/dark-landing.jpg)
 
 _The landing page. The 3D shield loads after the first paint, and never on low-end devices or with reduced motion._
 
@@ -631,14 +631,10 @@ All screenshots are of the merged production build (`vite preview` with the loca
 
 ### Night theme
 
-|                                                                                                                                                                    |                                                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Landing page in the night theme: "Check it before it costs you." over the wireframe shield](docs/readme/dark-landing.jpg) **Landing**                            | ![The sample digital-arrest case in the night theme: Scam 100, critical risk, the summary and what you can do](docs/readme/dark-case.jpg) **The sample case: Scam 100** |
-| ![Payment screenshot report in the night theme: Problems found, the 11-digit reference fails](docs/readme/dark-payment.jpg) **Payment screenshot: Problems found** | ![Media Lab in the night theme: Some concerns, no metadata, parts of the image compress differently](docs/readme/dark-media.jpg) **Media Lab: the edited-photo sample** |
-
-![3D scam network in the night theme, framing the sample case's cluster](docs/readme/dark-graph.jpg)
-
-**3D scam network: the sample case's cluster, glowing on the night background.**
+|                                                                                                                                                                         |                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![The sample digital-arrest case in the night theme: Scam 100, critical risk, the summary and what you can do](docs/readme/dark-case.jpg) **The sample case: Scam 100** | ![Payment screenshot report in the night theme: Problems found, the 11-digit reference fails](docs/readme/dark-payment.jpg) **Payment screenshot: Problems found** |
+| ![Media Lab in the night theme: Some concerns, no metadata, parts of the image compress differently](docs/readme/dark-media.jpg) **Media Lab: the edited-photo sample** | ![3D scam network in the night theme, framing the sample case's cluster](docs/readme/dark-graph.jpg) **3D scam network: the sample case's cluster**                |
 
 <table>
   <tr>
