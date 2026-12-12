@@ -1,41 +1,65 @@
+import { BRAND } from '@akshi/contracts/brand';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cn } from '@/lib/utils';
+import { EYE_PATH, SHIELD_PATH } from './logoPaths';
 
-/** Eye inside a shield. */
+/**
+ * The protecting eye: an eye inside a shield with a thin frost edge. Colours come from the theme
+ * (--brand, --frost, --surface), so it works on night, day and the share cards.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" aria-hidden className={cn('size-8', className)}>
       <path
-        d="M16 2.5 4.5 6.8v8.4c0 7 4.9 12.4 11.5 14.3 6.6-1.9 11.5-7.3 11.5-14.3V6.8L16 2.5Z"
+        d={SHIELD_PATH}
         fill="var(--surface)"
         stroke="var(--brand)"
-        strokeWidth="2"
+        strokeWidth="1.9"
         strokeLinejoin="round"
       />
+      {/* frost inner edge */}
       <path
-        d="M8.6 16c2-3.3 4.5-5 7.4-5s5.4 1.7 7.4 5c-2 3.3-4.5 5-7.4 5s-5.4-1.7-7.4-5Z"
-        stroke="var(--brand)"
-        strokeWidth="1.8"
+        d={SHIELD_PATH}
+        transform="translate(16 16) scale(0.86) translate(-16 -16)"
+        stroke="var(--frost, #cfe9ff)"
+        strokeOpacity="0.45"
+        strokeWidth="0.75"
         strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
       />
-      <circle cx="16" cy="16" r="2.4" fill="var(--brand)" />
+      <path d={EYE_PATH} stroke="var(--brand)" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="16" cy="16.1" r="3.3" stroke="var(--brand)" strokeWidth="1.1" />
+      <circle cx="16" cy="16.1" r="1.6" fill="var(--brand)" />
+      <circle cx="17.25" cy="14.85" r="0.65" fill="var(--frost, #cfe9ff)" />
     </svg>
   );
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({
+  compact = false,
+  wordmarkClassName,
+}: {
+  compact?: boolean;
+  /** extra classes for the wordmark, e.g. to show it only on wide screens */
+  wordmarkClassName?: string;
+}) {
   const { t } = useTranslation();
   return (
     <Link
       to="/"
       aria-label={t('app.logoLabel')}
-      className="flex min-h-tap min-w-0 shrink items-center gap-2.5 rounded-chip pr-2 outline-none focus-visible:outline-2 focus-visible:outline-brand"
+      className="group flex min-h-tap min-w-0 shrink items-center gap-2.5 rounded-chip pr-2 outline-none focus-visible:outline-2 focus-visible:outline-brand"
     >
-      <LogoMark />
+      <LogoMark className="transition-[filter] duration-300 group-hover:drop-shadow-[0_0_10px_var(--frost-glow)]" />
       {!compact && (
-        <span className="truncate font-serif text-[1.6rem] leading-none tracking-[0.04em] whitespace-nowrap">
-          {t('app.name')}
+        <span
+          className={cn(
+            'truncate font-serif text-[1.6rem] leading-none tracking-[0.02em] whitespace-nowrap',
+            wordmarkClassName,
+          )}
+        >
+          {BRAND.name}
         </span>
       )}
     </Link>
