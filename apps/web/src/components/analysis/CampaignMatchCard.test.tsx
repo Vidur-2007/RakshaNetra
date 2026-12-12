@@ -6,6 +6,7 @@ import type { CampaignMatch } from '@/lib/campaignMatch';
 import { categoryText } from '@/lib/engine';
 import { initI18n } from '@/lib/i18n';
 import { CampaignMatchCard } from './CampaignMatchCard';
+import { withApp } from '@/test/brand';
 
 beforeAll(async () => {
   await initI18n();
@@ -37,7 +38,7 @@ describe('CampaignMatchCard', () => {
     expect(screen.getByText('113')).toBeTruthy();
     const kind = categoryText('fake_kyc', 'en').name;
     expect(
-      screen.getByText(en.campaign.count.replace('{{kind}}', kind).replace('{{langs}}', '4')),
+      screen.getByText(withApp(en.campaign.count.replace('{{kind}}', kind).replace('{{langs}}', '4'))),
     ).toBeTruthy();
     expect(
       screen.getByText(en.campaign.shares.replace('{{campaign}}', en.campaigns['kyc-block-wave'])),
@@ -52,7 +53,7 @@ describe('CampaignMatchCard', () => {
     const link = screen.getByRole('link', { name: en.campaign.seeNetwork });
     expect(link.getAttribute('href')).toBe('/network?category=fake_kyc');
     // always labelled as sample data, never as reports
-    expect(screen.getByText(en.campaign.sample)).toBeTruthy();
+    expect(screen.getByText(withApp(en.campaign.sample))).toBeTruthy();
     expect(screen.queryByText(/reported/i)).toBeNull();
   });
 

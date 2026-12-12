@@ -27,14 +27,14 @@ export default function TopMenu({
       <DropdownMenuTrigger
         className={cn(
           linkBase,
-          'data-[state=open]:bg-overlay/8 data-[state=open]:text-text',
+          'px-2 whitespace-nowrap xl:px-3.5 data-[state=open]:bg-overlay/8 data-[state=open]:text-text',
           active ? 'bg-overlay/8 text-text' : 'text-text-2 hover:text-text',
         )}
       >
         {label}
         <ChevronDown className="size-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-80">
+      <DropdownMenuContent align="center" className="w-80">
         {items.map((item) => (
           <DropdownMenuItem key={item.to} asChild>
             <Link to={item.to}>

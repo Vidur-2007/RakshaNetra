@@ -62,6 +62,14 @@ export function AppShell() {
             !online && 'pt-12',
           )}
         >
+          {/* Frost layer (SPEC_B_EXPERIENCE.md §2.2): a quiet cold light at the top of every page.
+              Transparent on low tier (--frost-glow), so it costs nothing there. */}
+          {!takeover && (
+            <div
+              aria-hidden
+              className="frost-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-no-repeat"
+            />
+          )}
           {/* Route change: outgoing fades and moves up 8px, incoming fades in (§4.1).
               Straight after a scan the incoming page skips its fade, so the shared
               "scan-card" morph carries the transition instead. */}

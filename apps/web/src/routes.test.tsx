@@ -7,6 +7,7 @@ import { useAppStore } from '@/lib/store';
 import { FEATURE_NAV, FEATURE_ROUTES } from '@/features/registry';
 import { ALL_DESTINATIONS } from '@/components/shell/nav';
 import { ROUTE_PATHS, routes } from './routes';
+import { withApp } from '@/test/brand';
 
 const TITLE: Record<string, string> = {
   '/scan': en.page.scan.title,
@@ -75,7 +76,7 @@ describe('routes', () => {
     const router = createMemoryRouter(routes, { initialEntries: [path] });
     render(<RouterProvider router={router} />);
     const h1 = await screen.findByRole('heading', { level: 1 }, { timeout: 4000 });
-    expect(h1.textContent).toContain(title);
+    expect(h1.textContent).toContain(withApp(title));
     if (path.startsWith('/sos')) {
       // emergency help is a full-screen takeover: no navigation chrome (§5.9)
       expect(screen.queryAllByRole('navigation')).toHaveLength(0);

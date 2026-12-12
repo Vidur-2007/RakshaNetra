@@ -10,6 +10,7 @@ import type { FeedbackRecord } from '@/lib/db';
 import { initI18n } from '@/lib/i18n';
 import en from '@/locales/en.json';
 import { FeedbackBar } from './FeedbackBar';
+import { withApp } from '@/test/brand';
 
 const store = new Map<string, FeedbackRecord>();
 vi.mock('@/lib/db', async (orig) => ({
@@ -39,7 +40,7 @@ describe('FeedbackBar', () => {
   it('keeps the answer with the check and can take it back', async () => {
     show('scam', 'c1');
     fireEvent.click(await screen.findByRole('button', { name: en.feedback.scam }));
-    expect(await screen.findByText(new RegExp(en.feedback.agreed))).toBeTruthy();
+    expect(await screen.findByText(new RegExp(withApp(en.feedback.agreed)))).toBeTruthy();
     expect(store.get('c1')).toMatchObject({ label: 'scam', verdict: 'scam', kind: 'message' });
 
     fireEvent.click(screen.getByRole('button', { name: en.feedback.change }));
@@ -65,6 +66,6 @@ describe('FeedbackBar', () => {
       kind: 'message',
     });
     show('suspicious', 'c3');
-    expect(await screen.findByText(new RegExp(en.feedback.falseAlarm))).toBeTruthy();
+    expect(await screen.findByText(new RegExp(withApp(en.feedback.falseAlarm)))).toBeTruthy();
   });
 });

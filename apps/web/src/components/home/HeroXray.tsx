@@ -7,11 +7,14 @@ import { LiveRiskMeter, useLiveScore } from '@/components/landing/LiveRiskMeter'
 import { useScan } from '@/components/scan/useScan';
 import { buttonVariants } from '@/components/ui/button';
 import type { AnalysisResult } from '@/lib/engine';
+import { brandParts } from '@/lib/brand';
 import { useEngine } from '@/lib/engineLoader';
 import { MAX_INPUT } from '@/lib/scan';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { RiseText } from './RiseText';
+
+const [GIANT_HEAD, GIANT_TAIL] = brandParts();
 
 /** The bundled fake-KYC sample, analysed for real so the highlights and score are the engine's. */
 const SAMPLE_ID = 'sample-fake-kyc';
@@ -249,7 +252,8 @@ export function HeroXray({
         <div className="bg-night" />
         <div className="stage">
           <div className="giant" aria-hidden>
-            Rak<em>shak</em>
+            {GIANT_HEAD}
+            <em>{GIANT_TAIL}</em>
           </div>
           <div className="glow" />
           {sample && (

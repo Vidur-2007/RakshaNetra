@@ -1,8 +1,8 @@
 /*
- * Akshi Rakshak design tokens (SPEC_B_WEB.md §3.1, restyled 2026-11-20).
+ * Design tokens (SPEC_B_WEB.md §3.1, restyled 2026-11-20).
  *
  * Two themes, set on <html data-theme="night|day"> (lib/theme.ts; index.html sets it before the
- * first paint): near-black by night, cool paper by day. Cyan is Akshi; red, amber and green appear
+ * first paint): near-black by night, cool paper by day. Cyan is the brand light; frost (--frost) is its cold secondary light for glows and scan lines; red, amber and green appear
  * only when they mean a risk level. Every text colour below meets WCAG AA (4.5:1) on --bg,
  * --surface and --surface-2 of its own theme.
  */
@@ -40,6 +40,14 @@ html[data-theme='night'] {
   --risk-warn: #f5a524; /* suspicious */
   --risk-scam: #ff3b5c; /* scam: text, strokes and dots (5.8:1) */
   --risk-scam-solid: #d91f45; /* scam fill behind white text (4.96:1) */
+
+  /* frost (SnowCode "Code in the cold"): a cold blue-white secondary light, never text */
+  --frost: #cfe9ff;
+  --frost-soft: rgb(207 233 255 / 0.07);
+  --frost-line: rgb(207 233 255 / 0.22);
+  --frost-glow: rgb(160 214 255 / 0.16);
+  --glass-hero: rgba(16, 24, 36, 0.62);
+  --glass-hero-blur: 24px;
 }
 
 html[data-theme='day'] {
@@ -68,10 +76,16 @@ html[data-theme='day'] {
   --risk-warn: #9a5200;
   --risk-scam: #c8193c;
   --risk-scam-solid: #c8193c; /* white on it: 5.7:1 */
+
+  --frost: #7fb2dc;
+  --frost-soft: rgb(79 140 196 / 0.07);
+  --frost-line: rgb(60 120 178 / 0.22);
+  --frost-glow: rgb(111 170 226 / 0.2);
+  --glass-hero: rgba(255, 255, 255, 0.66);
 }
 
 :root {
-  /* Akshi cyan as light, in both themes: glows, the shield, scanning lines (never text on paper) */
+  /* Brand cyan as light, in both themes: glows, the shield, scanning lines (never text on paper) */
   --cyan: #3de0ff;
   --red: #ff3b5c;
 
@@ -83,6 +97,7 @@ html[data-theme='day'] {
   --glow-warn: 0 0 var(--glow-blur-sm) rgb(245 165 36 / var(--glow-opacity));
   --glow-scam: 0 0 var(--glow-blur-lg) rgb(255 59 92 / var(--glow-opacity));
   --glow-brand: 0 0 var(--glow-blur-lg) rgb(61 224 255 / var(--glow-opacity));
+  --glow-frost: 0 0 var(--glow-blur-lg) var(--frost-glow);
 
   /* radius: chips / cards / sheets; buttons are pills (999px) */
   --radius-chip: 12px;
@@ -117,6 +132,8 @@ html.elder {
   --tap: 56px;
   --glass: var(--surface);
   --glass-blur: 0px;
+  --glass-hero: var(--surface);
+  --glass-hero-blur: 0px;
   --glass-border: rgba(255, 255, 255, 0.18);
   --text-2: #b4ada2;
 }
@@ -129,4 +146,7 @@ html.elder[data-theme='day'] {
 html.tier-low {
   --glass: var(--surface-2);
   --glass-blur: 0px;
+  --glass-hero: var(--surface-2);
+  --glass-hero-blur: 0px;
+  --frost-glow: transparent;
 }

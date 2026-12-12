@@ -1,3 +1,4 @@
+import { BRAND } from '@akshi/contracts/brand';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { safeLocalStorage } from '@/lib/safeStorage';
@@ -5,9 +6,12 @@ import { useAppStore } from '@/lib/store';
 
 const SEEN_KEY = 'akshi-intro-seen';
 const DURATION_MS = 3200;
+const LETTERS = [...BRAND.name.toUpperCase()];
+/** All letters are in by about 2 s whatever the length of the name (the loader lasts 3.2 s). */
+const LETTER_GAP_S = Math.min(0.36, 1.8 / Math.max(1, LETTERS.length));
 
 /**
- * Whether to play the "AKSHI" intro: first visit only, never with reduced motion or in Elder
+ * Whether to play the name intro: first visit only, never with reduced motion or in Elder
  * mode, never in recording / tour / simple links, and never under browser automation (tests).
  */
 export function shouldPlayIntro(search = typeof location === 'undefined' ? '' : location.search) {
@@ -22,7 +26,7 @@ export function shouldPlayIntro(search = typeof location === 'undefined' ? '' : 
   return !/[?&](demo|simple|start)=/.test(search);
 }
 
-/** The design's loader: AKSHI letter by letter, a cyan bar and a counter, then it lifts away. */
+/** The design's loader: the product name letter by letter, a cyan bar and a counter, then it lifts away. */
 export function IntroLoader() {
   const { t } = useTranslation();
   const elder = useAppStore((s) => s.elderMode);
@@ -57,8 +61,8 @@ export function IntroLoader() {
     <div className="home-loader" aria-hidden>
       <div className="word">
         <span>
-          {'AKSHI'.split('').map((l, i) => (
-            <span key={i} className="l" style={{ animationDelay: `${0.25 + i * 0.36}s` }}>
+          {LETTERS.map((l, i) => (
+            <span key={i} className="l" style={{ animationDelay: `${0.25 + i * LETTER_GAP_S}s` }}>
               {l}
             </span>
           ))}

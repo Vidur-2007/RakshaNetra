@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { BRAND } from '../../packages/contracts/src/brand';
@@ -32,8 +32,31 @@ const CHUNKS: [RegExp, string][] = [
   [/packages\/model\/model\/.+\.json$/, 'model'],
 ];
 
+/** index.html text that names the product, filled from BRAND (the only place the name is written). */
+const BRAND_HTML: Record<string, string> = {
+  __BRAND_NAME__: BRAND.name,
+  __BRAND_TITLE__: `${BRAND.name} — ${BRAND.tagline}`,
+  __BRAND_DESCRIPTION__: `${BRAND.name} checks messages, links, screenshots, photos, voice notes and QR codes for scam signs, on your device first.`,
+};
+
+function brandHtml(): Plugin {
+  return {
+    name: 'brand-html',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        Object.entries(BRAND_HTML).reduce((out, [token, value]) => out.replaceAll(token, escapeHtml(value)), html),
+    },
+  };
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 export default defineConfig({
   plugins: [
+    brandHtml(),
     react(),
     tailwindcss(),
     viteStaticCopy({

@@ -1,10 +1,10 @@
 {
   "app": {
-    "name": "Akshi Rakshak",
+    "name": "{{app}}",
     "tagline": "Scan Anything. Stop Fraud Before It Happens.",
     "subhead": "Paste a message, link, UPI ID or QR code. We check it for scam signs right here on your device.",
     "skipToContent": "Skip to content",
-    "logoLabel": "Akshi Rakshak home"
+    "logoLabel": "{{app}} home"
   },
   "nav": {
     "main": "Main",
@@ -21,7 +21,7 @@
     "transactions": "Transactions",
     "qrLink": "QR & links",
     "dojo": "Scam Dojo",
-    "ask": "Ask Akshi",
+    "ask": "Ask {{app}}",
     "proof": "Proof",
     "sos": "Emergency help",
     "sosShort": "SOS",
@@ -35,7 +35,8 @@
     "graph": "3D scam network",
     "guardian": "Family guardian",
     "emailAuth": "Email check",
-    "apk": "APK check"
+    "apk": "APK check",
+    "taxonomy": "Scam taxonomy"
   },
   "navDesc": {
     "collect": "Someone asked you for money on UPI",
@@ -54,7 +55,11 @@
     "graph": "How phone numbers, UPI IDs and websites connect",
     "guardian": "Set a family word and a person to ask before you pay",
     "emailAuth": "Find out if an email really came from its sender",
-    "apk": "See what an app file asks permission to do"
+    "apk": "See what an app file asks permission to do",
+    "taxonomy": "Every kind of scam and the lever it pulls",
+    "scan": "Paste a message, link or UPI ID",
+    "dashboard": "Your checks and blocklist on this device",
+    "home": "The start page"
   },
   "shell": {
     "sosPill": "I think I'm being scammed",
@@ -65,7 +70,8 @@
     "moreTitle": "More",
     "close": "Close",
     "search": "Search",
-    "openPalette": "Open the command palette"
+    "openPalette": "Open the command palette",
+    "primary": "Check and investigate"
   },
   "palette": {
     "title": "Command palette",
@@ -164,7 +170,7 @@
       "body": "A scripted scam chat. Pick your replies and see which red flags you caught."
     },
     "ask": {
-      "title": "Ask Akshi",
+      "title": "Ask {{app}}",
       "body": "Questions about scams, UPI and what to do next. Works offline."
     },
     "proof": {
@@ -176,7 +182,7 @@
       "body": "Language, Elder mode, AI second opinion, voice, and the data stored on this device."
     },
     "shareTarget": {
-      "title": "Shared to Akshi",
+      "title": "Shared to {{app}}",
       "body": "Something you shared from another app, ready to scan."
     },
     "tour": {
@@ -288,12 +294,12 @@
     "copyFailed": "Could not copy. Select the text and copy it yourself.",
     "warnFamily": "Warn family",
     "warnCopied": "Warning copied. Paste it in your family chat.",
-    "warnText": "Warning: {{verdict}} ({{category}}). Red flags: {{flags}}. {{advice}} Checked with Akshi Rakshak.",
+    "warnText": "Warning: {{verdict}} ({{category}}). Red flags: {{flags}}. {{advice}} Checked with {{app}}.",
     "sos": "I need help now",
     "openAction": "Open",
     "rejectTitle": "Reject and block",
     "rejectSteps": "Open your UPI app → Requests → Decline. Never enter your PIN.",
-    "rejectNote": "Akshi Rakshak cannot block anything inside your UPI or SMS app. Block the sender there too.",
+    "rejectNote": "{{app}} cannot block anything inside your UPI or SMS app. Block the sender there too.",
     "blocklistTitle": "Add to my blocklist",
     "blocklistHint": "Future scans on this device will warn you if these appear again.",
     "blocklistAdd": "Add to blocklist",
@@ -319,7 +325,7 @@
     "loading": "Opening the result…"
   },
   "evidence": {
-    "heading": "Akshi Rakshak check — evidence",
+    "heading": "{{app}} check — evidence",
     "date": "Date and time",
     "channel": "Channel",
     "verdict": "Verdict",
@@ -509,7 +515,7 @@
     "title": "Complaint draft",
     "print": "Save as PDF",
     "back": "Back to emergency help",
-    "generated": "Prepared on {{date}} with Akshi Rakshak",
+    "generated": "Prepared on {{date}} with {{app}}",
     "notice": "This is a draft to help you file a complaint at cybercrime.gov.in or when you call 1930. It is not an official document.",
     "whatHappened": "What happened, in your words",
     "whatHappenedHint": "Write the date and time, who contacted you, what they said, and what you did.",
@@ -560,7 +566,7 @@
     "deleteBody": "Removes every saved check, screenshot, statement, blocklist entry and setting from this device. This cannot be undone.",
     "deleteConfirm": "Yes, delete everything",
     "cancel": "Cancel",
-    "storeFeedback": "\"Was Akshi right?\" answers"
+    "storeFeedback": "\"Was {{app}} right?\" answers"
   },
   "tx": {
     "upload": "Upload CSV",
@@ -710,14 +716,14 @@
     "placeholder": "Ask about scams, UPI or what to do",
     "send": "Ask",
     "suggested": "Try asking",
-    "offlineBadge": "Answered offline from Akshi’s guide",
+    "offlineBadge": "Answered offline from {{app}}’s guide",
     "aiBadge": "AI-assisted answer",
     "sources": "From the guide",
     "you": "You",
     "thinking": "Looking it up…",
-    "openPanel": "Ask Akshi",
+    "openPanel": "Ask {{app}}",
     "failed": "Could not answer that. For urgent help, call 1930.",
-    "intro": "Ask in your own words. Answers come from Akshi’s guide on this device, or from the AI if you turned on the AI second opinion."
+    "intro": "Ask in your own words. Answers come from {{app}}’s guide on this device, or from the AI if you turned on the AI second opinion."
   },
   "proof": {
     "placeholderTitle": "Placeholder numbers",
@@ -773,7 +779,7 @@
     "generated": "Report generated {{date}} · engine {{engine}} · model {{model}}",
     "notes": "Notes",
     "reliabilityTitle": "Do the risk numbers mean what they say?",
-    "reliabilityHint": "The held-out test messages, grouped by the risk Akshi gave them, and how many in each group really were scams. Measured, never tuned.",
+    "reliabilityHint": "The held-out test messages, grouped by the risk {{app}} gave them, and how many in each group really were scams. Measured, never tuned.",
     "bandScam": "Risk {{from}}–{{to}} · Scam",
     "bandSuspicious": "Risk {{from}}–{{to}} · Suspicious",
     "bandNone": "Risk {{from}}–{{to}} · No warning signs",
@@ -782,14 +788,14 @@
   },
   "share": {
     "button": "Share as image",
-    "checkedWith": "Checked with Akshi Rakshak",
+    "checkedWith": "Checked with {{app}}",
     "redFlags": "Red flags",
     "advice": "What to do",
     "preparing": "Preparing the image…",
     "downloaded": "Image saved. Send it to your family.",
     "failed": "Could not make the image.",
     "dojoTitle": "I practised spotting scams",
-    "practised": "Practised with Akshi Rakshak"
+    "practised": "Practised with {{app}}"
   },
   "tour": {
     "label": "Tour progress",
@@ -900,20 +906,20 @@
     "h1a": "Every message.",
     "h1b": "Seen",
     "h1bEm": "clearly.",
-    "sub": "Paste any SMS, link or UPI ID. Akshi checks it on your phone and tells you, in plain words, if it's a trap.",
+    "sub": "Paste any SMS, link or UPI ID. {{app}} checks it on your phone and tells you, in plain words, if it's a trap.",
     "how": "See how it works",
     "check": "Check a message",
     "closeCheck": "Close the check",
     "normal": "Normal view",
-    "akshi": "Akshi view",
-    "toAkshi": "Switch to Akshi view",
+    "akshi": "X-ray view",
+    "toAkshi": "Switch to X-ray view",
     "toNormal": "Switch to normal view",
     "heroFoot": "Sample message · checked on this device",
     "scroll": "Scroll",
-    "phoneLabel": "A phone showing a sample fake KYC SMS. In Akshi view the risky phrases are marked and the verdict is shown.",
+    "phoneLabel": "A phone showing a sample fake KYC SMS. In X-ray view the risky phrases are marked and the verdict is shown.",
     "smsFrom": "SMS · sample",
     "smsTime": "Today 9:12 pm",
-    "shieldSmall": "Akshi view · verdict on your device",
+    "shieldSmall": "X-ray view · verdict on your device",
     "shieldTitleA": "Paste it.",
     "shieldTitleB": "It answers.",
     "shieldBody": "Rules, a small on-device model and a careful look at every link read the message together. You get a clear verdict and what to do next. Text checks run on your phone, even offline.",
@@ -924,7 +930,7 @@
     "shieldOffLabel": "Switch the shield off",
     "deckTitle": "{{n}} tricks,",
     "deckTitleEm": "caught",
-    "deckSub": "Common scams in India, the kind Akshi is built to flag. Flick through them.",
+    "deckSub": "Common scams in India, the kind {{app}} is built to flag. Flick through them.",
     "deckOff": "Shield off",
     "deckOn": "Shield on",
     "deckToOn": "Turn the shield on for all patterns",
@@ -954,7 +960,7 @@
     "ann3Sub": "Banks never ask this way",
     "ann4": "Personal number",
     "ann4Sub": "Not an official helpline",
-    "flowTitle": "How Akshi decides",
+    "flowTitle": "How {{app}} decides",
     "flow1": "Your message",
     "flow1Sub": "SMS, chat, link, UPI ID or screenshot",
     "flow2": "Rules",
@@ -975,7 +981,7 @@
   },
   "intro": {
     "label": "Intro animation",
-    "hud": "Akshi intro",
+    "hud": "{{app}} intro",
     "skip": "Skip intro →",
     "hint": "Scroll to begin",
     "drag": "Drag or scroll",
@@ -984,13 +990,13 @@
     "c2": "A few of them are",
     "c2Em": "traps.",
     "c2Sub": "Fake KYC · refund requests · digital arrest",
-    "c3": "Akshi sees them",
+    "c3": "{{app}} sees them",
     "c3Em": "first.",
     "c3Sub": "Checked on your phone · works offline"
   },
   "replay": {
     "title": "Scam replay",
-    "sub": "How this scam would play out, step by step. Built only from what Akshi found in this message.",
+    "sub": "How this scam would play out, step by step. Built only from what {{app}} found in this message.",
     "play": "Replay",
     "step": "Step {{n}}",
     "stage": {
@@ -999,7 +1005,7 @@
       "compromise": "The trap",
       "extraction": "The demand"
     },
-    "shield": "Akshi warned you here",
+    "shield": "{{app}} warned you here",
     "shieldSub": "Before you open, share or pay anything.",
     "goalLead": "What they want next",
     "goal": {
@@ -1011,14 +1017,14 @@
   },
   "campaign": {
     "title": "You're not the only one",
-    "count": "messages like this ({{kind}}) in Akshi's sample dataset, in {{langs}} languages",
+    "count": "messages like this ({{kind}}) in {{app}}'s sample dataset, in {{langs}} languages",
     "shares": "This message shares these details with the “{{campaign}}” campaign:",
     "looksLike": "It looks like the “{{campaign}}” campaign.",
     "knownKind": "It looks like a known kind of scam: {{kind}}.",
     "sharedLabel": "Details shared with the campaign",
     "closest": "Closest example in the dataset",
     "seeNetwork": "See it on the network",
-    "sample": "Sample data: synthetic messages made to test Akshi, not real reports."
+    "sample": "Sample data: synthetic messages made to test {{app}}, not real reports."
   },
   "campaigns": {
     "kyc-block-wave": "KYC block wave",
@@ -1070,7 +1076,7 @@
     "searchPlaceholder": "Find a trick or message",
     "searchLabel": "Search the taxonomy",
     "check": "Check a message",
-    "note": "Sample messages from Akshi's synthetic dataset · not real senders",
+    "note": "Sample messages from {{app}}'s synthetic dataset · not real senders",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Show everything",
@@ -1080,10 +1086,10 @@
     "canvas": "A taxonomy of scams: four levers at the centre, kinds of scam and the channels they use around them, and sample scam messages at the edge. The list below has every message.",
     "details": "Message details",
     "close": "Close",
-    "sampleFrom": "Sample message from Akshi's synthetic dataset",
+    "sampleFrom": "Sample message from {{app}}'s synthetic dataset",
     "checking": "Checking…",
-    "verdictLine": "Akshi's check of this message · risk {{risk}}",
-    "found": "What Akshi found",
+    "verdictLine": "{{app}}'s check of this message · risk {{risk}}",
+    "found": "What {{app}} found",
     "noneFound": "No warning signs in this one.",
     "spot": "How to spot it",
     "checkLike": "Check one like it",
@@ -1110,7 +1116,7 @@
       "sample": "Sample"
     },
     "sumTitle": "Scam taxonomy",
-    "sumBody": "Every kind of scam in Akshi's dataset, the lever it pulls, and how it reaches people.",
+    "sumBody": "Every kind of scam in {{app}}'s dataset, the lever it pulls, and how it reaches people.",
     "statKinds": "kinds of scam",
     "statMessages": "scam messages in the dataset",
     "statYours": "of your checks",
@@ -1129,12 +1135,12 @@
   },
   "links": {
     "title": "Linked to scams",
-    "hint": "These payments involve UPI IDs or numbers that also appear in scams you checked, on your blocklist or in Akshi's sample scam data.",
+    "hint": "These payments involve UPI IDs or numbers that also appear in scams you checked, on your blocklist or in {{app}}'s sample scam data.",
     "fromCheck": "In a message you checked on {{date}} · {{verdict}} {{risk}}",
     "fromCollect": "In a collect request you checked on {{date}} · {{verdict}} {{risk}}",
     "blocklist": "On your blocklist",
-    "sample": "In Akshi's sample scam data",
-    "sampleCampaign": "In Akshi's sample scam data · {{campaign}}",
+    "sample": "In {{app}}'s sample scam data",
+    "sampleCampaign": "In {{app}}'s sample scam data · {{campaign}}",
     "adviceDebit": "If you were tricked into this payment, call 1930 now and report it at cybercrime.gov.in. The sooner you report, the better the chance of stopping the money.",
     "adviceCredit": "Money from a scam-linked account: do not send it back yourself, even if they ask. Ask your bank to handle any reversal.",
     "block": "Block this",
@@ -1180,24 +1186,32 @@
     "note": "An unusual pattern compared with your own payments, not proof of fraud. Check it if you don't recognise it."
   },
   "feedback": {
-    "title": "Was Akshi right?",
+    "title": "Was {{app}} right?",
     "scam": "This is a scam",
     "legit": "This looks legitimate",
-    "privacy": "Your answer stays on this phone. It does not change Akshi's checks.",
+    "privacy": "Your answer stays on this phone. It does not change {{app}}'s checks.",
     "savedScam": "Thanks: you marked this as a scam.",
     "savedLegit": "Thanks: you marked this as legitimate.",
-    "agreed": "Akshi agreed.",
-    "missed": "Akshi found no warning signs here, so this helps us find what we missed. If money left your account, call 1930 now.",
-    "falseAlarm": "Akshi flagged it, so this helps us find false alarms.",
+    "agreed": "{{app}} agreed.",
+    "missed": "{{app}} found no warning signs here, so this helps us find what we missed. If money left your account, call 1930 now.",
+    "falseAlarm": "{{app}} flagged it, so this helps us find false alarms.",
     "change": "Change my answer",
     "settingsTitle": "Your feedback",
-    "settingsHint": "Your \"Was Akshi right?\" answers. They stay on this phone and never change a check.",
-    "none": "No answers yet. After a check, tell Akshi whether it was right.",
+    "settingsHint": "Your \"Was {{app}} right?\" answers. They stay on this phone and never change a check.",
+    "none": "No answers yet. After a check, tell {{app}} whether it was right.",
     "statTotal": "Answers",
-    "statAgreed": "Akshi agreed",
+    "statAgreed": "{{app}} agreed",
     "statFalseAlarms": "Possible false alarms",
     "statMisses": "Possible misses",
     "download": "Download labelled examples",
-    "downloadNote": "A JSON file with each message, your answer and what Akshi said. It includes your messages, so share it with care."
+    "downloadNote": "A JSON file with each message, your answer and what {{app}} said. It includes your messages, so share it with care."
+  },
+  "navShort": {
+    "check": "Check",
+    "case": "Cases",
+    "media": "Media Lab",
+    "voice": "Voice",
+    "rehearsal": "Rehearsal",
+    "graph": "Network"
   }
 }

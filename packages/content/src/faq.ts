@@ -1,11 +1,19 @@
+import { BRAND } from '@akshi/contracts/brand';
 import type { FaqItem, L10n } from '@akshi/contracts';
 
 type Four = [en: string, hi: string, te: string, bn: string];
-const l10n = ([en, hi, te, bn]: Four): L10n => ({ en, hi, te, bn });
-const item = (id: string, tags: string[], q: Four, a: Four): FaqItem => ({ id, tags, q: l10n(q), a: l10n(a) });
+/** The product name is written once, in packages/contracts/src/brand.ts; FAQ text says {{app}}. */
+const brand = (s: string): string => s.replaceAll('{{app}}', BRAND.name);
+const l10n = ([en, hi, te, bn]: Four): L10n => ({ en: brand(en), hi: brand(hi), te: brand(te), bn: brand(bn) });
+const item = (id: string, tags: string[], q: Four, a: Four): FaqItem => ({
+  id,
+  tags: tags.map((tag) => brand(tag).toLowerCase()),
+  q: l10n(q),
+  a: l10n(a),
+});
 
 /**
- * Answers for "Ask Akshi" (offline retrieval, SPEC.md M11.3) and the Learn pages. General guidance only, no
+ * Answers for "Ask" (offline retrieval, SPEC.md M11.3) and the Learn pages. General guidance only, no
  * statistics. Ids are stable: the engine's assistant and the web app refer to some of them.
  */
 export const FAQ: FaqItem[] = [
@@ -147,10 +155,10 @@ export const FAQ: FaqItem[] = [
       'লিঙ্ক ভুয়ো কি না কীভাবে বুঝব?',
     ],
     [
-      'Read the part just before the first single "/": that is the real site. Watch for a brand name with extra words (sbi-kyc-update), a misspelling (hdfcbenk), odd endings like .xyz, .top or .click, and shortened links. Paste the link into Akshi Rakshak to see each part explained.',
-      'पहले अकेले "/" से ठीक पहले वाला हिस्सा पढ़ें: असली साइट वही है। ध्यान दें: ब्रांड के नाम के साथ अतिरिक्त शब्द (sbi-kyc-update), गलत वर्तनी (hdfcbenk), .xyz, .top या .click जैसे अजीब अंत, और छोटे किए गए लिंक। लिंक को अक्षि रक्षक में पेस्ट करें, हर हिस्से का मतलब दिखेगा।',
-      'మొదటి ఒంటరి "/" కు ముందు ఉన్న భాగం చదవండి: అదే అసలు సైట్. బ్రాండ్ పేరుతో అదనపు పదాలు (sbi-kyc-update), తప్పు స్పెల్లింగ్ (hdfcbenk), .xyz, .top లేదా .click వంటి వింత ముగింపులు, చిన్నగా చేసిన లింక్‌లను గమనించండి. లింక్‌ను అక్షి రక్షక్‌లో పేస్ట్ చేస్తే ప్రతి భాగం వివరంగా కనిపిస్తుంది.',
-      'প্রথম একক "/"-এর ঠিক আগের অংশটা পড়ুন: আসল সাইট সেটাই। খেয়াল রাখুন: ব্র্যান্ডের নামের সঙ্গে বাড়তি শব্দ (sbi-kyc-update), ভুল বানান (hdfcbenk), .xyz, .top বা .click-এর মতো অদ্ভুত শেষাংশ, আর ছোট করা লিঙ্ক। লিঙ্কটা অক্ষি রক্ষকে পেস্ট করলে প্রতিটা অংশের ব্যাখ্যা দেখতে পাবেন।',
+      'Read the part just before the first single "/": that is the real site. Watch for a brand name with extra words (sbi-kyc-update), a misspelling (hdfcbenk), odd endings like .xyz, .top or .click, and shortened links. Paste the link into {{app}} to see each part explained.',
+      'पहले अकेले "/" से ठीक पहले वाला हिस्सा पढ़ें: असली साइट वही है। ध्यान दें: ब्रांड के नाम के साथ अतिरिक्त शब्द (sbi-kyc-update), गलत वर्तनी (hdfcbenk), .xyz, .top या .click जैसे अजीब अंत, और छोटे किए गए लिंक। लिंक को {{app}} में पेस्ट करें, हर हिस्से का मतलब दिखेगा।',
+      'మొదటి ఒంటరి "/" కు ముందు ఉన్న భాగం చదవండి: అదే అసలు సైట్. బ్రాండ్ పేరుతో అదనపు పదాలు (sbi-kyc-update), తప్పు స్పెల్లింగ్ (hdfcbenk), .xyz, .top లేదా .click వంటి వింత ముగింపులు, చిన్నగా చేసిన లింక్‌లను గమనించండి. లింక్‌ను {{app}}లో పేస్ట్ చేస్తే ప్రతి భాగం వివరంగా కనిపిస్తుంది.',
+      'প্রথম একক "/"-এর ঠিক আগের অংশটা পড়ুন: আসল সাইট সেটাই। খেয়াল রাখুন: ব্র্যান্ডের নামের সঙ্গে বাড়তি শব্দ (sbi-kyc-update), ভুল বানান (hdfcbenk), .xyz, .top বা .click-এর মতো অদ্ভুত শেষাংশ, আর ছোট করা লিঙ্ক। লিঙ্কটা {{app}}ে পেস্ট করলে প্রতিটা অংশের ব্যাখ্যা দেখতে পাবেন।',
     ],
   ),
   item(
@@ -451,10 +459,10 @@ export const FAQ: FaqItem[] = [
       'ছোট করা লিঙ্ক কেন ঝুঁকির?',
     ],
     [
-      'A short link hides where it really goes, so you cannot read the site name before you tap. Banks and government offices rarely send them for anything involving money or logins. When online, Akshi Rakshak can follow the link for you and show the final address.',
-      'छोटा लिंक असली पता छिपा देता है, इसलिए दबाने से पहले साइट का नाम नहीं पढ़ सकते। बैंक और सरकारी दफ़्तर पैसे या लॉगिन वाले काम के लिए ऐसे लिंक कम ही भेजते हैं। ऑनलाइन होने पर अक्षि रक्षक लिंक को आगे खोलकर आखिरी पता दिखा सकता है।',
-      'చిన్న లింక్ అసలు ఎక్కడికి వెళ్తుందో దాచేస్తుంది, కాబట్టి నొక్కే ముందు సైట్ పేరు చదవలేరు. డబ్బు లేదా లాగిన్ పనులకు బ్యాంకులు, ప్రభుత్వ కార్యాలయాలు ఇలాంటివి అరుదుగా పంపుతాయి. ఆన్‌లైన్‌లో ఉన్నప్పుడు అక్షి రక్షక్ లింక్‌ను అనుసరించి చివరి చిరునామాను చూపగలదు.',
-      'ছোট লিঙ্ক আসল ঠিকানা লুকিয়ে রাখে, তাই চাপার আগে সাইটের নাম পড়া যায় না। টাকা বা লগইনের ব্যাপারে ব্যাংক আর সরকারি দপ্তর এমন লিঙ্ক কমই পাঠায়। অনলাইনে থাকলে অক্ষি রক্ষক লিঙ্কটা অনুসরণ করে শেষ ঠিকানা দেখাতে পারে।',
+      'A short link hides where it really goes, so you cannot read the site name before you tap. Banks and government offices rarely send them for anything involving money or logins. When online, {{app}} can follow the link for you and show the final address.',
+      'छोटा लिंक असली पता छिपा देता है, इसलिए दबाने से पहले साइट का नाम नहीं पढ़ सकते। बैंक और सरकारी दफ़्तर पैसे या लॉगिन वाले काम के लिए ऐसे लिंक कम ही भेजते हैं। ऑनलाइन होने पर {{app}} लिंक को आगे खोलकर आखिरी पता दिखा सकता है।',
+      'చిన్న లింక్ అసలు ఎక్కడికి వెళ్తుందో దాచేస్తుంది, కాబట్టి నొక్కే ముందు సైట్ పేరు చదవలేరు. డబ్బు లేదా లాగిన్ పనులకు బ్యాంకులు, ప్రభుత్వ కార్యాలయాలు ఇలాంటివి అరుదుగా పంపుతాయి. ఆన్‌లైన్‌లో ఉన్నప్పుడు {{app}} లింక్‌ను అనుసరించి చివరి చిరునామాను చూపగలదు.',
+      'ছোট লিঙ্ক আসল ঠিকানা লুকিয়ে রাখে, তাই চাপার আগে সাইটের নাম পড়া যায় না। টাকা বা লগইনের ব্যাপারে ব্যাংক আর সরকারি দপ্তর এমন লিঙ্ক কমই পাঠায়। অনলাইনে থাকলে {{app}} লিঙ্কটা অনুসরণ করে শেষ ঠিকানা দেখাতে পারে।',
     ],
   ),
   item(
@@ -475,12 +483,12 @@ export const FAQ: FaqItem[] = [
   ),
   item(
     'faq-how-it-works',
-    ['how it works', 'akshi rakshak', 'model', 'offline'],
+    ['how it works', '{{app}}', 'model', 'offline'],
     [
-      'How does Akshi Rakshak decide whether a message is a scam?',
-      'अक्षि रक्षक कैसे तय करता है कि मैसेज ठगी है या नहीं?',
-      'మెసేజ్ మోసమో కాదో అక్షి రక్షక్ ఎలా నిర్ణయిస్తుంది?',
-      'মেসেজটা প্রতারণা কি না অক্ষি রক্ষক কীভাবে ঠিক করে?',
+      'How does {{app}} decide whether a message is a scam?',
+      '{{app}} कैसे तय करता है कि मैसेज ठगी है या नहीं?',
+      'మెసేజ్ మోసమో కాదో {{app}} ఎలా నిర్ణయిస్తుంది?',
+      'মেসেজটা প্রতারণা কি না {{app}} কীভাবে ঠিক করে?',
     ],
     [
       'It combines checks that run on your phone: rules for warning phrases in four languages, checks on links, UPI IDs and phone numbers, and a small trained model. It shows the phrases and reasons behind each verdict. It can be wrong, so treat the result as advice and check with the real organisation when in doubt.',
@@ -493,10 +501,10 @@ export const FAQ: FaqItem[] = [
     'faq-what-stored',
     ['privacy', 'data', 'history', 'stored', 'delete'],
     [
-      'What does Akshi Rakshak store, and where?',
-      'अक्षि रक्षक क्या सहेजता है, और कहां?',
-      'అక్షి రక్షక్ ఏమి దాచుకుంటుంది, ఎక్కడ?',
-      'অক্ষি রক্ষক কী রাখে, আর কোথায়?',
+      'What does {{app}} store, and where?',
+      '{{app}} क्या सहेजता है, और कहां?',
+      '{{app}} ఏమి దాచుకుంటుంది, ఎక్కడ?',
+      '{{app}} কী রাখে, আর কোথায়?',
     ],
     [
       'Your scan history, blocklist and settings stay in your browser on this device. Nothing you check is sent anywhere unless you switch on the AI second opinion. You can delete everything from the privacy settings at any time.',
@@ -525,10 +533,10 @@ export const FAQ: FaqItem[] = [
     'faq-verdict-meaning',
     ['verdict', 'no warning signs', 'result', 'meaning'],
     [
-      'If Akshi Rakshak says "No warning signs found", is the message definitely genuine?',
-      'अगर अक्षि रक्षक कहे "कोई चेतावनी संकेत नहीं मिला", तो क्या मैसेज पक्का असली है?',
-      'అక్షి రక్షక్ "హెచ్చరిక సంకేతాలు కనిపించలేదు" అంటే మెసేజ్ ఖచ్చితంగా నిజమైనదేనా?',
-      'অক্ষি রক্ষক "কোনো সতর্কতার চিহ্ন পাওয়া যায়নি" বললে কি মেসেজটা নিশ্চিত আসল?',
+      'If {{app}} says "No warning signs found", is the message definitely genuine?',
+      'अगर {{app}} कहे "कोई चेतावनी संकेत नहीं मिला", तो क्या मैसेज पक्का असली है?',
+      '{{app}} "హెచ్చరిక సంకేతాలు కనిపించలేదు" అంటే మెసేజ్ ఖచ్చితంగా నిజమైనదేనా?',
+      '{{app}} "কোনো সতর্কতার চিহ্ন পাওয়া যায়নি" বললে কি মেসেজটা নিশ্চিত আসল?',
     ],
     [
       'Not definitely. It means none of our checks found the usual signs of a scam. New tricks can look ordinary. If a message asks for money, a PIN, an OTP or an app install, check with the organisation through its official app or number first.',

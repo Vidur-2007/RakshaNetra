@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** Sets document.title to "<page> · Akshi Rakshak". */
+/** Sets document.title to "<page> · <app name>" (the name comes from BRAND via i18n). */
 export function usePageTitle(title: string): void {
   const { t } = useTranslation();
   const app = t('app.name');

@@ -96,8 +96,8 @@ html.elder.home-snap {
   flex-direction: column;
   align-items: center;
   gap: 18px;
-  font: 400 clamp(64px, 13vw, 180px) / 1 var(--font-serif);
-  letter-spacing: 0.08em;
+  font: 400 clamp(36px, 8.5vw, 150px) / 1 var(--font-serif);
+  letter-spacing: 0.06em;
   animation: loader-word-out 0.95s cubic-bezier(0.16, 1, 0.3, 1) 2.2s forwards;
 }
 .home-loader .l {
@@ -198,7 +198,8 @@ html[data-theme='night'] .hero .bg-day {
   right: 0;
   top: 57cqh;
   text-align: center;
-  font: 400 30cqh/1 var(--font-serif);
+  /* sized by height, but never wider than the screen (the stage is a cover box, wider than a phone) */
+  font: 400 min(30cqh, 15vw) / 1 var(--font-serif);
   letter-spacing: -0.02em;
   white-space: nowrap;
   color: color-mix(in srgb, var(--hero-ink) 12%, transparent);
