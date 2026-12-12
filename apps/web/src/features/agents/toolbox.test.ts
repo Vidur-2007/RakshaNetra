@@ -191,7 +191,8 @@ describe('a whole case', () => {
     expect(done.links).toHaveLength(1);
     expect(done.steps.find((s) => s.agent === 'link')?.status).toBe('done');
     expect(done.summary?.trim()).toBeTruthy();
-  });
+    // a whole case runs every agent: seconds under a loaded full suite
+  }, 30_000);
 
   it('finishes offline with a summary made on the device', async () => {
     useAppStore.setState({ online: false });
@@ -200,5 +201,5 @@ describe('a whole case', () => {
     expect(done.steps.find((s) => s.agent === 'link')?.status).toBe('skipped');
     expect(done.summary?.trim()).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
-  });
+  }, 30_000);
 });
