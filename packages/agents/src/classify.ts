@@ -21,7 +21,7 @@ export function textKind(text: string): TextKind {
   return kind === 'image' || kind === 'collect_request' ? 'message' : kind;
 }
 
-export type FileKind = 'image' | 'audio' | 'video' | 'text' | 'unsupported';
+export type FileKind = 'image' | 'audio' | 'video' | 'text' | 'archive' | 'unsupported';
 
 /** Files from some phones and desktops arrive without a MIME type. */
 const BY_EXTENSION: Record<string, FileKind> = {
@@ -40,12 +40,17 @@ const BY_EXTENSION: Record<string, FileKind> = {
   webm: 'video',
   txt: 'text',
   eml: 'text',
+  // a WhatsApp export with media
+  zip: 'archive',
 };
+
+const ZIP_TYPES = ['application/zip', 'application/x-zip-compressed', 'application/x-zip'];
 
 export function fileKind(file: { name: string; type: string }): FileKind {
   const main = file.type.split('/')[0];
   if (main === 'image' || main === 'audio' || main === 'video') return main;
   if (file.type === 'text/plain' || file.type === 'message/rfc822') return 'text';
+  if (ZIP_TYPES.includes(file.type)) return 'archive';
   if (file.type && file.type !== 'application/octet-stream') return 'unsupported';
   return BY_EXTENSION[file.name.split('.').at(-1)?.toLowerCase() ?? ''] ?? 'unsupported';
 }

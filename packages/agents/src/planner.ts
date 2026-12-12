@@ -2,7 +2,13 @@
  * The planner: hashes every input into Evidence, decides what each one is and which agents have
  * work (docs/SPEC_A_AGENTS.md §3.3).
  */
-import { sha256Hex, type AgentId, type Evidence, type EvidenceKind } from '@akshi/contracts';
+import {
+  sha256Hex,
+  type AgentId,
+  type Evidence,
+  type EvidenceKind,
+  type Finding,
+} from '@akshi/contracts';
 import {
   fileKind,
   hasEmailHeaders,
@@ -11,6 +17,7 @@ import {
   urlsInText,
   type TextKind,
 } from './classify';
+import { chatChunks, looksLikeChat, parseChat, readable } from './chat/parse';
 import {
   addSource,
   AGENT_NAMES,
@@ -129,13 +136,44 @@ async function classifyImage(ctx: RunContext, file: File): Promise<Classified> {
   };
 }
 
+/**
+ * A WhatsApp export: its evidence is the file as given (.txt or .zip); the messages people wrote
+ * go to the message agent in pieces, so every link, UPI ID and phone in it is found.
+ */
+async function classifyChat(ctx: RunContext, file: File, text: string): Promise<Classified> {
+  const chat = parseChat(text);
+  const evidence = await fileEvidence(ctx, 'text', file);
+  const chunks = chatChunks(chat);
+  ctx.work.chats.push({
+    evidenceId: evidence.id,
+    messages: readable(chat).length,
+    people: chat.senders.length,
+  });
+  return {
+    evidence,
+    route(w) {
+      for (const chunk of chunks)
+        w.texts.push({ evidenceId: evidence.id, text: chunk, kind: 'chat' });
+      if (chunks.length) w.corpus.push(chunks.join('\n'));
+    },
+  };
+}
+
 /** null when no agent can read this type of file. */
 async function classifyFile(ctx: RunContext, file: File): Promise<Classified | null> {
   switch (fileKind(file)) {
     case 'image':
       return classifyImage(ctx, file);
-    case 'text':
-      return classifyText(ctx, await file.text());
+    case 'text': {
+      const text = await file.text();
+      return looksLikeChat(text) ? classifyChat(ctx, file, text) : classifyText(ctx, text);
+    }
+    case 'archive': {
+      // fflate loads only for a zip
+      const { readChatExport } = await import('./chat/zip');
+      const text = readChatExport(new Uint8Array(await file.arrayBuffer()));
+      return text && looksLikeChat(text) ? classifyChat(ctx, file, text) : null;
+    }
     case 'audio': {
       const evidence = await fileEvidence(ctx, 'audio', file);
       return { evidence, route: (w) => void w.audio.push({ evidenceId: evidence.id, file }) };
@@ -191,15 +229,24 @@ export async function planner(ctx: RunContext): Promise<Branch[]> {
       summary: agents.length
         ? `${plural(agents.length, 'agent')}: ${agents.map((a) => AGENT_NAMES[a]).join(', ')}.`
         : 'Nothing to check.',
-      findings: jobs
-        .filter((j) => !read.has(j))
-        .map((j) => ({
-          id: 'plan.unreadable_input',
+      findings: [
+        ...work.chats.map((chat): Finding => ({
+          id: 'plan.chat_export',
           level: 'info',
-          title: 'One input could not be read',
-          detail: j.name,
-          evidenceIds: [],
+          title: 'WhatsApp chat export',
+          detail: `${plural(chat.messages, 'message')} from ${chat.people} ${chat.people === 1 ? 'person' : 'people'}.`,
+          evidenceIds: [chat.evidenceId],
         })),
+        ...jobs
+          .filter((j) => !read.has(j))
+          .map((j): Finding => ({
+            id: 'plan.unreadable_input',
+            level: 'info',
+            title: 'One input could not be read',
+            detail: j.name,
+            evidenceIds: [],
+          })),
+      ],
       change: () => ({ inputs, title: input.title ?? `${first}${more}` }),
     };
   });

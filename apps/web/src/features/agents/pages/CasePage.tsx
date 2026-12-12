@@ -1,6 +1,7 @@
 import type { CaseFile } from '@akshi/contracts';
 import {
   ArrowLeft,
+  Waypoints,
   CircleAlert,
   CircleDashed,
   LoaderCircle,
@@ -19,13 +20,18 @@ import { VERDICT_COLOR } from '@/lib/risk';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { AgentTabs } from '../case/AgentTabs';
+import { AskCase } from '../case/AskCase';
 import { CaseActions } from '../case/CaseActions';
+import { ChatTimelines } from '../case/ChatTimeline';
 import { EvidenceList } from '../case/EvidenceList';
+import { NextSteps } from '../case/NextSteps';
 import { PrintReport } from '../case/PrintReport';
 import { useCase } from '../case/runs';
+import { campaignCaseIds, needsResponse } from '@akshi/agents';
 import { Timeline } from '../case/Timeline';
 import { Chip, PageTitle, SampleBadge, Section } from '../case/ui';
 import { useScans } from '../case/useScans';
+import { WhyScore } from '../case/WhyScore';
 import { asResult, caseStage, formatTime, type CaseStage } from '../case/view';
 
 /** The engine's words for the person's language load on demand; redraw when they are there. */
@@ -92,6 +98,35 @@ function Verdict({
   );
 }
 
+/** Earlier cases on this device that share a number, UPI ID or website with this one. */
+function CampaignChips({ c }: { c: CaseFile }) {
+  const { t } = useTranslation('agents');
+  const ids = campaignCaseIds(c);
+  if (!ids.length) return null;
+  return (
+    <div className="mt-4" data-testid="same-campaign">
+      <ul className="flex flex-wrap gap-2">
+        {ids.map((id) => (
+          <li key={id}>
+            <Link
+              to={`/case/${encodeURIComponent(id)}`}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-sm text-text underline-offset-4 hover:underline"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--risk-warn) 55%, transparent)',
+                background: 'color-mix(in srgb, var(--risk-warn) 12%, transparent)',
+              }}
+            >
+              <Waypoints className="size-4" aria-hidden />
+              {t('campaign.chip', { id: id.slice(0, 8) })}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1.5 text-sm text-text-2">{t('campaign.hint')}</p>
+    </div>
+  );
+}
+
 function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
   const { t } = useTranslation('agents');
   const lang = useAppStore((s) => s.lang);
@@ -133,18 +168,35 @@ function CaseView({ c, stage }: { c: CaseFile; stage: CaseStage }) {
           <div className="contents min-w-0 flex-col gap-4 lg:flex">
             <section className="surface order-1 p-4 sm:p-6" data-testid="case-verdict">
               <Verdict c={c} stage={stage} category={scans?.[0]?.category ?? null} />
+              <CampaignChips c={c} />
             </section>
+            {decided && (
+              <Section title={t('why.title')} hint={t('why.hint')} className="order-3">
+                <WhyScore c={c} />
+              </Section>
+            )}
             <Section title={t('timeline.title')} hint={t('timeline.hint')} className="order-3">
               <Timeline c={c} />
             </Section>
+            <ChatTimelines c={c} className="order-4" />
             <Section title={t('details.title')} className="order-4">
               <AgentTabs c={c} scans={scans} />
             </Section>
+            {decided && (
+              <Section title={t('ask.title')} hint={t('ask.hint')} className="order-4">
+                <AskCase c={c} />
+              </Section>
+            )}
           </div>
           <div className="contents min-w-0 flex-col gap-4 lg:flex">
             <Section title={t('actions.title')} className="order-2">
               <CaseActions c={c} stage={stage} />
             </Section>
+            {decided && needsResponse(c.verdict) && (
+              <Section title={t('next.title')} hint={t('next.hint')} className="order-2">
+                <NextSteps c={c} />
+              </Section>
+            )}
             <Section title={t('evidence.title')} hint={t('evidence.hint')} className="order-5">
               <EvidenceList evidence={c.inputs} />
             </Section>

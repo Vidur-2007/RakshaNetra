@@ -406,7 +406,7 @@ describe('the intel agent', () => {
 
   it('recognises an entity from an earlier scam case', async () => {
     const { c } = await run({ text: ARREST_TEXT, earlierCases: [earlier({})] }, fakeTools());
-    expect(ids(c, 'intel')).toEqual(['intel.seen_before']);
+    expect(ids(c, 'intel')).toEqual(['intel.seen_before', 'intel.same_campaign']);
     expect(step(c, 'intel').riskScore).toBe(20);
     expect(step(c, 'intel').findings[0]?.detail).toContain('+919876500021');
   });

@@ -1,4 +1,5 @@
-import { LoaderCircle, Paperclip, ScanSearch, X } from 'lucide-react';
+import { loadChat } from '@akshi/agents';
+import { FlaskConical, LoaderCircle, MessagesSquare, Paperclip, ScanSearch, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -13,7 +14,7 @@ import { formatBytes } from '../case/view';
 
 const MAX_FILES = 10;
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
-const ACCEPT = 'image/*,audio/*,video/*,.txt,.eml';
+const ACCEPT = 'image/*,audio/*,video/*,.txt,.eml,.zip,application/zip';
 
 type Problem = 'failed' | 'expired' | 'tooMany' | 'tooBig';
 
@@ -32,15 +33,18 @@ export default function CaseNewPage() {
   const hint = useId();
 
   const start = useCallback(
-    async (input: { text: string; files: File[] }) => {
+    async (input: { text: string; files: File[] }, sample = false) => {
       setStarting(true);
       setProblem(null);
       try {
-        const id = await startCase({
-          ...(input.text.trim() ? { text: input.text } : {}),
-          files: input.files,
-          lang: useAppStore.getState().lang,
-        });
+        const id = await startCase(
+          {
+            ...(input.text.trim() ? { text: input.text } : {}),
+            files: input.files,
+            lang: useAppStore.getState().lang,
+          },
+          { sample },
+        );
         void navigate(`/case/${encodeURIComponent(id)}`, { replace: true });
       } catch {
         // nothing typed or picked is lost
@@ -143,6 +147,10 @@ export default function CaseNewPage() {
                 {t('new.addFiles')}
               </Button>
               <p className="mt-2 text-sm text-text-2">{t('new.filesHint')}</p>
+              <p className="mt-2 flex items-start gap-2 text-sm text-text-2">
+                <MessagesSquare className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{t('chat.newHint')}</span>
+              </p>
             </div>
             {files.length > 0 && (
               <ul className="flex flex-col gap-2">
@@ -180,6 +188,30 @@ export default function CaseNewPage() {
             <p id={hint} className="text-sm text-text-2">
               {t('new.privacy')}
             </p>
+            <div className="border-t border-glass-border pt-4">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() =>
+                  void loadChat()
+                    .then((m) => m.loadChatSample())
+                    .then((chat) =>
+                      start(
+                        {
+                          text: '',
+                          files: [new File([chat], t('chat.sampleFile'), { type: 'text/plain' })],
+                        },
+                        true,
+                      ),
+                    )
+                    .catch(() => setProblem('failed'))
+                }
+              >
+                <FlaskConical aria-hidden />
+                {t('chat.trySample')}
+              </Button>
+              <p className="mt-1 px-3 text-sm text-text-2">{t('chat.sampleNote')}</p>
+            </div>
           </div>
         </form>
       )}

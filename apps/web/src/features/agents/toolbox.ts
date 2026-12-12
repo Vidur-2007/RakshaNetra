@@ -220,6 +220,12 @@ export function createToolbox({ signal, useModel = false }: ToolboxOptions = {})
       return parsed.data;
     },
 
+    async earlierCases() {
+      const { db } = await import('@/lib/db');
+      const stored = await db.cases.toArray();
+      return stored.map(({ id, verdict, entities, sample }) => ({ id, verdict, entities, sample }));
+    },
+
     now: () => new Date(),
   };
 }

@@ -11,9 +11,18 @@ const PaymentPage = lazy(() => import('./pages/PaymentPage'));
 const PaymentReportPage = lazy(() => import('./pages/PaymentReportPage'));
 const EmailAuthPage = lazy(() => import('./pages/EmailAuthPage'));
 const ApkPage = lazy(() => import('./pages/ApkPage'));
+const RobustnessPage = lazy(() => import('./pages/RobustnessPage'));
 
 export const routes: RouteObject[] = [
-  { path: 'case', element: createElement(CaseListPage) },
+  {
+    path: 'case',
+    children: [
+      { index: true, element: createElement(CaseListPage) },
+      // /case/robustness, linked from the Tools section on /case and not from the menus, whose
+      // labels are Laptop B's. A child of /case because the frozen ROUTE_PATHS lists /case only.
+      { path: 'robustness', element: createElement(RobustnessPage) },
+    ],
+  },
   { path: 'case/new', element: createElement(CaseNewPage) },
   { path: 'case/:id', element: createElement(CasePage) },
   { path: 'payment', element: createElement(PaymentPage) },

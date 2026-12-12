@@ -5,10 +5,13 @@
  *    consist only of lookalikes ("рауtm", "ОТР").
  * 2. Letters split by separators joined back: "S H A R E", "O.T.P.", "P*I*N", "O🔥T🔥P". Only runs
  *    of three or more single characters with at least two letters, so "I am at a bank" stays.
- * 3. A letter repeated three or more times reduced to one: "shaaare" → "share", "OTPPPP" → "OTP".
- * 4. Digit-for-letter swaps (deobfuscate in engine.ts, applied by the caller): "0TP", "Sh@re".
+ * 3. Marks inside a word dropped: "a_ccount", "block_ed", "Veri*fy" read "account", "blocked",
+ *    "verify". When both halves are known words and the joined word is not ("verify_account"), the
+ *    mark becomes a space instead, so snake_case reads as two words.
+ * 4. A letter repeated three or more times reduced to one: "shaaare" → "share", "OTPPPP" → "OTP".
+ * 5. Digit-for-letter swaps (deobfuscate in engine.ts, applied by the caller): "0TP", "Sh@re".
  *
- * Steps 2 and 3 change the length, so `at[i]` gives the index in the original text of view
+ * Steps 2 to 4 change the length, so `at[i]` gives the index in the original text of view
  * character i. Spans found in the view map back to the original with `toSpan`, so underlines land
  * on the real characters and `text.slice(start, end) === span.text` still holds.
  */
@@ -110,6 +113,10 @@ const SPLIT_RUN = new RegExp(
   'gu',
 );
 const REPEAT = /([A-Za-z])\1{2,}/g;
+/** "_" or "*" with a letter on both sides: a mark pushed into a word to break a filter's match */
+const INNER_MARK = /(?<=\p{L})[_*]+(?=\p{L})/gu;
+const LETTERS_BEFORE = /\p{L}+$/u;
+const LETTERS_AFTER = /^\p{L}+/u;
 
 interface Edit {
   start: number;
@@ -171,6 +178,27 @@ function splitRunEdits(text: string, vocab?: Vocabulary): Edit[] {
   return edits;
 }
 
+/** Marks inside words: dropped, or a space between two known words ("verify_account"). */
+function innerMarkEdits(text: string, vocab?: Vocabulary): Edit[] {
+  const edits: Edit[] = [];
+  for (const m of text.matchAll(INNER_MARK)) {
+    const end = m.index + m[0].length;
+    const left = (
+      LETTERS_BEFORE.exec(text.slice(Math.max(0, m.index - 40), m.index))?.[0] ?? ''
+    ).toLowerCase();
+    const right = (LETTERS_AFTER.exec(text.slice(end, end + 40))?.[0] ?? '').toLowerCase();
+    const twoWords =
+      vocab !== undefined &&
+      left.length >= 2 &&
+      right.length >= 2 &&
+      vocab.has(left) &&
+      vocab.has(right) &&
+      !vocab.has(left + right);
+    edits.push({ start: m.index, end, keep: [], ...(twoWords ? { insert: ' ' } : {}) });
+  }
+  return edits;
+}
+
 /** Letters repeated three or more times, reduced to `keep` copies (1: "shaaare"; 2: "CVVVV"). */
 function repeatEdits(text: string, keep: 1 | 2): Edit[] {
   return [...text.matchAll(REPEAT)].map((m) => ({
@@ -223,9 +251,10 @@ function applyEdits(src: MatchView, edits: Edit[]): MatchView {
 /** Half-width of the window kept around each repeat for the double-letter reading. */
 const REPEAT_WINDOW = 16;
 
-/** Homoglyphs folded and split letters joined; repeats not yet reduced. */
+/** Homoglyphs folded, split letters joined and marks inside words dropped; repeats not reduced. */
 function baseView(text: string, vocab?: Vocabulary): MatchView {
-  return applyEdits({ view: foldHomoglyphs(text), at: null }, splitRunEdits(text, vocab));
+  const joined = applyEdits({ view: foldHomoglyphs(text), at: null }, splitRunEdits(text, vocab));
+  return applyEdits(joined, innerMarkEdits(joined.view, vocab));
 }
 
 /**

@@ -1,5 +1,13 @@
 import type { CaseFile } from '@akshi/contracts';
-import { ChevronRight, FlaskConical, FolderSearch, Plus, ScanSearch } from 'lucide-react';
+import {
+  ChevronRight,
+  FlaskConical,
+  FolderSearch,
+  MessagesSquare,
+  Plus,
+  ScanSearch,
+  Shuffle,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -113,6 +121,39 @@ export default function CaseListPage() {
           )}
         </>
       )}
+      <Tools />
+    </section>
+  );
+}
+
+/** Extra tools that work with cases; reached from here, not from the menus. */
+function Tools() {
+  const { t } = useTranslation('agents');
+  const tools = [
+    { to: '/case/new', icon: MessagesSquare, key: 'chat' },
+    { to: '/case/robustness', icon: Shuffle, key: 'lab' },
+  ] as const;
+  return (
+    <section className="mt-10" aria-labelledby="case-tools">
+      <h2 id="case-tools" className="text-sm font-medium tracking-wide text-text-2 uppercase">
+        {t('tools.title')}
+      </h2>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {tools.map(({ to, icon: Icon, key }) => (
+          <li key={key}>
+            <Link
+              to={to}
+              className="surface flex h-full items-start gap-3 p-4 transition-colors hover:border-brand"
+            >
+              <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+              <span>
+                <span className="block font-medium text-text">{t(`tools.${key}`)}</span>
+                <span className="mt-0.5 block text-sm text-text-2">{t(`tools.${key}Hint`)}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -10,14 +10,55 @@ import type { CaseInput } from './types';
 
 export type { Toolbox } from './toolbox';
 export type { CaseInput, EarlierCase } from './types';
-export { reconcile } from './reconcile';
+export { reconcile, SCAM_AT, SUSPICIOUS_AT } from './reconcile';
+export { explainReconcile } from './explain';
+export { campaignCaseIds, campaignMatches, SAME_CAMPAIGN } from './campaign';
+export type { CampaignMatch } from './campaign';
+export type { AgentRisk, CheckingAgent, ScoreExplanation, ScoreStep, ScoreStepId } from './explain';
 export { anythingChecked, templateSummary } from './summary';
 export * from './email';
 export * from './payment';
+export {
+  actionOrder,
+  buildDrafts,
+  CHAKSHU_URL,
+  CYBERCRIME_URL,
+  DRAFT_IDS,
+  GOLDEN_HOUR_MIN,
+  goldenHour,
+  HELPLINE,
+  needsResponse,
+} from './response';
+export type {
+  ActionId,
+  ChecklistItem,
+  Draft,
+  DraftId,
+  GoldenHour,
+  MoneyLost,
+  ResponseFacts,
+} from './response';
 
 /** The similar-scam search, with MiniSearch, loads only when it is used. */
 export const loadSimilar = () => import('./similar');
 export type { CampaignSample, Embeddings, SimilarDoc, SimilarSearch } from './similar';
+
+/** The FAQ search for "Ask the case" offline, with MiniSearch, loads only when it is used. */
+export const loadFaqSearch = () => import('./ask/faq');
+export type { FaqHit } from './ask/faq';
+
+export {
+  disguise,
+  showInvisible,
+  summarizeLab,
+  TECHNIQUES,
+  VARIANT_COUNT,
+} from './robust/variants';
+export type { LabRun, Strength, Technique, Variant } from './robust/variants';
+
+/** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
+export const loadChat = () => import('./chat');
+export type { ChatFormat, ChatMessage, DateOrder, ParsedChat } from './chat';
 
 /** The APK permission reader, with fflate, loads only on its page. */
 export const loadApk = () => import('./apk');
