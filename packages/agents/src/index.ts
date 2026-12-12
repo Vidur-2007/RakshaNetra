@@ -77,6 +77,7 @@ export type { FileCheck, Manifest, ManifestFile, PackCheck } from './pack';
 export * from './sms';
 export * from './patterns';
 export * from './recovery';
+export * from './profile';
 
 /** The WhatsApp export reader (fflate for .zip exports) loads only when a chat is shown. */
 export const loadChat = () => import('./chat');

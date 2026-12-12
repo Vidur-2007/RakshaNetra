@@ -553,7 +553,9 @@
     "office": "Check a PDF, Word, Excel or PowerPoint file",
     "officeHint": "Before you open an attachment: macros, hidden code and programs, and signs a statement or notice was edited.",
     "recovery": "Lost money? Recovery steps",
-    "recoveryHint": "What to do, in order, with the time each step is due: 1930, your bank, the complaint, follow-up."
+    "recoveryHint": "What to do, in order, with the time each step is due: 1930, your bank, the complaint, follow-up.",
+    "profile": "Is this social profile who it claims to be?",
+    "profileHint": "Answer a few questions about an Instagram, Facebook or LinkedIn profile, and learn how to check its photo."
   },
   "lab": {
     "title": "Robustness lab",
@@ -826,5 +828,44 @@
         "detail": "If the bank has not replied within 30 days, or you disagree with the reply, file at cms.rbi.org.in. It is free."
       }
     }
+  },
+  "profile": {
+    "title": "Check a social media profile",
+    "intro": "Tick what is true about the profile. Nothing is looked up or sent: the answers stay on this page.",
+    "q": {
+      "asks_money": "It asked for money, a payment, a gift card, an OTP or your bank details",
+      "moves_chat": "It wants to move the chat to WhatsApp, Telegram or another app",
+      "offer": "It offers a job, an investment, a prize, a loan or a giveaway",
+      "duplicate": "You are already friends with someone of the same name and photo",
+      "unverified_official": "It claims to be a company, a bank, an official or a celebrity, without the platform's verified badge",
+      "handle_odd": "The username has extra words, dots, underscores or numbers next to a real name (\"_official\", \"care\", \"2024\")",
+      "new_account": "The account was made in the last few months",
+      "few_posts": "It has very few posts, or all of them were posted on the same day or two",
+      "photo_reused": "A reverse image search finds the photo under a different name, or it looks like a model or stock photo",
+      "dm_first": "It messaged you first, out of the blue"
+    },
+    "why": {
+      "asks_money": "Asking for money or codes is the goal of most impostor profiles. Do not pay, and never share an OTP.",
+      "moves_chat": "Moving you to another app takes you away from the platform's reporting and protection.",
+      "offer": "Jobs, investments, prizes and loans from strangers online are the usual bait.",
+      "duplicate": "A second account with a friend's name and photo is usually a copy made to ask their contacts for money. Ask your friend on their old account or by phone.",
+      "unverified_official": "Companies, banks and public figures usually have a verified badge. Find their official page from their website instead.",
+      "handle_odd": "Copied accounts add small changes to a real name so the username is free.",
+      "new_account": "Impostor accounts are often new, because old ones get reported and removed.",
+      "few_posts": "Posts that all appeared at once suggest the profile was filled in quickly to look real.",
+      "photo_reused": "A photo that belongs to someone else is a strong sign the profile is not who it says.",
+      "dm_first": "A stranger who writes first is not proof of a scam, but be careful with what they ask."
+    },
+    "band": {
+      "none_one": "Few warning signs from your answers. That is not proof the profile is real.",
+      "none_other": "Few warning signs from your answers. That is not proof the profile is real.",
+      "some_one": "Some warning signs ({{count}}). Be careful and check before you trust it.",
+      "some_other": "Some warning signs ({{count}}). Be careful and check before you trust it.",
+      "many_one": "Many warning signs ({{count}}). This profile looks like a common scam. Do not send money or codes.",
+      "many_other": "Many warning signs ({{count}}). This profile looks like a common scam. Do not send money or codes."
+    },
+    "note": "Report an impostor profile in the app (⋯ menu, Report), and a money loss at 1930 or cybercrime.gov.in.",
+    "photoTitle": "Is the profile photo someone else's?",
+    "photoHow": "Save the photo, then search for it: in Google Lens (the camera icon in the Google app or images.google.com) or on tineye.com. If the same face appears under other names, on a model's page or on stock photo sites, tick that answer above. The app does not upload the photo for you."
   }
 }

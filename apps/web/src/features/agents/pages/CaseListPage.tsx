@@ -13,6 +13,7 @@ import {
   Inbox,
   FileWarning,
   ListChecks,
+  UserSearch,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -144,6 +145,7 @@ function Tools() {
     { to: '/case/sms-triage', icon: Inbox, key: 'sms' },
     { to: '/case/office', icon: FileWarning, key: 'office' },
     { to: '/case/recovery', icon: ListChecks, key: 'recovery' },
+    { to: '/case/profile', icon: UserSearch, key: 'profile' },
   ] as const;
   return (
     <section className="mt-10" aria-labelledby="case-tools">
